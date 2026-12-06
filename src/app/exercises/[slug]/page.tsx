@@ -6,7 +6,7 @@ import { cache } from "react";
 import { ExerciseArt } from "@/components/exercise-art";
 import { ExerciseMedia } from "@/components/exercise-media";
 import { bodyLabels, exerciseHref, readPageCatalogView, sportNote } from "@/data/exercise-filters";
-import { CatalogUnavailableError } from "@/data/catalog-source-config";
+import { isCatalogUnavailable } from "@/data/catalog-source-config";
 import { getExerciseSource } from "@/data/exercises";
 
 type Props = {
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const exercise = await loadExercise((await params).slug);
     return exercise ? { title: exercise.name, description: exercise.summary } : { title: "Exercise not found" };
   } catch (error) {
-    if (error instanceof CatalogUnavailableError) return { title: "Catalog unavailable" };
+    if (isCatalogUnavailable(error)) return { title: "Catalog unavailable" };
     throw error;
   }
 }

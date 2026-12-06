@@ -2,11 +2,13 @@ import { ArrowLeft, Timer } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { EditSampleWorkout } from "@/components/edit-sample-workout";
 import { SampleSessionPlayer } from "@/components/sample-session-player";
+import { isCatalogUnavailable } from "@/data/catalog-source-config";
 import { getExerciseSource } from "@/data/exercises";
 import { getWorkout, listWorkouts } from "@/data/workouts";
-import { seedSampleDraft } from "@/workout/sample-draft";
+import { draftFromSample, seedSampleDraft } from "@/workout/sample-draft";
 
 
 type Props = { params: Promise<{ slug: string }> };
@@ -21,6 +23,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function SampleRunPage({ params }: Props) {
+  // Keep sample timers offline-capable at build time; resolve edit seeds on request.
+  await connection();
   const workout = await getWorkout((await params).slug);
   if (!workout) notFound();
 
@@ -33,7 +37,17 @@ export default async function SampleRunPage({ params }: Props) {
   const session = workout.timer.mode === "stopwatch"
     ? { kind: "flexible" as const, rounds: workout.timer.rounds, estimatedMinutes: workout.minutes }
     : { kind: "emom" as const, totalMinutes: workout.minutes };
-  const seed = await seedSampleDraft(workout, (slug) => getExerciseSource().find(slug));
+  let seed;
+  try {
+    seed = await seedSampleDraft(workout, (slug) => getExerciseSource().find(slug));
+  } catch (error) {
+    if (!isCatalogUnavailable(error)) throw error;
+    seed = {
+      draft: draftFromSample(workout, []),
+      missing: workout.movements.map(({ exercise }) => exercise.name),
+      replaced: [],
+    };
+  }
 
   return (
     <div className="container interior-page workout-page player-page">

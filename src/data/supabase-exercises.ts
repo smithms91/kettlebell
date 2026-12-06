@@ -1,4 +1,4 @@
-import { CatalogUnavailableError, type CatalogConfig } from "./catalog-source-config.ts";
+import { CatalogUnavailableError, isCatalogUnavailable, type CatalogConfig } from "./catalog-source-config.ts";
 import { bodyLabels, goalLabels, sportLabels } from "./exercise-filters.ts";
 import type { BodyFocus, Exercise, ExerciseSource, ExerciseSummary, MovementPattern, SourceCategory, SportContext, TrainingGoal } from "./exercise-types";
 
@@ -83,8 +83,11 @@ export function createSupabaseExerciseSource(config: SupabaseConfig, request: ty
       if (!Array.isArray(rows)) invalidResponse();
       return rows.map(decodeExercise);
     } catch (error) {
-      if (error instanceof CatalogUnavailableError) throw error;
-      throw new CatalogUnavailableError("The Supabase catalog could not be reached or decoded.");
+      if (isCatalogUnavailable(error)) throw error;
+      const detail = error instanceof Error
+        ? (error.cause instanceof Error ? `${error.message} (${error.cause.message})` : error.message)
+        : "unknown error";
+      throw new CatalogUnavailableError(`The Supabase catalog could not be reached or decoded: ${detail}`);
     }
   }
 

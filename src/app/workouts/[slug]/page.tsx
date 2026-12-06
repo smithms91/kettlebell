@@ -2,11 +2,13 @@ import { ArrowLeft, ArrowRight, Clock3, Dumbbell, ListOrdered, Play } from "luci
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { EditSampleWorkout } from "@/components/edit-sample-workout";
 import { ExerciseMedia } from "@/components/exercise-media";
+import { isCatalogUnavailable } from "@/data/catalog-source-config";
 import { getExerciseSource } from "@/data/exercises";
 import { getWorkout, listWorkouts } from "@/data/workouts";
-import { seedSampleDraft } from "@/workout/sample-draft";
+import { draftFromSample, seedSampleDraft } from "@/workout/sample-draft";
 
 
 type Props = { params: Promise<{ slug: string }> };
@@ -21,9 +23,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function WorkoutPage({ params }: Props) {
+  await connection();
   const workout = await getWorkout((await params).slug);
   if (!workout) notFound();
-  const seed = await seedSampleDraft(workout, (slug) => getExerciseSource().find(slug));
+  let seed;
+  try {
+    seed = await seedSampleDraft(workout, (slug) => getExerciseSource().find(slug));
+  } catch (error) {
+    if (!isCatalogUnavailable(error)) throw error;
+    seed = {
+      draft: draftFromSample(workout, []),
+      missing: workout.movements.map(({ exercise }) => exercise.name),
+      replaced: [],
+    };
+  }
 
   return (
     <div className="container interior-page detail-page">

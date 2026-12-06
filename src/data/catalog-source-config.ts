@@ -7,10 +7,25 @@ export class CatalogUnavailableError extends Error {
 
 export type CatalogConfig = { mode: "fixtures" } | { mode: "supabase"; url: URL; publishableKey: string };
 
+function trimEnv(value: string | undefined) {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : undefined;
+}
+
+export function isCatalogUnavailable(error: unknown): error is CatalogUnavailableError {
+  return error instanceof CatalogUnavailableError
+    || (error instanceof Error && error.name === "CatalogUnavailableError");
+}
+
 export function readCatalogConfig(env: Record<string, string | undefined>): CatalogConfig {
-  const { CATALOG_SOURCE: mode, SUPABASE_URL: rawUrl, SUPABASE_PUBLISHABLE_KEY: publishableKey } = env;
+  const mode = trimEnv(env.CATALOG_SOURCE);
+  // Prefer SUPABASE_*; fall back to the same project credentials used for My Workouts.
+  const rawUrl = trimEnv(env.SUPABASE_URL) ?? trimEnv(env.WORKOUT_AUTH_URL);
+  const publishableKey = trimEnv(env.SUPABASE_PUBLISHABLE_KEY) ?? trimEnv(env.WORKOUT_AUTH_PUBLISHABLE_KEY);
   const hasSettings = rawUrl !== undefined || publishableKey !== undefined;
-  if (mode === "fixtures" || (mode === undefined && !hasSettings && env.NODE_ENV !== "production")) {
+  // Unconfigured hosts (including Vercel production) use the local fixture catalog
+  // until a project URL + publishable key are set for a published catalog.
+  if (mode === "fixtures" || (mode === undefined && !hasSettings)) {
     if (hasSettings) throw new CatalogUnavailableError("Fixture mode cannot be combined with Supabase settings.");
     return { mode: "fixtures" };
   }
