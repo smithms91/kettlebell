@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 624" fill="none">
+  <defs>
+    <radialGradient id="light" cx=".62" cy=".29" r=".72">
+      <stop stop-color="#807a4d"/>
+      <stop offset=".42" stop-color="#403e2b"/>
+      <stop offset="1" stop-color="#171916"/>
+    </radialGradient>
+    <linearGradient id="floor" x1="380" x2="380" y1="450" y2="624" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#666049" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#161714"/>
+    </linearGradient>
+    <linearGradient id="handle" x1="270" x2="550" y1="138" y2="368" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#b3a885"/>
+      <stop offset=".15" stop-color="#676557"/>
+      <stop offset=".42" stop-color="#35362f"/>
+      <stop offset=".66" stop-color="#22231f"/>
+      <stop offset="1" stop-color="#121411"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="270" x2="534" y1="153" y2="349" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e7d8a4"/>
+      <stop offset=".51" stop-color="#716a50"/>
+      <stop offset="1" stop-color="#79735f" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="iron" cx=".29" cy=".15" r=".85">
+      <stop stop-color="#8f8972"/>
+      <stop offset=".26" stop-color="#5a594b"/>
+      <stop offset=".66" stop-color="#34362e"/>
+      <stop offset=".92" stop-color="#232620"/>
+      <stop offset="1" stop-color="#181a16"/>
+    </radialGradient>
+    <linearGradient id="badge" x1="354" x2="462" y1="353" y2="468" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#30322a"/>
+      <stop offset="1" stop-color="#4c4a3c"/>
+    </linearGradient>
+    <filter id="grain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".67" numOctaves="3" seed="11" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <filter id="blur"><feGaussianBlur stdDeviation="20"/></filter>
+    <filter id="edge"><feGaussianBlur stdDeviation="1.6"/></filter>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" stroke="#cec09a" stroke-opacity=".1"/>
+    </pattern>
+    <path id="h" d="M291 317c-20-32-53-81-62-119-10-42 14-70 57-79 60-12 183-12 244 1 43 9 67 35 58 76-8 39-41 91-61 121l-40-26c22-35 45-73 53-101 3-10-1-18-15-21-60-12-175-11-231 0-14 3-19 10-16 21 8 28 33 67 54 100z"/>
+    <path id="b" d="M261 364c11-35 34-65 63-84 25-16 54-22 85-22 34 0 62 8 87 25 31 21 55 54 65 93 9 34 8 73-3 100-13 29-34 47-59 58-19 9-43 11-68 11h-45c-36 0-65-5-88-22-21-15-37-37-45-67-9-33-4-66 8-92z"/>
+    <clipPath id="bell"><use href="#h"/><use href="#b"/></clipPath>
+  </defs>
+  <path fill="url(#light)" d="M0 0h760v624H0z"/>
+  <path fill="url(#grid)" d="M0 0h760v624H0z" opacity=".55"/>
+  <path fill="url(#floor)" d="M0 460h760v164H0z"/>
+  <path d="M0 460h760" stroke="#c3b790" stroke-opacity=".12"/>
+  <g stroke="#c3b790" stroke-opacity=".12">
+    <circle cx="408" cy="320" r="261"/>
+    <circle cx="408" cy="320" r="224" stroke-dasharray="2 7"/>
+    <path d="M408 42v32m0 492v32M131 320h30m495 0h30"/>
+  </g>
+  <path d="M105 559c89-40 452-72 565-19 65 30-59 49-264 47-169 0-351-5-301-28z" fill="#121310" filter="url(#blur)" opacity=".91"/>
+  <ellipse cx="423" cy="549" rx="157" ry="15" fill="#0c0e0b" filter="url(#edge)" opacity=".82"/>
+  <use href="#h" transform="translate(5 4)" fill="#151714"/>
+  <use href="#h" fill="url(#handle)" stroke="#242521" stroke-width="2"/>
+  <path d="M267 230c-18-35-29-69-2-88 30-22 185-30 262-13 32 7 52 18 55 48" stroke="url(#rim)" stroke-width="3" stroke-linecap="round" filter="url(#edge)"/>
+  <path d="M287 169c67-17 230-18 252 8" stroke="#161813" stroke-opacity=".8" stroke-width="4" stroke-linecap="round"/>
+  <use href="#b" fill="url(#iron)" stroke="#272a22" stroke-width="2"/>
+  <path d="M254 404c13-71 65-121 128-135 52-11 110 7 141 49" stroke="url(#rim)" stroke-width="4" stroke-linecap="round" opacity=".74" filter="url(#edge)"/>
+  <path d="M303 520c42 23 162 25 217 2" stroke="#0f100f" stroke-opacity=".48" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="405" cy="407" rx="66" ry="60" fill="url(#badge)" stroke="#75715b" stroke-width="1.5" transform="rotate(-8 405 407)"/>
+  <ellipse cx="405" cy="406" rx="61" ry="55" stroke="#242720" stroke-width="3" transform="rotate(-8 405 406)"/>
+  <g transform="rotate(-8 405 409)" text-anchor="middle" font-family="sans-serif" fill="#b9ac85">
+    <text x="405" y="420" font-size="46" font-weight="800" letter-spacing="-2">16</text>
+    <text x="405" y="440" font-size="11" font-weight="700" letter-spacing="3">KG</text>
+  </g>
+  <path fill="#fff" filter="url(#grain)" d="M0 0h760v624H0z" style="mix-blend-mode:soft-light" opacity=".19"/>
+  <path fill="#fff" filter="url(#grain)" clip-path="url(#bell)" d="M0 0h760v624H0z" style="mix-blend-mode:overlay" opacity=".29"/>
+</svg>

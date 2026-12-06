@@ -1,0 +1,130 @@
+import { isAuthSessionMissingError } from "@supabase/supabase-js";
+import type { NextRequest } from "next/server";
+import { toAccountProfile } from "@/auth/account";
+import { isSameOrigin, readAccountConfig } from "@/auth/config";
+import { accountClient, accountJson } from "@/auth/server";
+import { canSaveAnotherWorkout, freeSavedWorkoutLimit, resolveAccountPlan, savedWorkoutLimit } from "@/billing/plan";
+import { isWorkoutId, parseWorkoutRequest, toSavedWorkout, type SavedWorkout } from "@/workout/saved-workout";
+
+const columns = "id,name,exercise_ids,exercise_targets,timer_mode,duration_seconds,work_seconds,rest_seconds,rounds,emom_pace,created_at";
+
+const endedSessions = new Set(["session_not_found", "refresh_token_not_found", "refresh_token_already_used", "bad_jwt"]);
+
+function planPayload(plan: ReturnType<typeof resolveAccountPlan>, savedCount: number) {
+  const limit = savedWorkoutLimit(plan);
+  return {
+    plan,
+    savedLimit: Number.isFinite(limit) ? limit : null,
+    savedCount,
+    canSave: canSaveAnotherWorkout(plan, savedCount),
+    freeSavedLimit: freeSavedWorkoutLimit,
+  };
+}
+
+async function handle(request: NextRequest) {
+  const config = readAccountConfig(process.env);
+  if (!config) return accountJson({ enabled: false }, request.method === "GET" ? 200 : 503);
+  if (request.method !== "GET" && !isSameOrigin(request.headers.get("origin"), config)) {
+    return accountJson({ error: "Unexpected request origin." }, 403);
+  }
+  const client = accountClient(request, config);
+  const { supabase, json } = client;
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError && !isAuthSessionMissingError(authError) && authError.status !== 401 && authError.status !== 403
+    && !endedSessions.has(authError.code ?? "")) {
+    return json({ error: "Couldn’t check your sign-in. Please try again." }, 503);
+  }
+  if (!user || user.is_anonymous) {
+    return request.method === "GET" ? json({ enabled: true, providers: config.providers, signedIn: false })
+      : json({ error: "Please sign in again before changing your workouts." }, 401);
+  }
+
+  const plan = resolveAccountPlan(user.id);
+
+  if (request.method === "GET") {
+    const account = toAccountProfile(user);
+    if (!account) return json({ error: "Couldn’t load your account. Please sign in again." }, 401);
+    const workouts: SavedWorkout[] = [];
+    for (let offset = 0;;) {
+      const { data, error } = await supabase.from("saved_workouts").select(columns).eq("owner_id", user.id)
+        .order("created_at", { ascending: false }).order("id").range(offset, offset + 99);
+      if (error) return json({ error: "Couldn’t load your workouts. Please try again." }, 503);
+      if (!data.length) {
+        return json({ enabled: true, signedIn: true, account, workouts, ...planPayload(plan, workouts.length) });
+      }
+      for (const row of data) {
+        const workout = toSavedWorkout(row);
+        if (workout) workouts.push(workout);
+      }
+      offset += data.length;
+    }
+  }
+
+  if (request.method === "DELETE") {
+    const id = request.nextUrl.searchParams.get("id");
+    if (!isWorkoutId(id)) return json({ error: "Invalid workout." }, 400);
+    const { error } = await supabase.from("saved_workouts").delete().eq("owner_id", user.id).eq("id", id);
+    return error ? json({ error: "Couldn’t delete that workout. Please try again." }, 503) : json({ ok: true });
+  }
+
+  const payload = await request.json().catch(() => undefined);
+  const workout = parseWorkoutRequest(payload);
+  if (!workout) return json({ error: "Enter a workout name and make sure your timer and exercise order are valid." }, 400);
+  const { id, name, draft } = workout;
+
+  const { count, error: countError } = await supabase.from("saved_workouts").select("id", { count: "exact", head: true })
+    .eq("owner_id", user.id);
+  if (countError || count === null) return json({ error: "Couldn’t check your saved workouts. Please try again." }, 503);
+
+  if (!canSaveAnotherWorkout(plan, count)) {
+    // Idempotent retries for an already-saved request ID should still succeed.
+    const { data: row, error: lookupError } = await supabase.from("saved_workouts").select(columns)
+      .eq("owner_id", user.id).eq("id", id).maybeSingle();
+    if (lookupError) return json({ error: "Couldn’t confirm the save. Please retry." }, 503);
+    const saved = toSavedWorkout(row);
+    if (saved && saved.name === name && JSON.stringify(saved.draft) === JSON.stringify(draft)) return json({ workout: saved });
+    return json({
+      error: `Free accounts can save up to ${freeSavedWorkoutLimit} workouts. Delete one to save another, or upgrade when Premium is available.`,
+      code: "saved_workout_limit",
+      ...planPayload(plan, count),
+    }, 403);
+  }
+
+  const { data, error } = await supabase.from("saved_workouts").insert({
+    id,
+    name,
+    exercise_ids: draft.exerciseIds,
+    exercise_targets: draft.targets,
+    timer_mode: draft.mode,
+    duration_seconds: draft.durationSeconds,
+    work_seconds: draft.intervals.workSeconds,
+    rest_seconds: draft.intervals.restSeconds,
+    rounds: draft.intervals.rounds,
+    emom_pace: draft.emomPace === "fullMinute" ? "full_minute" : "reps",
+  }).select(columns).single();
+  if (error?.code === "23505") {
+    // A client can retry the same save after a missing response, without creating
+    // another row or overwriting anything under that request ID.
+    const { data: row, error: lookupError } = await supabase.from("saved_workouts").select(columns)
+      .eq("owner_id", user.id).eq("id", id).maybeSingle();
+    if (lookupError) return json({ error: "Couldn’t confirm the save. Please retry." }, 503);
+    const saved = toSavedWorkout(row);
+    if (saved && saved.name === name && JSON.stringify(saved.draft) === JSON.stringify(draft)) return json({ workout: saved });
+    return json({ error: "That save could not be matched. Change the name or edit the workout and try again." }, 409);
+  }
+  const saved = toSavedWorkout(data);
+  return error || !saved ? json({ error: "Couldn’t save your workout. Nothing was saved to your account." }, 503)
+    : json({ workout: saved }, 201);
+}
+
+async function accountRequest(request: NextRequest) {
+  try {
+    return await handle(request);
+  } catch {
+    return accountJson({ error: "My Workouts is temporarily unavailable." }, 503);
+  }
+}
+
+export const GET = accountRequest;
+export const POST = accountRequest;
+export const DELETE = accountRequest;

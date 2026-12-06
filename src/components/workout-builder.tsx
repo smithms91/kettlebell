@@ -1,0 +1,333 @@
+"use client";
+
+import { ArrowDown, ArrowRight, ArrowUp, Bookmark, Check, Plus, Search, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { useId, useRef, useState } from "react";
+import { emptyFilters, filterExercises } from "@/data/exercise-filters";
+import type { ExerciseSummary } from "@/data/exercise-types";
+import {
+  maxMinutes, maxTargetLength, minMinutes, moveExercise, moveTargets, parseTimerDuration,
+  sessionPresets, showExerciseTargets, type EmomPace, type TimerMode,
+} from "@/workout/draft";
+
+import { updateDraft, useWorkoutDraft } from "@/workout/draft-store";
+import { intervalPresets, intervalSchedule, maxIntervalRounds, maxIntervalSeconds, maxIntervalSessionMinutes, parseIntervalSettings, type IntervalSettings } from "@/workout/intervals";
+import { modeLabels } from "@/workout/mode-labels";
+import { formatRemaining } from "@/workout/timer";
+import { DraftNotice } from "./workout-draft-notice";
+
+type IntervalInput = Record<keyof IntervalSettings, string>;
+const intervalFields = [
+  { field: "workSeconds", label: "Work seconds", min: 1, max: maxIntervalSeconds },
+  { field: "restSeconds", label: "Rest seconds", min: 0, max: maxIntervalSeconds },
+  { field: "rounds", label: "Rounds", min: 1, max: maxIntervalRounds },
+] as const;
+
+export function WorkoutBuilder({ exercises, fixtureMode, accountAvailable }: {
+  exercises: readonly ExerciseSummary[];
+  fixtureMode: boolean;
+  accountAvailable: boolean;
+}) {
+  const { draft, storage } = useWorkoutDraft();
+  const [query, setQuery] = useState("");
+  const [durationInput, setDurationInput] = useState<{ minutes: string; seconds: string } | null>(null);
+  const [intervalInput, setIntervalInput] = useState<IntervalInput | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+  const durationId = useId();
+  const orderHeading = useRef<HTMLHeadingElement>(null);
+  const results = filterExercises(exercises, { ...emptyFilters, query });
+  const byId = new Map(exercises.map((exercise) => [exercise.id, exercise]));
+  const selectedIds = new Set(draft.exerciseIds);
+  const unavailable = draft.exerciseIds.some((id) => !byId.has(id));
+  const emom = draft.mode === "emom";
+  const workRest = draft.mode === "intervals";
+  const showTargets = showExerciseTargets(draft);
+  const duration = durationInput ?? {
+    minutes: String(Math.floor(draft.durationSeconds / 60)),
+    seconds: String(draft.durationSeconds % 60),
+  };
+  const validDuration = parseTimerDuration(emom ? "emom" : "countdown", duration.minutes, duration.seconds);
+  const intervalValues = intervalInput ?? {
+    workSeconds: String(draft.intervals.workSeconds),
+    restSeconds: String(draft.intervals.restSeconds),
+    rounds: String(draft.intervals.rounds),
+  };
+  const intervals = parseIntervalSettings(intervalValues);
+  const schedule = intervals ? intervalSchedule(intervals, draft.exerciseIds.length) : undefined;
+  const canRun = storage !== "loading" && (workRest ? schedule !== undefined : validDuration !== undefined)
+    && (!emom || draft.exerciseIds.length > 0) && !unavailable;
+  const launchLabel = emom
+    ? `Open ${modeLabels.emom} timer`
+    : workRest
+      ? `Open ${modeLabels.workRest} timer`
+      : `Open ${modeLabels.forTime} timer`;
+
+  function chooseDuration(minutes: string, seconds: string) {
+    setDurationInput({ minutes, seconds });
+    const durationSeconds = parseTimerDuration(emom ? "emom" : "countdown", minutes, seconds);
+    if (durationSeconds !== undefined) updateDraft((current) => ({ ...current, durationSeconds }));
+  }
+
+  function chooseMode(mode: TimerMode) {
+    setDurationInput(null);
+    setIntervalInput(null);
+    updateDraft((current) => ({
+      ...current,
+      mode,
+      durationSeconds: mode === "emom" ? Math.ceil(current.durationSeconds / 60) * 60 : current.durationSeconds,
+    }));
+  }
+
+  function chooseEmomPace(emomPace: EmomPace) {
+    updateDraft((current) => ({ ...current, emomPace }));
+  }
+
+  function chooseIntervals(values: IntervalInput) {
+    setIntervalInput(values);
+    const intervals = parseIntervalSettings(values);
+    if (intervals) updateDraft((current) => ({ ...current, intervals }));
+  }
+
+  function add(exercise: ExerciseSummary) {
+    updateDraft((current) => current.exerciseIds.includes(exercise.id)
+      ? current
+      : {
+        ...current,
+        exerciseIds: [...current.exerciseIds, exercise.id],
+        targets: [...current.targets, ""],
+      });
+    setAnnouncement(`${exercise.name} added to the workout.`);
+  }
+
+  function move(id: number, name: string, direction: -1 | 1) {
+    updateDraft((current) => {
+      const index = current.exerciseIds.indexOf(id);
+      const exerciseIds = moveExercise(current.exerciseIds, index, direction);
+      if (exerciseIds === current.exerciseIds) return current;
+      return {
+        ...current,
+        exerciseIds,
+        targets: moveTargets(current.targets, index, direction),
+      };
+    });
+    setAnnouncement(`${name} moved ${direction === -1 ? "up" : "down"}.`);
+  }
+
+  function setTarget(index: number, value: string) {
+    if (value.length > maxTargetLength || /[\u0000-\u001f\u007f]/.test(value)) return;
+    updateDraft((current) => {
+      const targets = [...current.targets];
+      targets[index] = value;
+      return { ...current, targets };
+    });
+  }
+
+
+  return (
+    <>
+      <DraftNotice storage={storage} />
+      <p className="workout-sr-only" role="status">{announcement}</p>
+      <div className="workout-builder-grid">
+        <section className="workout-panel" aria-labelledby="pick-title">
+          <div className="workout-panel-head">
+            <p className="eyebrow micro">01 / Pick movements</p>
+            <h2 id="pick-title">Choose exercises</h2>
+            <p>{fixtureMode ? `Pick movements you already know. All ${exercises.length} review candidates are available.`
+              : "Pick movements you already know from the published catalog."}</p>
+          </div>
+          <div className="builder-search">
+            <label htmlFor="builder-search">Search exercises</label>
+            <div className="builder-search-field">
+              <Search size={18} aria-hidden="true" />
+              <input id="builder-search" type="search" value={query} maxLength={100} onChange={(event) => setQuery(event.target.value)} placeholder="Try “swing” or “RDL”" />
+            </div>
+          </div>
+          <p className="micro builder-result-summary" role="status">{results.length} of {exercises.length} exercises</p>
+          {results.length ? (
+            <ul className="picker-list" role="list">
+              {results.map((exercise) => {
+                const added = selectedIds.has(exercise.id);
+                return (
+                  <li key={exercise.id}>
+                    <div className="picker-name">
+                      <Link href={`/exercises/${exercise.slug}`}>{exercise.name}</Link>
+                      <span>{exercise.category}</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="workout-control picker-add"
+                      aria-label={added ? `${exercise.name} already added` : `Add ${exercise.name}`}
+                      aria-disabled={added || storage === "loading"}
+                      onClick={() => { if (!added && storage !== "loading") add(exercise); }}
+                    >
+                      {added ? <Check size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}
+                      {added ? "Added" : "Add"}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : <p className="workout-empty">{exercises.length ? "No matches. Try a different name, alias, or tag." : "No published exercises are available yet."}</p>}
+          <a className="secondary-link workout-order-jump" href="#order-title">Go to workout order <ArrowDown size={16} aria-hidden="true" /></a>
+        </section>
+
+        <section className="workout-panel" aria-labelledby="order-title">
+          <div className="workout-panel-head">
+            <p className="eyebrow micro">02 / Set your order</p>
+            <h2 id="order-title" ref={orderHeading} tabIndex={-1}>Workout order</h2>
+            <p>{emom ? "One movement starts each minute. When the list ends, it repeats in the same order."
+              : workRest ? "Each work interval moves to the next exercise. One pass through the list is a round."
+                : "Follow this order at your own pace, or leave it empty to use just the clock."}</p>
+          </div>
+          {draft.exerciseIds.length ? (
+            <ol className="order-list" role="list">
+              {draft.exerciseIds.map((id, index) => {
+                const exercise = byId.get(id);
+                const name = exercise?.name ?? `Unavailable exercise #${id}`;
+                const targetId = `${durationId}-target-${id}`;
+                return (
+                  <li key={id} className={showTargets ? "order-item-with-target" : undefined}>
+                    <span className="order-index micro" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                    <div className="order-main">
+                      <span className="order-name">{name}</span>
+                      {showTargets && (
+                        <label className="order-target" htmlFor={targetId}>
+                          <span className="micro">Target</span>
+                          <input
+                            id={targetId}
+                            type="text"
+                            maxLength={maxTargetLength}
+                            value={draft.targets[index] ?? ""}
+                            placeholder="e.g. 10 reps"
+                            disabled={storage === "loading"}
+                            onChange={(event) => setTarget(index, event.target.value)}
+                          />
+                        </label>
+                      )}
+                    </div>
+                    <div className="order-actions">
+                      <button type="button" className="workout-control" aria-label={`Move ${name} up`} aria-disabled={index === 0} onClick={() => { if (index > 0) move(id, name, -1); }}>
+                        <ArrowUp size={17} aria-hidden="true" />
+                      </button>
+                      <button type="button" className="workout-control" aria-label={`Move ${name} down`} aria-disabled={index === draft.exerciseIds.length - 1} onClick={() => { if (index < draft.exerciseIds.length - 1) move(id, name, 1); }}>
+                        <ArrowDown size={17} aria-hidden="true" />
+                      </button>
+                      <button type="button" className="workout-control" aria-label={`Remove ${name}`} onClick={() => {
+                        orderHeading.current?.focus();
+                        updateDraft((current) => {
+                          const at = current.exerciseIds.indexOf(id);
+                          return {
+                            ...current,
+                            exerciseIds: current.exerciseIds.filter((exerciseId) => exerciseId !== id),
+                            targets: current.targets.filter((_, targetIndex) => targetIndex !== at),
+                          };
+                        });
+                        setAnnouncement(`${name} removed.`);
+                      }}>
+                        <Trash2 size={16} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : <p className="workout-empty">{emom ? `No exercises yet. Add at least one for ${modeLabels.emom}, or choose another timer.`
+            : workRest ? "No exercises yet. Use a standalone interval clock with one work interval per round."
+              : `No exercises yet. You can run ${modeLabels.forTime} on its own.`}</p>}
+          {unavailable && <p className="workout-error">Remove unavailable exercises before opening the timer.</p>}
+          {showTargets && draft.exerciseIds.length > 0 && (
+            <p className="workout-hint">Optional targets show in the player. Leave blank if you prefer open work.</p>
+          )}
+          {workRest && draft.exerciseIds.length > 0 && (
+            <p className="workout-hint">Work/rest uses timed intervals, so rep targets stay hidden for this format.</p>
+          )}
+
+          <fieldset className="duration-controls" disabled={storage === "loading"}>
+            <legend>Timer format</legend>
+            <div className="timer-mode-options">
+              <label><input type="radio" name={`${durationId}-mode`} checked={emom} onChange={() => chooseMode("emom")} /> {modeLabels.emom}</label>
+              <label><input type="radio" name={`${durationId}-mode`} checked={draft.mode === "countdown"} onChange={() => chooseMode("countdown")} /> {modeLabels.forTime}</label>
+              <label><input type="radio" name={`${durationId}-mode`} checked={workRest} onChange={() => chooseMode("intervals")} /> {modeLabels.workRest}</label>
+            </div>
+          </fieldset>
+          {emom && (
+            <fieldset className="duration-controls" disabled={storage === "loading"}>
+              <legend>EMOM pace</legend>
+              <div className="timer-mode-options">
+                <label>
+                  <input type="radio" name={`${durationId}-pace`} checked={draft.emomPace === "reps"} onChange={() => chooseEmomPace("reps")} />
+                  Reps, then rest
+                </label>
+                <label>
+                  <input type="radio" name={`${durationId}-pace`} checked={draft.emomPace === "fullMinute"} onChange={() => chooseEmomPace("fullMinute")} />
+                  Full minute
+                </label>
+              </div>
+              <p className="workout-hint">
+                {draft.emomPace === "reps"
+                  ? "Finish the listed reps, then rest until the next minute."
+                  : "Work the movement for the full minute, then switch."}
+              </p>
+            </fieldset>
+          )}
+          {workRest ? <fieldset className="duration-controls">
+            <legend>Interval settings</legend>
+            <div className="duration-fields" aria-label="Interval presets" role="group">
+              {intervalPresets.map(({ workSeconds, restSeconds }) => (
+                <button key={workSeconds} type="button" className="workout-control duration-preset"
+                  aria-pressed={intervals?.workSeconds === workSeconds && intervals?.restSeconds === restSeconds}
+                  onClick={() => chooseIntervals({ ...intervalValues, workSeconds: String(workSeconds), restSeconds: String(restSeconds) })}>
+                  {workSeconds}s on / {restSeconds}s off
+                </button>
+              ))}
+            </div>
+            <div className="duration-fields interval-fields">
+              {intervalFields.map(({ field, label, min, max }) => {
+                const id = `${durationId}-${field}`;
+                const valid = /^\d+$/.test(intervalValues[field]) && Number(intervalValues[field]) >= min && Number(intervalValues[field]) <= max;
+                return (
+                  <label key={field} htmlFor={id}>{label}
+                    <input id={id} type="number" inputMode="numeric" min={min} max={max} step={1} value={intervalValues[field]}
+                      aria-invalid={!valid} aria-describedby={`${durationId}-interval-help`}
+                      onChange={(event) => chooseIntervals({ ...intervalValues, [field]: event.target.value })} />
+                  </label>
+                );
+              })}
+            </div>
+            <p id={`${durationId}-interval-help`} className={schedule ? "workout-hint" : "workout-error"}>
+              {!intervals ? `Enter whole numbers: work 1–${maxIntervalSeconds}s, rest 0–${maxIntervalSeconds}s, and 1–${maxIntervalRounds} rounds.`
+                : !schedule ? `Session exceeds ${maxIntervalSessionMinutes} minutes. Shorten intervals, remove movements, or reduce rounds.`
+                  : <><strong>{formatRemaining(schedule.durationMs)} total</strong> · {schedule.steps} work {schedule.steps === 1 ? "interval" : "intervals"}. No rest after the final interval.</>}
+            </p>
+          </fieldset> : <fieldset className="duration-controls">
+            <legend>Session duration</legend>
+            <div className="duration-fields">
+              {sessionPresets.map((minutes) => (
+                <button key={minutes} type="button" className="workout-control duration-preset" aria-pressed={validDuration === minutes * 60} onClick={() => chooseDuration(String(minutes), "0")}>{minutes} min</button>
+              ))}
+              <label htmlFor={durationId}>Custom minutes
+                <input id={durationId} type="number" inputMode="numeric" min={emom ? minMinutes : 0} max={maxMinutes} step={1} value={duration.minutes} aria-invalid={validDuration === undefined} aria-describedby={`${durationId}-help`} onChange={(event) => chooseDuration(event.target.value, duration.seconds)} />
+              </label>
+              {!emom && <label htmlFor={`${durationId}-seconds`}>Seconds
+                <input id={`${durationId}-seconds`} type="number" inputMode="numeric" min={0} max={59} step={1} value={duration.seconds} aria-invalid={validDuration === undefined} aria-describedby={`${durationId}-help`} onChange={(event) => chooseDuration(duration.minutes, event.target.value)} />
+              </label>}
+            </div>
+            <p id={`${durationId}-help`} className={validDuration === undefined ? "workout-error" : "workout-hint"}>
+              {validDuration === undefined
+                ? emom ? `Enter whole minutes from ${minMinutes} to ${maxMinutes}.`
+                  : `Enter a total from 1 second to ${maxMinutes} minutes, with 0–59 in the seconds field.`
+                : "Open the timer, then press Start when you’re ready."}
+            </p>
+          </fieldset>}
+          <div className="builder-actions">
+            {canRun ? <Link className="button button-primary" href="/workout/run">{launchLabel} <ArrowRight size={19} aria-hidden="true" /></Link>
+              : <button className="button button-primary workout-launch-disabled" type="button" disabled>{launchLabel} <ArrowRight size={19} aria-hidden="true" /></button>}
+            {accountAvailable && canRun && storage === "saved" && <Link className="secondary-link" href="/my-workouts?from=builder">
+              <Bookmark size={17} aria-hidden="true" /> Save workout
+            </Link>}
+          </div>
+        </section>
+      </div>
+    </>
+  );
+}

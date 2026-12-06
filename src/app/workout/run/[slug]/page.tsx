@@ -1,0 +1,63 @@
+import { ArrowLeft, Timer } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { EditSampleWorkout } from "@/components/edit-sample-workout";
+import { SampleSessionPlayer } from "@/components/sample-session-player";
+import { getExerciseSource } from "@/data/exercises";
+import { getWorkout, listWorkouts } from "@/data/workouts";
+import { seedSampleDraft } from "@/workout/sample-draft";
+
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateStaticParams() {
+  return (await listWorkouts()).map(({ slug }) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const workout = await getWorkout((await params).slug);
+  return { title: workout ? `${workout.title} timer` : "Workout not found" };
+}
+
+export default async function SampleRunPage({ params }: Props) {
+  const workout = await getWorkout((await params).slug);
+  if (!workout) notFound();
+
+  const href = `/workouts/${workout.slug}`;
+  const sequence = workout.movements.map(({ exercise, target }) => ({
+    key: exercise.slug,
+    name: exercise.name,
+    target,
+  }));
+  const session = workout.timer.mode === "stopwatch"
+    ? { kind: "flexible" as const, rounds: workout.timer.rounds, estimatedMinutes: workout.minutes }
+    : { kind: "emom" as const, totalMinutes: workout.minutes };
+  const seed = await seedSampleDraft(workout, (slug) => getExerciseSource().find(slug));
+
+  return (
+    <div className="container interior-page workout-page player-page">
+      <Link href={href} className="secondary-link back-link"><ArrowLeft size={17} aria-hidden="true" /> Workout details</Link>
+      <header className="page-intro workout-intro">
+        <div>
+          <p className="eyebrow micro">Ready-made session</p>
+          <h1>{workout.title}<span className="accent">.</span></h1>
+          <p>{workout.instructions}</p>
+        </div>
+        <span className="workout-mode-tag micro"><Timer size={18} aria-hidden="true" /> {
+          session.kind === "flexible" ? `EMOM, For time, or Work/rest · ${workout.format}` : workout.format
+        }</span>
+      </header>
+      <div className="player-edit-row">
+        <EditSampleWorkout draft={seed.draft} missing={seed.missing} workoutTitle={workout.title} />
+      </div>
+      <SampleSessionPlayer
+        sequence={sequence}
+        format={workout.format}
+        backLink={{ href, label: "Back to details" }}
+        session={session}
+      />
+    </div>
+  );
+}
+

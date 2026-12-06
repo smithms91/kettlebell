@@ -1,0 +1,105 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { toAccountProfile } from "../src/auth/account.ts";
+import { browserOrigin, isSameOrigin, libraryPath, readAccountConfig } from "../src/auth/config.ts";
+import { canSaveAnotherWorkout, freeSavedWorkoutLimit, resolveAccountPlan, savedWorkoutLimit } from "../src/billing/plan.ts";
+import { defaultDraft } from "../src/workout/draft.ts";
+import { parseSavedDraft, parseWorkoutRequest, toSavedWorkout } from "../src/workout/saved-workout.ts";
+
+const id = "820987e4-f48c-4a85-bb9b-0f3777140001";
+const env = { WORKOUT_AUTH_URL: "https://supabase.example", WORKOUT_AUTH_ORIGIN: "https://app.example",
+  WORKOUT_AUTH_PUBLISHABLE_KEY: "sb_publishable_fake" };
+
+test("auth is opt-in and accepts only configured providers, publishable keys, and origins", () => {
+  assert.equal(readAccountConfig({ CATALOG_SOURCE: "fixtures" }), undefined);
+  assert.deepEqual(readAccountConfig(env)?.providers, ["google"]);
+  const config = readAccountConfig({ ...env, WORKOUT_AUTH_PROVIDERS: "google, github" });
+  assert.deepEqual(config.providers, ["google", "github"]);
+  assert.equal(isSameOrigin(env.WORKOUT_AUTH_ORIGIN, config), true);
+  assert.equal(isSameOrigin("https://app.example.other", config), false);
+  for (const patch of [{ WORKOUT_AUTH_URL: "http://supabase.example" }, { WORKOUT_AUTH_ORIGIN: "https://app.example/a" },
+    { WORKOUT_AUTH_PUBLISHABLE_KEY: "sb_secret_fake" }, { WORKOUT_AUTH_PROVIDERS: "email" }]) {
+    assert.throws(() => readAccountConfig({ ...env, ...patch }), /Invalid My Workouts/);
+  }
+  assert.equal(libraryPath("https://elsewhere.test/"), "/my-workouts");
+  assert.equal(libraryPath("builder"), "/my-workouts?from=builder");
+});
+
+test("loopback previews treat localhost and 127.0.0.1 as the same app origin", () => {
+  const config = readAccountConfig({
+    ...env,
+    WORKOUT_AUTH_ORIGIN: "http://localhost:3000",
+  });
+  assert.equal(isSameOrigin("http://127.0.0.1:3000", config), true);
+  assert.equal(isSameOrigin("http://[::1]:3000", config), true);
+  assert.equal(isSameOrigin("http://127.0.0.1:3001", config), false);
+  assert.equal(isSameOrigin("https://127.0.0.1:3000", config), false);
+  assert.equal(browserOrigin("http://127.0.0.1:3000", config), "http://127.0.0.1:3000");
+  assert.equal(browserOrigin("https://evil.example", config), "http://localhost:3000");
+});
+
+test("free accounts cap concurrent saved workouts before premium billing exists", () => {
+  assert.equal(resolveAccountPlan("any-user"), "free");
+  assert.equal(savedWorkoutLimit("free"), freeSavedWorkoutLimit);
+  assert.equal(freeSavedWorkoutLimit, 4);
+  assert.equal(canSaveAnotherWorkout("free", 3), true);
+  assert.equal(canSaveAnotherWorkout("free", 4), false);
+  assert.equal(canSaveAnotherWorkout("premium", 40), true);
+});
+
+test("account profiles keep only display-safe Google fields", () => {
+  assert.deepEqual(toAccountProfile({
+    email: " lifter@example.com ",
+    user_metadata: {
+      full_name: " Test Lifter ",
+      avatar_url: "https://lh3.googleusercontent.com/a/example",
+      picture: "javascript:alert(1)",
+    },
+  }), {
+    email: "lifter@example.com",
+    name: "Test Lifter",
+    avatarUrl: "https://lh3.googleusercontent.com/a/example",
+  });
+  assert.equal(toAccountProfile({ email: "", user_metadata: {} }), undefined);
+  assert.deepEqual(toAccountProfile({
+    email: "lifter@example.com",
+    user_metadata: { picture: "http://insecure.example/avatar.png" },
+  }), { email: "lifter@example.com" });
+});
+
+test("a named save keeps ordered IDs and all timer settings", () => {
+  const draft = {
+    ...defaultDraft,
+    mode: "intervals",
+    exerciseIds: [44, 5],
+    targets: ["", ""],
+    durationSeconds: 90,
+  };
+  const parsed = parseWorkoutRequest({ id, name: "  Long Rest  ", draft });
+  assert.deepEqual(parsed, { id, name: "Long Rest", draft });
+  const created_at = "2026-12-06T02:00:00Z";
+  assert.deepEqual(toSavedWorkout({
+    id, name: "Long Rest", exercise_ids: [44, 5], exercise_targets: ["", ""], timer_mode: "intervals",
+    duration_seconds: 90, work_seconds: 30, rest_seconds: 60, rounds: 3, emom_pace: "reps", created_at,
+  }), { ...parsed, createdAt: created_at });
+});
+
+test("save validation rejects invalid snapshots and supports timer-only workouts", () => {
+  assert.equal(parseSavedDraft(defaultDraft), undefined);
+  assert.equal(parseSavedDraft({ ...defaultDraft, exerciseIds: [2, 2], targets: ["", ""] }), undefined);
+  assert.equal(parseSavedDraft({ ...defaultDraft, exerciseIds: [2_147_483_648], targets: [""] }), undefined);
+  assert.equal(parseSavedDraft({
+    ...defaultDraft, mode: "intervals", exerciseIds: [2], targets: [""],
+    intervals: { workSeconds: 600, restSeconds: 600, rounds: 100 },
+  }), undefined);
+  const countdown = { ...defaultDraft, mode: "countdown", durationSeconds: 1, exerciseIds: [], targets: [] };
+  assert.deepEqual(parseSavedDraft(countdown), countdown);
+  const withTargets = {
+    ...defaultDraft, mode: "countdown", durationSeconds: 90, exerciseIds: [5], targets: ["10 reps"], emomPace: "reps",
+  };
+  assert.deepEqual(parseSavedDraft(withTargets), withTargets);
+  assert.equal(parseSavedDraft({ ...withTargets, targets: [] }), undefined);
+  for (const name of ["", "a".repeat(81), "bad\u0000name"]) assert.equal(parseWorkoutRequest({ id, name, draft: countdown }), undefined);
+  assert.equal(parseWorkoutRequest({ id: "bad", name: "Test", draft: countdown }), undefined);
+});
+

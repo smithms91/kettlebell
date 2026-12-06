@@ -1,0 +1,34 @@
+import type { Metadata } from "next";
+import { SiteInfoPage } from "@/components/site-info-page";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description: "How Iron & Intent handles browsing, local drafts, and future account data.",
+};
+
+export default function PrivacyPage() {
+  return (
+    <SiteInfoPage
+      eyebrow="Legal"
+      title="Privacy Policy"
+      lead="This preview explains what the app stores today and what will stay private when accounts ship."
+    >
+      <section>
+        <h2>Guest browsing</h2>
+        <p>You can browse exercises, sample sessions, and the workout builder without creating an account. Pages load over the open web like any public site.</p>
+      </section>
+      <section>
+        <h2>Browser drafts</h2>
+        <p>Custom workouts you build may stay in this browser so you can reopen them. That draft is local to your device. It is not uploaded until you choose to save across devices after sign-in is available.</p>
+      </section>
+      <section>
+        <h2>Accounts</h2>
+        <p>When My Workouts launches, signed-in saves will be private to your account. Favorites and named workouts will not be public by default. This page will be updated before public registration opens.</p>
+      </section>
+      <section>
+        <h2>Contact</h2>
+        <p>Questions about this policy can go to the Contact page. Iron &amp; Intent is a working name for this kettlebell training library.</p>
+      </section>
+    </SiteInfoPage>
+  );
+}
