@@ -149,7 +149,7 @@
 @media (max-width: 760px) {
   .workout-builder-grid, .timer-grid { grid-template-columns: minmax(0, 1fr); }
   .workout-intro { align-items: start; flex-direction: column; gap: .65rem; }
-  .workout-mode-tag { padding: .35rem .5rem; }
+  .workout-mode-tag { padding: .35rem .5rem; white-space: normal; }
   .picker-list { max-height: 16rem; }
 }
 
@@ -157,4 +157,123 @@
   .order-actions button { min-width: 2.05rem; padding-inline: .18rem; }
   .order-list li { gap: .35rem; }
   .timer-exercise { grid-template-columns: minmax(0, 1fr); gap: .4rem; }
+}
+
+.timer-expand { min-height: 2.75rem; gap: .5rem; padding-inline: .7rem; }
+html:has(.focus-player[open]) { overflow: hidden; }
+.focus-player {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overscroll-behavior: contain;
+  background: radial-gradient(ellipse at 50% 25%, #2b3020, transparent 60%), var(--background);
+  color: var(--text);
+}
+.focus-player::backdrop { background: var(--background); }
+.focus-layout {
+  --gutter: clamp(.85rem, 4.5vw, 2rem);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(.65rem, 2dvh, 1.5rem);
+  margin-inline: auto;
+  max-width: 44rem;
+  min-height: 100%;
+  padding: max(.75rem, env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
+    max(var(--gutter), env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+}
+.focus-player button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .5rem;
+  min-width: 0;
+  min-height: 3rem;
+  border: 1px solid #535947;
+  border-radius: .55rem;
+  color: var(--text);
+  background: #292d25;
+  font: 700 1rem/1.2 var(--font-body);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.focus-player button:disabled { cursor: default; }
+.focus-player button:enabled:active { transform: scale(.97); }
+.focus-heading { display: flex; justify-content: space-between; align-items: center; gap: .65rem; color: var(--muted); }
+.focus-heading button { flex: 0 0 3rem; border-radius: 50%; }
+.focus-mode { display: inline-block; margin-right: .6rem; color: var(--accent); }
+.focus-clock, .focus-movement { flex: 1; display: grid; align-content: center; text-align: center; justify-items: center; }
+.focus-clock h2 { font-size: clamp(1.75rem, 7vw, 3rem); }
+.focus-clock .timer-display { width: 100%; border: none; background: none; padding: 0; gap: clamp(.5rem, 1.7dvh, 1.25rem); }
+.focus-clock .timer-display > .micro { font-size: .8rem; }
+.focus-clock .timer-digits { font: 600 min(31vw, 19dvh, 13rem)/1.1 var(--font-display); letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.focus-clock .timer-display progress { width: 90%; height: .7rem; }
+.focus-movement { gap: 1.5dvh; overflow-wrap: anywhere; }
+.movement-loop { display: block; height: min(19dvh, 11rem); }
+.focus-count { color: var(--muted); }
+.movement-loop + .focus-count { display: none; }
+.focus-movement h2 { font-size: clamp(1.85rem, min(9vw, 5dvh), 3.25rem); text-wrap: balance; }
+.focus-movement p { margin-top: .4rem; color: var(--accent); font-size: clamp(1.15rem, 3dvh, 1.65rem); font-weight: 700; line-height: 1.2; }
+.focus-controls, .focus-neighbors, .focus-actions { display: flex; gap: .65rem; }
+.focus-controls { flex-direction: column; }
+.focus-neighbors button, .focus-actions button { flex: 1; }
+.focus-neighbors button {
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: .85rem;
+  font-size: clamp(.875rem, 4vw, 1.15rem);
+  overflow-wrap: anywhere;
+}
+.focus-neighbors button:last-child { align-items: flex-end; text-align: right; }
+.focus-neighbors .micro { display: flex; align-items: center; gap: .35rem; color: var(--accent); letter-spacing: .05em; font-size: .65rem; }
+.focus-neighbors button:disabled { background: transparent; color: var(--muted); border-color: var(--line); }
+.focus-neighbors button:disabled .micro { color: var(--muted); }
+.focus-actions button { min-height: clamp(3.5rem, 8dvh, 5rem); font-size: clamp(1rem, 4.5vw, 1.3rem); }
+.focus-actions .focus-primary { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+
+@media (max-width: 380px), (max-height: 480px) {
+  .focus-neighbors .micro span { position: absolute; clip-path: inset(50%); }
+}
+@media (max-height: 740px) and (orientation: portrait) {
+  .movement-loop { height: 13dvh; }
+  .focus-layout { gap: .5rem; padding-block: max(.65rem, env(safe-area-inset-top)) max(.65rem, env(safe-area-inset-bottom)); }
+  .focus-neighbors button { padding: .55rem; }
+  .focus-clock .timer-display { gap: .35rem; }
+  .focus-clock .timer-digits { font-size: min(30vw, 16dvh); }
+  .focus-movement h2 { font-size: 1.6rem; }
+  .focus-movement p { font-size: 1rem; }
+}
+@media (orientation: landscape) and (min-width: 560px) {
+  .focus-layout {
+    display: grid;
+    max-width: 76rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr auto;
+    column-gap: 4vw;
+  }
+  .focus-heading, .focus-controls, .focus-clock:not(:has(+ .focus-movement)) { grid-column: 1 / -1; }
+  .focus-clock .timer-digits { font-size: min(14vw, 23dvh, 13rem); }
+  .focus-movement h2 { font-size: clamp(1.5rem, 4.5vw, 3.25rem); }
+  .focus-controls { flex-direction: row; }
+  .focus-actions, .focus-neighbors { flex: 1; }
+  .focus-neighbors button { padding: .55rem; font-size: 1rem; }
+  .focus-actions button { font-size: 1rem; }
+}
+@media (max-height: 480px) {
+  .focus-layout { padding-block: max(.4rem, env(safe-area-inset-top)) max(.4rem, env(safe-area-inset-bottom)); gap: .45rem; }
+  .focus-clock .timer-display { gap: .3rem; }
+  .focus-clock .timer-session-remaining { display: none; }
+  .focus-movement h2 { font-size: 1.5rem; }
+  .focus-movement p { font-size: 1rem; }
+  .focus-neighbors button { padding: .35rem; font-size: .85rem; }
+}
+@media (max-height: 355px), (prefers-reduced-motion: reduce) {
+  .movement-loop { display: none; }
+  .movement-loop + .focus-count { display: block; }
 }

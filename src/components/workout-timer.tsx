@@ -1,15 +1,16 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Clock3, Pause, Play, RotateCcw, Square, Timer } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Clock3, Maximize, Pause, Play, RotateCcw, Square, Timer, X } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { intervalPosition, type IntervalSchedule } from "@/workout/intervals";
 import { modeLabels } from "@/workout/mode-labels";
+import { cleanSampleTarget } from "@/workout/sample-draft";
 import {
   elapsedAt, emomPosition, formatElapsed, formatRemaining, manualPosition, minuteMs, readyTimer, settleTimer,
-  type TimerAction,
+  timedNeighbors, type TimerAction,
 } from "@/workout/timer";
-
+import { MovementLoop } from "./movement-loop";
 
 type Movement = { key: string | number; name: string; target?: string };
 export type TimerPlan =
@@ -25,6 +26,11 @@ export function WorkoutTimer({ sequence, plan, backLink }: {
 }) {
   const [{ clock, now }, setClock] = useState({ clock: readyTimer, now: 0 });
   const [manualStep, setManualStep] = useState(0);
+  const [focused, setFocused] = useState(false);
+  // Seeking changes the schedule, never the time actually spent training.
+  const [scheduleOffset, setScheduleOffset] = useState(0);
+  // Browsing a stopwatch checklist never marks the round complete.
+  const [checklistIndex, setChecklistIndex] = useState(0);
   const emom = plan.mode === "emom";
   const workRest = plan.mode === "intervals";
   const stopwatch = plan.mode === "stopwatch";
@@ -33,12 +39,13 @@ export function WorkoutTimer({ sequence, plan, backLink }: {
     : workRest ? plan.schedule.durationMs
       : stopwatch ? Number.POSITIVE_INFINITY
         : plan.totalSeconds * 1000;
+  const deadline = durationMs - scheduleOffset;
   const primary = useRef<HTMLButtonElement>(null);
 
   const send = useCallback((type: TimerAction["type"]) => {
     const time = performance.now();
-    setClock(({ clock }) => ({ clock: settleTimer(clock, { type, now: time }, durationMs), now: time }));
-  }, [durationMs]);
+    setClock(({ clock }) => ({ clock: settleTimer(clock, { type, now: time }, deadline), now: time }));
+  }, [deadline]);
 
   const running = clock.phase === "running";
   useEffect(() => {
@@ -56,7 +63,8 @@ export function WorkoutTimer({ sequence, plan, backLink }: {
 
   const paused = clock.phase === "paused";
   const active = running || paused;
-  const elapsedMs = elapsedAt(clock, now, durationMs);
+  const actualMs = elapsedAt(clock, now, deadline);
+  const elapsedMs = actualMs + scheduleOffset;
   const countdownRounds = countdown ? plan.rounds : undefined;
   const stopwatchRounds = stopwatch ? plan.rounds : undefined;
   const timed = emom ? emomPosition(sequence, elapsedMs, plan.totalMinutes) : null;
@@ -92,7 +100,7 @@ export function WorkoutTimer({ sequence, plan, backLink }: {
         : "Session remaining";
   const sessionRemaining = Number.isFinite(durationMs) ? durationMs - elapsedMs : 0;
   const displayMs = stopwatch || ended
-    ? Math.floor(elapsedMs / 1000) * 1000
+    ? actualMs
     : emom ? timed?.minuteRemainingMs ?? 0
       : interval?.phaseRemainingMs ?? sessionRemaining;
   const clockValue = stopwatch || ended ? formatElapsed(displayMs) : formatRemaining(displayMs);
@@ -118,9 +126,20 @@ export function WorkoutTimer({ sequence, plan, backLink }: {
       ? `${positionLabel}. Complete every listed exercise, then mark the round done.`
       : active && position ? `${positionLabel}. ${position.current.name}. ${position.next ? `Next: ${position.next.name}.` : "Last movement."}` : "";
 
+  function toggleClock() {
+    if (primaryAction === "start") {
+      setManualStep(0);
+      setChecklistIndex(0);
+      setScheduleOffset(0);
+      setFocused(true);
+    }
+    send(primaryAction);
+  }
+
   function advance() {
     if (!canStep) return;
     if (stopwatch) {
+      setChecklistIndex(0);
       if (stopwatchHasNext) setManualStep((step) => step + 1);
       else {
         send("finish");
@@ -136,42 +155,75 @@ export function WorkoutTimer({ sequence, plan, backLink }: {
     }
   }
 
+  const resting = interval?.phase === "rest";
+  const timedSteps = emom ? timedNeighbors(elapsedMs, durationMs, minuteMs)
+    : workRest ? timedNeighbors(elapsedMs, durationMs, plan.schedule.workMs, plan.schedule.restMs)
+      : null;
+  const index = stopwatch ? checklistIndex : interval?.exerciseIndex ?? manual?.index
+    ?? (timed ? (timed.minute - 1) % sequence.length : 0);
+  const current = resting ? undefined : sequence[index];
+  const hasPrevious = timedSteps ? timedSteps.previous !== undefined : manualStep > 0;
+  const previous = stopwatch ? sequence[index - 1]
+    : hasPrevious ? sequence[resting ? index : index === 0 ? sequence.length - 1 : index - 1] : undefined;
+  const next = stopwatch ? sequence[index + 1] : interval ? upcoming : position?.next;
+
+  function move(direction: "previous" | "next") {
+    if (!running || !(direction === "previous" ? previous : next)) return;
+    const delta = direction === "previous" ? -1 : 1;
+    if (stopwatch) setChecklistIndex(index + delta);
+    else if (timedSteps) {
+      const offset = timedSteps[direction];
+      if (offset === undefined) return;
+      const time = performance.now();
+      const actual = elapsedAt(clock, time, deadline);
+      if (actual >= deadline) return;
+      setScheduleOffset(offset - actual);
+      setClock({ clock, now: time });
+    } else setManualStep(manualStep + delta);
+  }
+
+  const display = (
+    <div className="timer-display" data-interval-phase={ended ? undefined : interval?.phase}>
+      <span className="micro"><Timer size={15} aria-hidden="true" /> {
+        paused ? "Paused"
+          : ended ? "Elapsed before ending"
+            : emom ? "This minute"
+              : interval ? `${intervalPhase} · time remaining`
+                : stopwatch ? "Elapsed"
+                  : "Session remaining"
+      }</span>
+      <span className="timer-digits" role="timer" aria-label={clockLabel}>{clockValue}</span>
+      <progress
+        aria-label={emom ? "Current minute progress" : workRest ? "Interval progress" : stopwatch ? "Round progress" : "Session time elapsed"}
+        max={progressMax}
+        value={progress}
+      />
+      {(emom || (workRest && !finished)) && <span className="timer-session-remaining"><Clock3 size={15} aria-hidden="true" /> <span role="timer" aria-label="Session remaining">{formatRemaining(sessionRemaining)}</span> session remaining</span>}
+      {stopwatch && stopwatchRounds && !ended && !focused && (
+        <span className="timer-session-remaining">
+          <Clock3 size={15} aria-hidden="true" />
+          {finished
+            ? `${stopwatchRounds} of ${stopwatchRounds} rounds complete`
+            : `Round ${stopwatchRound} of ${stopwatchRounds}`}
+          {plan.estimatedMinutes ? ` · about ${plan.estimatedMinutes} min typical` : ""}
+        </span>
+      )}
+      {interval && !ended && !intervalExercise && <p className="timer-target">Next: {intervalNext}</p>}
+    </div>
+  );
+
   return (
     <div className={`timer-grid${sequence.length ? "" : " timer-only"}`}>
       <section className="timer-panel" aria-label={`${label} timer`}>
-
         <div className="timer-panel-head">
           <span className="micro timer-phase" data-phase={clock.phase}><span className="timer-phase-dot" /> {phaseLabel}</span>
           <span className="micro timer-minute-label">{positionLabel}</span>
+          {!finished && !ended && <button type="button" className="workout-control timer-expand" onClick={() => setFocused(true)}>
+            <Maximize size={16} aria-hidden="true" /> Full screen
+          </button>}
         </div>
         <p className="workout-sr-only" role="status">{phaseLabel}{status && `. ${status}`}</p>
-        <div className="timer-display" data-interval-phase={ended ? undefined : interval?.phase}>
-          <span className="micro"><Timer size={15} aria-hidden="true" /> {
-            ended ? "Elapsed before ending"
-              : emom ? "This minute"
-                : interval ? `${intervalPhase} · time remaining`
-                  : stopwatch ? "Elapsed"
-                    : "Session remaining"
-          }</span>
-          <span className="timer-digits" role="timer" aria-label={clockLabel}>{clockValue}</span>
-          <progress
-            aria-label={emom ? "Current minute progress" : workRest ? "Interval progress" : stopwatch ? "Round progress" : "Session time elapsed"}
-            max={progressMax}
-            value={progress}
-          />
-          {(emom || (workRest && !finished)) && <span className="timer-session-remaining"><Clock3 size={15} aria-hidden="true" /> <span role="timer" aria-label="Session remaining">{formatRemaining(sessionRemaining)}</span> session remaining</span>}
-          {stopwatch && stopwatchRounds && !ended && (
-            <span className="timer-session-remaining">
-              <Clock3 size={15} aria-hidden="true" />
-              {finished
-                ? `${stopwatchRounds} of ${stopwatchRounds} rounds complete`
-                : `Round ${stopwatchRound} of ${stopwatchRounds}`}
-              {plan.estimatedMinutes ? ` · about ${plan.estimatedMinutes} min typical` : ""}
-            </span>
-          )}
-          {interval && !ended && !intervalExercise && <p className="timer-target">Next: {intervalNext}</p>}
-        </div>
-
+        {display}
         {finished || ended ? (
           <div className="timer-result">
             <h2>{finished ? "Session complete." : "Session ended."}</h2>
@@ -217,10 +269,7 @@ export function WorkoutTimer({ sequence, plan, backLink }: {
         )}
 
         <div className="timer-actions">
-          <button type="button" ref={primary} className="button button-primary" onClick={() => {
-            if (primaryAction === "start") setManualStep(0);
-            send(primaryAction);
-          }}>
+          <button type="button" ref={primary} className="button button-primary" onClick={toggleClock}>
             <PrimaryIcon size={19} aria-hidden="true" /> {primaryLabel}
           </button>
           {active && <button type="button" className="workout-control timer-end" onClick={() => { send("end"); primary.current?.focus(); }}>
@@ -230,7 +279,10 @@ export function WorkoutTimer({ sequence, plan, backLink }: {
         </div>
         {active && (manual || stopwatch) && <div className="timer-actions timer-step-actions">
           <button type="button" className="workout-control" aria-disabled={!canStep || manualStep === 0} onClick={() => {
-            if (canStep && manualStep > 0) setManualStep((step) => step - 1);
+            if (canStep && manualStep > 0) {
+              setChecklistIndex(0);
+              setManualStep((step) => step - 1);
+            }
           }}><ArrowLeft size={16} aria-hidden="true" /> {stopwatch ? "Previous round" : "Previous exercise"}</button>
           <button type="button" className="workout-control" aria-disabled={!canStep} onClick={advance}>
             {stopwatch
@@ -269,6 +321,109 @@ export function WorkoutTimer({ sequence, plan, backLink }: {
           })}
         </ol>
       </aside>}
+
+      {focused && (
+        <FocusView
+          label={label}
+          position={workRest && interval ? `Round ${interval.round} of ${plan.schedule.rounds}` : positionLabel}
+          result={finished || ended ? { finished, actualMs } : undefined}
+          onClose={() => setFocused(false)}
+          onRestart={toggleClock}
+        >
+          <div className="focus-clock">{display}</div>
+          {sequence.length > 0 && <div className="focus-movement" role="status">
+            {current && <MovementLoop key={current.key} movement={current.key} running={running} />}
+            {current && <span className="micro focus-count">Exercise {index + 1} of {sequence.length}</span>}
+            <div>
+              <h2>{resting ? "Rest" : current?.name}</h2>
+              {resting ? <p>Up next: {next?.name}</p> : current?.target && <p>{cleanSampleTarget(current.target)}</p>}
+            </div>
+          </div>}
+          <div className="focus-controls">
+            {sequence.length > 0 && <div className="focus-neighbors">
+              <button type="button" disabled={!running || !previous} onClick={() => move("previous")}>
+                <span className="micro"><ArrowLeft size={17} aria-hidden="true" /> Previous <span>exercise</span></span>
+                {previous?.name ?? "Start"}
+              </button>
+              <button type="button" disabled={!running || !next} onClick={() => move("next")}>
+                <span className="micro">Next <span>exercise</span> <ArrowRight size={17} aria-hidden="true" /></span>
+                {next?.name ?? (stopwatch && stopwatchHasNext ? "End of round" : "Finish")}
+              </button>
+            </div>}
+            <div className="focus-actions">
+              <button type="button" className={stopwatch && running ? undefined : "focus-primary"} onClick={toggleClock}>
+                <PrimaryIcon size={22} aria-hidden="true" /> {primaryLabel}
+              </button>
+              {running && (stopwatch || (manual && !manual.next)) && <button type="button" className="focus-primary" onClick={advance}>
+                <Check size={22} aria-hidden="true" /> {stopwatchHasNext ? "Round done" : "Finish workout"}
+              </button>}
+              {paused && <button type="button" onClick={() => send("end")}>
+                <Square size={17} aria-hidden="true" /> End session
+              </button>}
+            </div>
+          </div>
+        </FocusView>
+      )}
     </div>
+  );
+}
+
+function FocusView({ label, position, result, onClose, onRestart, children }: {
+  label: string;
+  position: string;
+  result?: { finished: boolean; actualMs: number };
+  onClose: () => void;
+  onRestart: () => void;
+  children: ReactNode;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const element = dialog.current!;
+    element.showModal();
+    return () => element.close();
+  }, []);
+  const showingResult = !!result;
+  useLayoutEffect(() => {
+    close.current?.focus();
+  }, [showingResult]);
+
+  return (
+    <dialog ref={dialog} className="focus-player" aria-label={`${label} workout`} onCancel={onClose}
+      onKeyDown={(event) => {
+        if (event.key !== "Tab") return;
+        const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>("button:enabled");
+        const first = buttons[0];
+        const last = buttons[buttons.length - 1];
+        if (event.target === (event.shiftKey ? first : last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
+      }}>
+      <div className="focus-layout">
+        <div className="focus-heading">
+          <div>
+            <span className="micro focus-mode">{label}</span>
+            <span className="micro" role="status">
+              {result ? result.finished ? "Complete" : "Ended" : position !== label ? position : ""}
+            </span>
+          </div>
+          <button ref={close} type="button" aria-label="Close full screen" onClick={onClose}><X aria-hidden="true" /></button>
+        </div>
+        {result ? <>
+          <div className="focus-clock">
+            <h2>{result.finished ? "Session complete." : "Session ended."}</h2>
+            <span className="timer-digits">{formatElapsed(result.actualMs)}</span>
+            <span className="micro">Elapsed time</span>
+          </div>
+          <div className="focus-controls">
+            <div className="focus-actions">
+              <button type="button" onClick={onRestart}><RotateCcw size={20} aria-hidden="true" /> Restart</button>
+              <button type="button" className="focus-primary" onClick={onClose}>Done</button>
+            </div>
+          </div>
+        </> : children}
+      </div>
+    </dialog>
   );
 }

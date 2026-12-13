@@ -37,6 +37,19 @@ export function elapsedAt(state: TimerState, now: number, durationMs = Number.PO
   return Math.min(durationMs, state.elapsedMs + Math.max(0, now - state.startedAt));
 }
 
+// Timed navigation moves to the start of a work block. During rest the
+// previous block is the one just completed, not the one before that.
+export function timedNeighbors(elapsedMs: number, durationMs: number, workMs: number, restMs = 0) {
+  const cycle = workMs + restMs;
+  const start = Math.floor(elapsedMs / cycle) * cycle;
+  const previous = elapsedMs - start >= workMs ? start : start - cycle;
+  const next = start + cycle;
+  return {
+    previous: previous >= 0 ? previous : undefined,
+    next: next < durationMs ? next : undefined,
+  };
+}
+
 export function emomPosition<T>(sequence: readonly T[], elapsedMs: number, totalMinutes: number) {
   if (!sequence.length || elapsedMs >= totalMinutes * minuteMs) return null;
 
