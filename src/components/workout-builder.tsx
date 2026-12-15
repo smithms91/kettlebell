@@ -128,52 +128,9 @@ export function WorkoutBuilder({ exercises, fixtureMode, accountAvailable }: {
       <DraftNotice storage={storage} />
       <p className="workout-sr-only" role="status">{announcement}</p>
       <div className="workout-builder-grid">
-        <section className="workout-panel" aria-labelledby="pick-title">
-          <div className="workout-panel-head">
-            <p className="eyebrow micro">01 / Pick movements</p>
-            <h2 id="pick-title">Choose exercises</h2>
-            <p>{fixtureMode ? `Pick movements you already know. All ${exercises.length} review candidates are available.`
-              : "Pick movements you already know from the published catalog."}</p>
-          </div>
-          <div className="builder-search">
-            <label htmlFor="builder-search">Search exercises</label>
-            <div className="builder-search-field">
-              <Search size={18} aria-hidden="true" />
-              <input id="builder-search" type="search" value={query} maxLength={100} onChange={(event) => setQuery(event.target.value)} placeholder="Try “swing” or “RDL”" />
-            </div>
-          </div>
-          <p className="micro builder-result-summary" role="status">{results.length} of {exercises.length} exercises</p>
-          {results.length ? (
-            <ul className="picker-list" role="list">
-              {results.map((exercise) => {
-                const added = selectedIds.has(exercise.id);
-                return (
-                  <li key={exercise.id}>
-                    <div className="picker-name">
-                      <Link href={`/exercises/${exercise.slug}`}>{exercise.name}</Link>
-                      <span>{exercise.category}</span>
-                    </div>
-                    <button
-                      type="button"
-                      className="workout-control picker-add"
-                      aria-label={added ? `${exercise.name} already added` : `Add ${exercise.name}`}
-                      aria-disabled={added || storage === "loading"}
-                      onClick={() => { if (!added && storage !== "loading") add(exercise); }}
-                    >
-                      {added ? <Check size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}
-                      {added ? "Added" : "Add"}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : <p className="workout-empty">{exercises.length ? "No matches. Try a different name, alias, or tag." : "No published exercises are available yet."}</p>}
-          <a className="secondary-link workout-order-jump" href="#order-title">Go to workout order <ArrowDown size={16} aria-hidden="true" /></a>
-        </section>
-
         <section className="workout-panel" aria-labelledby="order-title">
           <div className="workout-panel-head">
-            <p className="eyebrow micro">02 / Set your order</p>
+            <p className="eyebrow micro">01 / Set your order</p>
             <h2 id="order-title" ref={orderHeading} tabIndex={-1}>Workout order</h2>
             <p>{emom ? "One movement starts each minute. When the list ends, it repeats in the same order."
               : workRest ? "Each work interval moves to the next exercise. One pass through the list is a round."
@@ -327,6 +284,50 @@ export function WorkoutBuilder({ exercises, fixtureMode, accountAvailable }: {
             </Link>}
           </div>
         </section>
+
+        <section className="workout-panel" aria-labelledby="pick-title">
+          <div className="workout-panel-head">
+            <p className="eyebrow micro">02 / Add movements</p>
+            <h2 id="pick-title">Add exercises</h2>
+            <p>{fixtureMode ? `Add extra movements you already know. All ${exercises.length} review candidates are available.`
+              : "Add extra movements from the published catalog."}</p>
+          </div>
+          <div className="builder-search">
+            <label htmlFor="builder-search">Search exercises</label>
+            <div className="builder-search-field">
+              <Search size={18} aria-hidden="true" />
+              <input id="builder-search" type="search" value={query} maxLength={100} onChange={(event) => setQuery(event.target.value)} placeholder="Try “swing” or “RDL”" />
+            </div>
+          </div>
+          <p className="micro builder-result-summary" role="status">{results.length} of {exercises.length} exercises</p>
+          {results.length ? (
+            <ul className="picker-list" role="list">
+              {results.map((exercise) => {
+                const added = selectedIds.has(exercise.id);
+                return (
+                  <li key={exercise.id}>
+                    <div className="picker-name">
+                      <Link href={`/exercises/${exercise.slug}`}>{exercise.name}</Link>
+                      <span>{exercise.category}</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="workout-control picker-add"
+                      aria-label={added ? `${exercise.name} already added` : `Add ${exercise.name}`}
+                      aria-disabled={added || storage === "loading"}
+                      onClick={() => { if (!added && storage !== "loading") add(exercise); }}
+                    >
+                      {added ? <Check size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}
+                      {added ? "Added" : "Add"}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : <p className="workout-empty">{exercises.length ? "No matches. Try a different name, alias, or tag." : "No published exercises are available yet."}</p>}
+          <a className="secondary-link workout-order-jump" href="#order-title">Back to workout order <ArrowUp size={16} aria-hidden="true" /></a>
+        </section>
+
       </div>
     </>
   );
