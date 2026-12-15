@@ -26,10 +26,10 @@ const benefits = [
   },
   {
     id: "sharing",
-    availability: "soon",
-    mark: "Coming soon",
+    availability: "now",
+    mark: "On",
     title: "Sharing",
-    body: "Send a workout to someone else. Saves stay private to your account until sharing exists.",
+    body: "A private link opens one saved workout or history session for anyone who has it. Checkout is still closed. Sharing is not locked behind Premium.",
   },
   {
     id: "profile",

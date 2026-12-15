@@ -167,6 +167,8 @@
 .library-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .45rem .8rem; padding: .65rem; border: 1px solid var(--line); background: #272b23; overflow-wrap: anywhere; }
 .library-list h3 { font-size: 1.25rem; }
 .library-actions button:disabled { opacity: .63; cursor: default; }
+.share-link { display: grid; justify-items: start; gap: .35rem; min-width: 0; }
+.share-link p { margin: 0; overflow-wrap: anywhere; }
 .account-card { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .85rem 1.2rem; }
 .account-card > form { margin-top: 0; }
 .account-identity { display: flex; align-items: center; gap: .85rem; min-width: 0; }

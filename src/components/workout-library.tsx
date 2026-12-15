@@ -11,6 +11,7 @@ import { updateDraft, useWorkoutDraft } from "@/workout/draft-store";
 import { modeLabels } from "@/workout/mode-labels";
 import { maxSavedNameLength, parseSavedDraft, type SavedWorkout } from "@/workout/saved-workout";
 import { formatRemaining } from "@/workout/timer";
+import { ShareLinkButton } from "@/components/share-link-button";
 import { UpgradePrompt } from "@/components/upgrade-prompt";
 
 
@@ -268,6 +269,7 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
             <div><h3>{workout.name}</h3><p>{describe(workout)}</p></div>
             <div className="library-actions">
               <button type="button" className="workout-control" aria-label={`Open ${workout.name} in builder`} disabled={storage === "loading" || busy} onClick={() => open(workout)}>Open in builder</button>
+              <ShareLinkButton kind="saved_workout" id={workout.id} name={workout.name} disabled={busy} />
               <button type="button" className="workout-control" aria-label={`Delete ${workout.name}`} disabled={busy} onClick={() => void remove(workout)}>Delete</button>
             </div>
           </li>)}

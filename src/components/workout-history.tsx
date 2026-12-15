@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { WorkoutProvider } from "@/auth/config";
+import { ShareLinkButton } from "@/components/share-link-button";
 import { modeLabels } from "@/workout/mode-labels";
 import type { HistorySession, SessionMode } from "@/workout/history";
 import { formatElapsed } from "@/workout/timer";
@@ -102,7 +103,7 @@ export function WorkoutHistory({ authNotice }: { authNotice?: string }) {
       {error && <p role="alert" className="workout-error">{error}</p>}
       <section className="workout-panel library-panel" aria-labelledby="history-list">
         <h2 id="history-list">Recent sessions</h2>
-        <p>Only you can see this. Sharing and public profiles are not part of history yet.</p>
+        <p>This list stays private. Copy link opens that one session for anyone who has the link. There is no public profile.</p>
         {history.sessions.length ? <ul className="library-list" role="list">
           {history.sessions.map((session) => <li key={session.id}>
             <div>
@@ -114,6 +115,7 @@ export function WorkoutHistory({ authNotice }: { authNotice?: string }) {
               <p>{when(session.completedAt)}</p>
             </div>
             <div className="library-actions">
+              <ShareLinkButton kind="history_session" id={String(session.id)} name={session.name} disabled={busy} />
               <button type="button" className="workout-control" aria-label={`Delete ${session.name} from history`} disabled={busy} onClick={() => void remove(session)}>Delete</button>
             </div>
           </li>)}
