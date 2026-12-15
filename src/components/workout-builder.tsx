@@ -31,7 +31,9 @@ export function WorkoutBuilder({ exercises, fixtureMode, accountAvailable }: {
   const { draft, storage } = useWorkoutDraft();
   const [query, setQuery] = useState("");
   const [durationInput, setDurationInput] = useState<{ minutes: string; seconds: string } | null>(null);
+  const [durationCustom, setDurationCustom] = useState(false);
   const [intervalInput, setIntervalInput] = useState<IntervalInput | null>(null);
+  const [intervalCustom, setIntervalCustom] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const durationId = useId();
   const orderHeading = useRef<HTMLHeadingElement>(null);
@@ -62,6 +64,14 @@ export function WorkoutBuilder({ exercises, fixtureMode, accountAvailable }: {
     : workRest
       ? `Open ${modeLabels.workRest} timer`
       : `Open ${modeLabels.forTime} timer`;
+  const matchedDuration = sessionPresets.find((minutes) => validDuration === minutes * 60);
+  const durationSelectValue = !durationCustom && matchedDuration !== undefined ? String(matchedDuration) : "custom";
+  const matchedInterval = intervals
+    ? intervalPresets.find((preset) => preset.workSeconds === intervals.workSeconds && preset.restSeconds === intervals.restSeconds)
+    : undefined;
+  const intervalSelectValue = !intervalCustom && matchedInterval
+    ? `${matchedInterval.workSeconds}-${matchedInterval.restSeconds}`
+    : "custom";
 
   function chooseDuration(minutes: string, seconds: string) {
     setDurationInput({ minutes, seconds });
@@ -71,12 +81,39 @@ export function WorkoutBuilder({ exercises, fixtureMode, accountAvailable }: {
 
   function chooseMode(mode: TimerMode) {
     setDurationInput(null);
+    setDurationCustom(false);
     setIntervalInput(null);
+    setIntervalCustom(false);
     updateDraft((current) => ({
       ...current,
       mode,
       durationSeconds: mode === "emom" ? Math.ceil(current.durationSeconds / 60) * 60 : current.durationSeconds,
     }));
+  }
+
+  function chooseDurationOption(value: string) {
+    if (value === "custom") {
+      setDurationCustom(true);
+      return;
+    }
+    setDurationCustom(false);
+    setDurationInput(null);
+    chooseDuration(value, "0");
+  }
+
+  function chooseIntervalOption(value: string) {
+    if (value === "custom") {
+      setIntervalCustom(true);
+      return;
+    }
+    const preset = intervalPresets.find((item) => `${item.workSeconds}-${item.restSeconds}` === value);
+    if (!preset) return;
+    setIntervalCustom(false);
+    chooseIntervals({
+      ...intervalValues,
+      workSeconds: String(preset.workSeconds),
+      restSeconds: String(preset.restSeconds),
+    });
   }
 
   function chooseEmomPace(emomPace: EmomPace) {
@@ -213,26 +250,28 @@ export function WorkoutBuilder({ exercises, fixtureMode, accountAvailable }: {
           )}
 
           <fieldset className="duration-controls" disabled={storage === "loading"}>
-            <legend>Timer format</legend>
-            <div className="timer-mode-options">
-              <label><input type="radio" name={`${durationId}-mode`} checked={emom} onChange={() => chooseMode("emom")} /> {modeLabels.emom}</label>
-              <label><input type="radio" name={`${durationId}-mode`} checked={draft.mode === "countdown"} onChange={() => chooseMode("countdown")} /> {modeLabels.forTime}</label>
-              <label><input type="radio" name={`${durationId}-mode`} checked={workRest} onChange={() => chooseMode("intervals")} /> {modeLabels.workRest}</label>
-            </div>
+            <label className="builder-select" htmlFor={`${durationId}-mode`}>Timer format
+              <select id={`${durationId}-mode`} value={draft.mode} onChange={(event) => {
+                const mode = event.target.value;
+                if (mode === "emom" || mode === "countdown" || mode === "intervals") chooseMode(mode);
+              }}>
+                <option value="emom">{modeLabels.emom}</option>
+                <option value="countdown">{modeLabels.forTime}</option>
+                <option value="intervals">{modeLabels.workRest}</option>
+              </select>
+            </label>
           </fieldset>
           {emom && (
             <fieldset className="duration-controls" disabled={storage === "loading"}>
-              <legend>EMOM pace</legend>
-              <div className="timer-mode-options">
-                <label>
-                  <input type="radio" name={`${durationId}-pace`} checked={draft.emomPace === "reps"} onChange={() => chooseEmomPace("reps")} />
-                  Reps, then rest
-                </label>
-                <label>
-                  <input type="radio" name={`${durationId}-pace`} checked={draft.emomPace === "fullMinute"} onChange={() => chooseEmomPace("fullMinute")} />
-                  Full minute
-                </label>
-              </div>
+              <label className="builder-select" htmlFor={`${durationId}-pace`}>EMOM pace
+                <select id={`${durationId}-pace`} value={draft.emomPace} onChange={(event) => {
+                  const pace = event.target.value;
+                  if (pace === "reps" || pace === "fullMinute") chooseEmomPace(pace);
+                }}>
+                  <option value="reps">Reps and rest</option>
+                  <option value="fullMinute">Full minute</option>
+                </select>
+              </label>
               <p className="workout-hint">
                 {draft.emomPace === "reps"
                   ? "Finish the listed reps, then rest until the next minute."
@@ -240,48 +279,56 @@ export function WorkoutBuilder({ exercises, fixtureMode, accountAvailable }: {
               </p>
             </fieldset>
           )}
-          {workRest ? <fieldset className="duration-controls">
-            <legend>Interval settings</legend>
-            <div className="duration-fields" aria-label="Interval presets" role="group">
-              {intervalPresets.map(({ workSeconds, restSeconds }) => (
-                <button key={workSeconds} type="button" className="workout-control duration-preset"
-                  aria-pressed={intervals?.workSeconds === workSeconds && intervals?.restSeconds === restSeconds}
-                  onClick={() => chooseIntervals({ ...intervalValues, workSeconds: String(workSeconds), restSeconds: String(restSeconds) })}>
-                  {workSeconds}s on / {restSeconds}s off
-                </button>
-              ))}
-            </div>
-            <div className="duration-fields interval-fields">
-              {intervalFields.map(({ field, label, min, max }) => {
-                const id = `${durationId}-${field}`;
-                const valid = /^\d+$/.test(intervalValues[field]) && Number(intervalValues[field]) >= min && Number(intervalValues[field]) <= max;
-                return (
-                  <label key={field} htmlFor={id}>{label}
-                    <input id={id} type="number" inputMode="numeric" min={min} max={max} step={1} value={intervalValues[field]}
-                      aria-invalid={!valid} aria-describedby={`${durationId}-interval-help`}
-                      onChange={(event) => chooseIntervals({ ...intervalValues, [field]: event.target.value })} />
-                  </label>
-                );
-              })}
-            </div>
+          {workRest ? <fieldset className="duration-controls" disabled={storage === "loading"}>
+            <label className="builder-select" htmlFor={`${durationId}-interval`}>Interval
+              <select id={`${durationId}-interval`} value={intervalSelectValue} onChange={(event) => chooseIntervalOption(event.target.value)}>
+                {intervalPresets.map(({ workSeconds, restSeconds }) => (
+                  <option key={`${workSeconds}-${restSeconds}`} value={`${workSeconds}-${restSeconds}`}>
+                    {workSeconds} seconds on, {restSeconds} seconds off
+                  </option>
+                ))}
+                <option value="custom">Custom</option>
+              </select>
+            </label>
+            {intervalSelectValue === "custom" && (
+              <div className="duration-fields interval-fields">
+                {intervalFields.map(({ field, label, min, max }) => {
+                  const id = `${durationId}-${field}`;
+                  const valid = /^\d+$/.test(intervalValues[field]) && Number(intervalValues[field]) >= min && Number(intervalValues[field]) <= max;
+                  return (
+                    <label key={field} htmlFor={id}>{label}
+                      <input id={id} type="number" inputMode="numeric" min={min} max={max} step={1} value={intervalValues[field]}
+                        aria-invalid={!valid} aria-describedby={`${durationId}-interval-help`}
+                        onChange={(event) => chooseIntervals({ ...intervalValues, [field]: event.target.value })} />
+                    </label>
+                  );
+                })}
+              </div>
+            )}
             <p id={`${durationId}-interval-help`} className={schedule ? "workout-hint" : "workout-error"}>
               {!intervals ? `Enter whole numbers: work 1–${maxIntervalSeconds}s, rest 0–${maxIntervalSeconds}s, and 1–${maxIntervalRounds} rounds.`
                 : !schedule ? `Session exceeds ${maxIntervalSessionMinutes} minutes. Shorten intervals, remove movements, or reduce rounds.`
                   : <><strong>{formatRemaining(schedule.durationMs)} total</strong> · {schedule.steps} work {schedule.steps === 1 ? "interval" : "intervals"}. No rest after the final interval.</>}
             </p>
-          </fieldset> : <fieldset className="duration-controls">
-            <legend>Session duration</legend>
-            <div className="duration-fields">
-              {sessionPresets.map((minutes) => (
-                <button key={minutes} type="button" className="workout-control duration-preset" aria-pressed={validDuration === minutes * 60} onClick={() => chooseDuration(String(minutes), "0")}>{minutes} min</button>
-              ))}
-              <label htmlFor={durationId}>Custom minutes
-                <input id={durationId} type="number" inputMode="numeric" min={emom ? minMinutes : 0} max={maxMinutes} step={1} value={duration.minutes} aria-invalid={validDuration === undefined} aria-describedby={`${durationId}-help`} onChange={(event) => chooseDuration(event.target.value, duration.seconds)} />
-              </label>
-              {!emom && <label htmlFor={`${durationId}-seconds`}>Seconds
-                <input id={`${durationId}-seconds`} type="number" inputMode="numeric" min={0} max={59} step={1} value={duration.seconds} aria-invalid={validDuration === undefined} aria-describedby={`${durationId}-help`} onChange={(event) => chooseDuration(duration.minutes, event.target.value)} />
-              </label>}
-            </div>
+          </fieldset> : <fieldset className="duration-controls" disabled={storage === "loading"}>
+            <label className="builder-select" htmlFor={`${durationId}-length`}>Session duration
+              <select id={`${durationId}-length`} value={durationSelectValue} onChange={(event) => chooseDurationOption(event.target.value)}>
+                {sessionPresets.map((minutes) => (
+                  <option key={minutes} value={String(minutes)}>{minutes} minutes</option>
+                ))}
+                <option value="custom">Custom</option>
+              </select>
+            </label>
+            {durationSelectValue === "custom" && (
+              <div className="duration-fields custom-duration-fields">
+                <label htmlFor={durationId}>Minutes
+                  <input id={durationId} type="number" inputMode="numeric" min={emom ? minMinutes : 0} max={maxMinutes} step={1} value={duration.minutes} aria-invalid={validDuration === undefined} aria-describedby={`${durationId}-help`} onChange={(event) => chooseDuration(event.target.value, duration.seconds)} />
+                </label>
+                {!emom && <label htmlFor={`${durationId}-seconds`}>Seconds
+                  <input id={`${durationId}-seconds`} type="number" inputMode="numeric" min={0} max={59} step={1} value={duration.seconds} aria-invalid={validDuration === undefined} aria-describedby={`${durationId}-help`} onChange={(event) => chooseDuration(duration.minutes, event.target.value)} />
+                </label>}
+              </div>
+            )}
             <p id={`${durationId}-help`} className={validDuration === undefined ? "workout-error" : "workout-hint"}>
               {validDuration === undefined
                 ? emom ? `Enter whole minutes from ${minMinutes} to ${maxMinutes}.`
