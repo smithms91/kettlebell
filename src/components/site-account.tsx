@@ -75,42 +75,58 @@ export function SiteAccount() {
   }, [open]);
 
   if (account.status !== "signed-in") {
+    const label = account.status === "loading" ? "…" : "Sign in";
     return (
-      <Link href="/my-workouts" className="header-account header-account-signin">
-        {account.status === "loading" ? "…" : "Sign in"}
-      </Link>
+      <div className="header-account-slot">
+        <Link href="/my-workouts" className="header-account header-account-signin header-account-desktop">
+          {label}
+        </Link>
+        <div className="header-account-inline">
+          <Link href="/my-workouts" className="header-account-signin">{label}</Link>
+        </div>
+      </div>
     );
   }
 
   const initial = account.label.slice(0, 1).toUpperCase();
 
   return (
-    <div className="header-account-menu" ref={rootRef}>
-      <button
-        type="button"
-        className="header-account-trigger"
-        aria-expanded={open}
-        aria-controls={menuId}
-        aria-haspopup="menu"
-        aria-label={`Account menu for ${account.label}`}
-        onClick={() => setOpen((value) => !value)}
-      >
-        {account.avatarUrl
-          ? <img className="header-account-avatar" src={account.avatarUrl} alt="" width={36} height={36} referrerPolicy="no-referrer" />
-          : <span className="header-account-avatar header-account-avatar-fallback" aria-hidden="true">{initial}</span>}
-      </button>
-      {open && (
-        <div className="header-account-dropdown" id={menuId} role="menu">
-          <p className="header-account-dropdown-label">{account.label}</p>
-          <Link role="menuitem" href="/my-workouts" onClick={() => setOpen(false)}>My Workouts</Link>
-          {account.publicId && <Link role="menuitem" href={profilePath(account.publicId)} aria-current={pathname === profilePath(account.publicId) ? "page" : undefined} onClick={() => setOpen(false)}>Profile</Link>}
-          <Link role="menuitem" href="/history" aria-current={pathname === "/history" ? "page" : undefined} onClick={() => setOpen(false)}>History</Link>
-          <Link role="menuitem" href="/premium" aria-current={pathname === "/premium" ? "page" : undefined} onClick={() => setOpen(false)}>Premium</Link>
-          <form action="/auth/sign-out" method="post">
-            <button role="menuitem" type="submit">Log out</button>
-          </form>
-        </div>
-      )}
+    <div className="header-account-slot">
+      <div className="header-account-menu header-account-desktop" ref={rootRef}>
+        <button
+          type="button"
+          className="header-account-trigger"
+          aria-expanded={open}
+          aria-controls={menuId}
+          aria-haspopup="menu"
+          aria-label={`Account menu for ${account.label}`}
+          onClick={() => setOpen((value) => !value)}
+        >
+          {account.avatarUrl
+            ? <img className="header-account-avatar" src={account.avatarUrl} alt="" width={36} height={36} referrerPolicy="no-referrer" />
+            : <span className="header-account-avatar header-account-avatar-fallback" aria-hidden="true">{initial}</span>}
+        </button>
+        {open && (
+          <div className="header-account-dropdown" id={menuId} role="menu">
+            <p className="header-account-dropdown-label">{account.label}</p>
+            <Link role="menuitem" href="/my-workouts" onClick={() => setOpen(false)}>My Workouts</Link>
+            {account.publicId && <Link role="menuitem" href={profilePath(account.publicId)} aria-current={pathname === profilePath(account.publicId) ? "page" : undefined} onClick={() => setOpen(false)}>Profile</Link>}
+            <Link role="menuitem" href="/history" aria-current={pathname === "/history" ? "page" : undefined} onClick={() => setOpen(false)}>History</Link>
+            <form action="/auth/sign-out" method="post">
+              <button role="menuitem" type="submit">Log out</button>
+            </form>
+          </div>
+        )}
+      </div>
+      <div className="header-account-inline">
+        <p className="header-account-dropdown-label">{account.label}</p>
+        <Link href="/my-workouts">My Workouts</Link>
+        {account.publicId && <Link href={profilePath(account.publicId)} aria-current={pathname === profilePath(account.publicId) ? "page" : undefined}>Profile</Link>}
+        <Link href="/history" aria-current={pathname === "/history" ? "page" : undefined}>History</Link>
+        <form action="/auth/sign-out" method="post">
+          <button type="submit">Log out</button>
+        </form>
+      </div>
     </div>
   );
 }
