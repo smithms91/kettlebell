@@ -1,11 +1,33 @@
 "use client";
 
+import { Share2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { profilePath } from "@/auth/public-id";
 
 type View = "loading" | "guest" | "owner" | "ready" | "error";
+
+export function ProfileShare({ name, path }: { name: string; path: string }) {
+  const [notice, setNotice] = useState("");
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(new URL(path, window.location.origin).href);
+      setNotice("Copied");
+    } catch {
+      setNotice("Couldn’t copy the link.");
+    }
+  }
+
+  return (
+    <div className="profile-share">
+      <button type="button" className="profile-share-button" aria-label={`Copy link to ${name}'s profile`} onClick={() => void copy()}>
+        <Share2 size={18} aria-hidden="true" />
+      </button>
+      {notice && <p className="profile-share-note" role="status">{notice}</p>}
+    </div>
+  );
+}
 
 export function ProfileFollow({ publicId }: { publicId: string }) {
   const router = useRouter();
@@ -64,9 +86,7 @@ export function ProfileFollow({ publicId }: { publicId: string }) {
   return (
     <div className="profile-actions">
       {view === "guest" && <Link className="button button-primary" href="/my-workouts">Sign in to follow</Link>}
-      {view === "owner" && (
-        <p>This is your public profile. Share <span className="profile-link">{profilePath(publicId)}</span>. <Link href="/my-workouts">Edit your name</Link>.</p>
-      )}
+      {view === "owner" && <p><Link href="/my-workouts">Edit your name</Link></p>}
       {view === "ready" && (
         <button type="button" className="button button-primary" disabled={busy} onClick={() => void toggle()}>
           {follows ? "Unfollow" : "Follow"}

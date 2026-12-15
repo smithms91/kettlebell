@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Star } from "lucide-react";
 import { notFound } from "next/navigation";
-import { ProfileFollow } from "@/components/profile-follow";
+import { profilePath } from "@/auth/public-id";
+import { ProfileFollow, ProfileShare } from "@/components/profile-follow";
 import { ProfileMembership } from "@/components/profile-membership";
 import { loadPublicProfile } from "@/auth/load-public-profile";
 import { formatProfileDuration } from "@/workout/profile-totals";
@@ -60,6 +61,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
           </h1>
           {profile.isOwner && <ProfileMembership />}
         </div>
+        <ProfileShare name={name} path={profilePath(profile.publicId)} />
       </header>
       <ProfileFollow publicId={profile.publicId} />
       <dl className="detail-stats">
