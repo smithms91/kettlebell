@@ -11,6 +11,7 @@ import {
   timedNeighbors, type TimerAction,
 } from "@/workout/timer";
 import { parseSessionLog, type SessionContext } from "@/workout/history";
+import { nextCue, playTimerCue, readTimerSound, writeTimerSound, type CueWatch } from "@/workout/timer-sound";
 import { MovementLoop } from "./movement-loop";
 
 type Movement = { key: string | number; name: string; target?: string };
@@ -47,6 +48,8 @@ export function WorkoutTimer({ sequence, plan, backLink, session }: {
   const elapsedRef = useRef(0);
   const historyClient = useRef<string | undefined>(undefined);
   const [historyNote, setHistoryNote] = useState<"hidden" | "saving" | "saved" | "sign-in" | "unavailable">("hidden");
+  const [sound, setSound] = useState(false);
+  const heard = useRef<CueWatch | null>(null);
   sessionRef.current = session;
 
   const send = useCallback((type: TimerAction["type"]) => {
@@ -134,6 +137,36 @@ export function WorkoutTimer({ sequence, plan, backLink, session }: {
     }).catch(() => { if (!cancelled) setHistoryNote("unavailable"); });
     return () => { cancelled = true; };
   }, [finished, ended]);
+
+  const cueWatch: CueWatch = {
+    running,
+    finished,
+    kind: workRest ? "intervals" : emom ? "emom" : stopwatch ? "stopwatch" : "countdown",
+    phase: interval?.phase ?? "work",
+    round: workRest ? interval?.round ?? 0
+      : emom ? Math.floor(((timed?.minute ?? 1) - 1) / Math.max(sequence.length, 1)) + 1
+      : stopwatch ? stopwatchRound ?? 1
+      : manual?.round ?? 1,
+    slot: workRest ? interval?.exerciseIndex ?? -1
+      : emom ? timed?.minute ?? 0
+      : stopwatch ? checklistIndex
+      : manual?.index ?? 0,
+  };
+  const cueKey = `${cueWatch.running}:${cueWatch.finished}:${cueWatch.kind}:${cueWatch.phase}:${cueWatch.round}:${cueWatch.slot}`;
+  useEffect(() => {
+    const cue = nextCue(heard.current, cueWatch);
+    heard.current = cueWatch;
+    if (cue && sound) playTimerCue(cue);
+  }, [cueKey, sound]);
+  useEffect(() => { setSound(readTimerSound()); }, []);
+
+  function toggleSound() {
+    const on = !sound;
+    setSound(on);
+    writeTimerSound(on);
+    if (on) playTimerCue("work");
+  }
+
   const label = emom ? modeLabels.emom : workRest ? modeLabels.workRest : modeLabels.forTime;
 
   const phaseLabel = { ready: "Ready", running: "In progress", paused: "Paused", ended: "Ended", complete: "Complete" }[clock.phase];
@@ -268,9 +301,12 @@ export function WorkoutTimer({ sequence, plan, backLink, session }: {
         <div className="timer-panel-head">
           <span className="micro timer-phase" data-phase={clock.phase}><span className="timer-phase-dot" /> {phaseLabel}</span>
           <span className="micro timer-minute-label">{positionLabel}</span>
-          {!finished && !ended && <button type="button" className="workout-control timer-expand" onClick={() => setFocused(true)}>
-            <Maximize size={16} aria-hidden="true" /> Full screen
-          </button>}
+          <span className="timer-head-actions">
+            <SoundButton sound={sound} onToggle={toggleSound} />
+            {!finished && !ended && <button type="button" className="workout-control timer-expand" onClick={() => setFocused(true)}>
+              <Maximize size={16} aria-hidden="true" /> Full screen
+            </button>}
+          </span>
         </div>
         <p className="workout-sr-only" role="status">{phaseLabel}{status && `. ${status}`}</p>
         {display}
@@ -379,6 +415,8 @@ export function WorkoutTimer({ sequence, plan, backLink, session }: {
           position={workRest && interval ? `Round ${interval.round} of ${plan.schedule.rounds}` : positionLabel}
           result={finished || ended ? { finished, actualMs } : undefined}
           historyNote={historyNote}
+          sound={sound}
+          onToggleSound={toggleSound}
           onClose={() => setFocused(false)}
           onRestart={toggleClock}
         >
@@ -432,11 +470,21 @@ function HistoryNote({ note }: { note: "hidden" | "saving" | "saved" | "sign-in"
   );
 }
 
-function FocusView({ label, position, result, historyNote, onClose, onRestart, children }: {
+function SoundButton({ sound, onToggle }: { sound: boolean; onToggle: () => void }) {
+  return (
+    <button type="button" className="workout-control timer-sound" aria-pressed={sound} onClick={onToggle}>
+      {sound ? "Sound on" : "Sound off"}
+    </button>
+  );
+}
+
+function FocusView({ label, position, result, historyNote, sound, onToggleSound, onClose, onRestart, children }: {
   label: string;
   position: string;
   result?: { finished: boolean; actualMs: number };
   historyNote: "hidden" | "saving" | "saved" | "sign-in" | "unavailable";
+  sound: boolean;
+  onToggleSound: () => void;
   onClose: () => void;
   onRestart: () => void;
   children: ReactNode;
@@ -473,7 +521,10 @@ function FocusView({ label, position, result, historyNote, onClose, onRestart, c
               {result ? result.finished ? "Complete" : "Ended" : position !== label ? position : ""}
             </span>
           </div>
-          <button ref={close} type="button" aria-label="Close full screen" onClick={onClose}><X aria-hidden="true" /></button>
+          <div className="focus-heading-actions">
+            <SoundButton sound={sound} onToggle={onToggleSound} />
+            <button ref={close} type="button" aria-label="Close full screen" onClick={onClose}><X aria-hidden="true" /></button>
+          </div>
         </div>
         {result ? <>
           <div className="focus-clock">
