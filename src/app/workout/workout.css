@@ -201,20 +201,29 @@
 @media (max-width: 760px) {
   .workout-builder-grid, .timer-grid { grid-template-columns: minmax(0, 1fr); }
   .order-list li.order-item-with-target {
+    position: relative;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas: "index name name" "index target actions";
     align-items: center;
     column-gap: .4rem;
     row-gap: .35rem;
+    padding-right: .15rem;
   }
   .order-item-with-target .order-main { display: contents; }
   .order-item-with-target .order-index { grid-area: index; align-self: start; margin-top: .15rem; }
-  .order-item-with-target .order-name { grid-area: name; }
+  .order-item-with-target .order-name { grid-area: name; padding-right: 1.5rem; }
   .order-item-with-target .order-target { grid-area: target; min-width: 0; }
-  .order-item-with-target .order-actions { grid-area: actions; align-self: center; }
+  .order-item-with-target .order-actions { grid-area: actions; align-self: end; justify-content: flex-end; margin-right: -.05rem; }
   .order-item-with-target .order-actions button { min-width: 2rem; min-height: 2rem; padding: 0; }
-  .order-remove { color: #ff5d4a; border-color: transparent; background: transparent; }
+  .order-item-with-target .order-remove {
+    position: absolute;
+    top: .3rem;
+    right: .05rem;
+    color: #ff5d4a;
+    border-color: transparent;
+    background: transparent;
+  }
   .order-remove-trash { display: none; }
   .order-remove-x { display: block; }
   .workout-intro { align-items: start; flex-direction: column; gap: .65rem; }
