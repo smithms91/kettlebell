@@ -46,7 +46,7 @@ export default async function WorkoutPage({ params }: Props) {
         <h1>{workout.title}<span className="accent">.</span></h1>
         <p>{workout.summary}</p>
       </header>
-      <dl className="detail-stats">
+      <dl className="detail-stats workout-facts">
         <div>
           <dt><Clock3 size={16} aria-hidden="true" /> Time</dt>
           <dd>{workout.timer.mode === "emom" ? `${workout.minutes} min` : `About ${workout.minutes} min`}</dd>
@@ -61,13 +61,7 @@ export default async function WorkoutPage({ params }: Props) {
         </div>
       </dl>
       <div className="sample-start">
-        <div className="sample-start-actions">
-          <Link href={`/workout/run/${workout.slug}`} className="button button-primary"><Play size={18} aria-hidden="true" /> Start workout</Link>
-          <EditSampleWorkout draft={seed.draft} missing={seed.missing} workoutTitle={workout.title} />
-        </div>
-        <p>{workout.timer.mode === "emom"
-          ? "The player advances every minute."
-          : "Choose EMOM (reps or full minute), For time, or Work/rest for the same exercise order."} The clock starts when you’re ready. Or edit the session to change reps, order, or movements.</p>
+        <Link href={`/workout/run/${workout.slug}`} className="button button-primary"><Play size={18} aria-hidden="true" /> Start workout</Link>
       </div>
 
       <div className="detail-layout">
@@ -101,6 +95,9 @@ export default async function WorkoutPage({ params }: Props) {
             ))}
           </ol>
         </section>
+      </div>
+      <div className="sample-edit-end">
+        <EditSampleWorkout draft={seed.draft} missing={seed.missing} workoutTitle={workout.title} />
       </div>
       <Link className="secondary-link detail-end" href="/workouts">Browse more workouts <ArrowRight size={18} aria-hidden="true" /></Link>
     </div>

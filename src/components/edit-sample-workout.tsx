@@ -54,9 +54,7 @@ export function EditSampleWorkout({
         <Pencil size={16} aria-hidden="true" /> Edit workout
       </button>
 
-      <p className="workout-hint">
-        Open the builder with this session’s exercises so you can change reps, reorder, or swap movements.
-      </p>
+      <p className="workout-hint">Change these exercises, the order, or the reps.</p>
       {error && <p className="workout-error" role="alert">{error}</p>}
     </div>
   );
