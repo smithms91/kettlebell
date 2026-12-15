@@ -8,6 +8,7 @@ import { SampleSessionPlayer } from "@/components/sample-session-player";
 import { isCatalogUnavailable } from "@/data/catalog-source-config";
 import { getExerciseSource } from "@/data/exercises";
 import { getWorkout, listWorkouts } from "@/data/workouts";
+import { modeLabels } from "@/workout/mode-labels";
 import { draftFromSample, seedSampleDraft } from "@/workout/sample-draft";
 
 
@@ -54,12 +55,12 @@ export default async function SampleRunPage({ params }: Props) {
       <Link href={href} className="secondary-link back-link"><ArrowLeft size={17} aria-hidden="true" /> Workout details</Link>
       <header className="page-intro workout-intro">
         <div>
-          <p className="eyebrow micro">Ready-made session</p>
+          <p className="eyebrow micro">Ready-made workout</p>
           <h1>{workout.title}<span className="accent">.</span></h1>
           <p>{workout.instructions}</p>
         </div>
         <span className="workout-mode-tag micro"><Timer size={18} aria-hidden="true" /> {
-          session.kind === "flexible" ? `EMOM, For time, or Work/rest · ${workout.format}` : workout.format
+          session.kind === "flexible" ? `${modeLabels.forTime} · ${workout.format}` : workout.format
         }</span>
       </header>
       <div className="player-edit-row">
@@ -69,7 +70,6 @@ export default async function SampleRunPage({ params }: Props) {
         title={workout.title}
         exerciseIds={seed.draft.exerciseIds}
         sequence={sequence}
-        format={workout.format}
         backLink={{ href, label: "Back to details" }}
         session={session}
       />
