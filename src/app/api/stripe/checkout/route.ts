@@ -6,6 +6,7 @@ import { browserOrigin, isSameOrigin, readAccountConfig } from "@/auth/config";
 import { accountClient } from "@/auth/server";
 import { readBillingConfig } from "@/billing/config";
 import { resolveAccountPlan } from "@/billing/plan";
+import { isPlanPreviewAdmin } from "@/billing/preview";
 
 function back(request: NextRequest, reason: string) {
   const target = new URL("/premium", request.nextUrl.origin);
@@ -30,13 +31,18 @@ export async function POST(request: NextRequest) {
   const { data: { user } } = await client.supabase.auth.getUser();
   if (!user || user.is_anonymous) return back(request, "sign-in");
 
-  const plan = await resolveAccountPlan(user.id, async (userId) => {
-    const { data, error } = await client.supabase.from("billing_subscriptions")
-      .select("status,price_id").eq("owner_id", userId).maybeSingle();
-    if (error) throw error;
-    return data ? { status: data.status, priceId: data.price_id } : null;
-  }, billing.priceId);
-  if (plan === "premium") return back(request, "already");
+  if (isPlanPreviewAdmin(user.id)) {
+    const { data, error } = await client.supabase.from("billing_plan_overrides").select("premium").maybeSingle();
+    if (!error && data?.premium === true) return back(request, "preview");
+  } else {
+    const plan = await resolveAccountPlan(user.id, async (userId) => {
+      const { data, error } = await client.supabase.from("billing_subscriptions")
+        .select("status,price_id").eq("owner_id", userId).maybeSingle();
+      if (error) throw error;
+      return data ? { status: data.status, priceId: data.price_id } : null;
+    }, billing.priceId);
+    if (plan === "premium") return back(request, "already");
+  }
 
   const { data: existing } = await client.supabase.from("billing_subscriptions")
     .select("stripe_customer_id").eq("owner_id", user.id).maybeSingle();

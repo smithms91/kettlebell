@@ -4,7 +4,8 @@ import { toAccountProfile } from "@/auth/account";
 import { isSameOrigin, readAccountConfig } from "@/auth/config";
 import { accountClient, accountJson } from "@/auth/server";
 import { readBillingConfig } from "@/billing/config";
-import { canSaveAnotherWorkout, freeSavedWorkoutLimit, resolveAccountPlan, savedWorkoutLimit, type AccountPlan } from "@/billing/plan";
+import { canSaveAnotherWorkout, freeSavedWorkoutLimit, savedWorkoutLimit, type AccountPlan } from "@/billing/plan";
+import { isPlanPreviewAdmin, resolveAccountPlanWithPreview } from "@/billing/preview";
 import { isWorkoutId, parseWorkoutRequest, toSavedWorkout, type SavedWorkout } from "@/workout/saved-workout";
 
 const columns = "id,name,exercise_ids,exercise_targets,timer_mode,duration_seconds,work_seconds,rest_seconds,rounds,emom_pace,created_at";
@@ -41,11 +42,15 @@ async function handle(request: NextRequest) {
   }
 
   const billing = readBillingConfig(process.env);
-  const plan = await resolveAccountPlan(user.id, billing ? async (userId) => {
+  const plan = await resolveAccountPlanWithPreview(user.id, billing ? async (userId) => {
     const { data, error } = await supabase.from("billing_subscriptions").select("status,price_id").eq("owner_id", userId).maybeSingle();
     if (error) throw error;
     return data ? { status: data.status, priceId: data.price_id } : null;
-  } : undefined, billing?.priceId);
+  } : undefined, billing?.priceId, isPlanPreviewAdmin(user.id) ? async () => {
+    const { data, error } = await supabase.from("billing_plan_overrides").select("premium").maybeSingle();
+    if (error) throw error;
+    return typeof data?.premium === "boolean" ? data.premium : null;
+  } : undefined);
 
   if (request.method === "GET") {
     const account = toAccountProfile(user);

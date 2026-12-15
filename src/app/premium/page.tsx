@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { readBillingConfig } from "@/billing/config";
 import { freeSavedWorkoutLimit } from "@/billing/plan";
+import { PremiumPreviewSwitch } from "@/components/premium-preview-switch";
 
 export const metadata: Metadata = {
   title: "Premium",
@@ -53,6 +54,7 @@ const checkoutNote = {
   unavailable: "Checkout isn’t available right now.",
   "sign-in": "Sign in before upgrading.",
   already: "This account already has an active Premium subscription.",
+  preview: "Premium preview is on for this account, so checkout stays closed. Payment was not started.",
 } as const;
 
 export default async function PremiumPage({ searchParams }: { searchParams: Promise<{ checkout?: string }> }) {
@@ -94,6 +96,8 @@ export default async function PremiumPage({ searchParams }: { searchParams: Prom
           </li>
         ))}
       </ul>
+
+      <PremiumPreviewSwitch />
 
       <section className="account-panel premium-checkout" aria-labelledby="premium-checkout">
         <p className="micro account-panel-tag">Stripe Checkout</p>
