@@ -116,9 +116,9 @@ export function SiteAccount({ navOpen = false, onAccountOpen }: {
         {open && (
           <div className="header-account-dropdown" id={menuId} role="menu">
             <p className="header-account-dropdown-label">{account.label}</p>
-            <Link role="menuitem" href="/my-workouts" onClick={() => setOpen(false)}>My Workouts</Link>
-            {account.publicId && <Link role="menuitem" href={profilePath(account.publicId)} aria-current={pathname === profilePath(account.publicId) ? "page" : undefined} onClick={() => setOpen(false)}>Profile</Link>}
-            <Link role="menuitem" href="/history" aria-current={pathname === "/history" ? "page" : undefined} onClick={() => setOpen(false)}>History</Link>
+            <Link role="menuitem" href="/my-workouts" aria-current={pathname === "/my-workouts" ? "page" : pathname.startsWith("/my-workouts/") ? "location" : undefined} onClick={() => setOpen(false)}>My Workouts</Link>
+            {account.publicId && <Link role="menuitem" href={profilePath(account.publicId)} aria-current={pathname === profilePath(account.publicId) ? "page" : pathname.startsWith(`${profilePath(account.publicId)}/`) ? "location" : undefined} onClick={() => setOpen(false)}>Profile</Link>}
+            <Link role="menuitem" href="/history" aria-current={pathname === "/history" ? "page" : pathname.startsWith("/history/") ? "location" : undefined} onClick={() => setOpen(false)}>History</Link>
             <form action="/auth/sign-out" method="post">
               <button role="menuitem" type="submit">Log out</button>
             </form>
