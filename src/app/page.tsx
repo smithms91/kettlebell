@@ -17,7 +17,7 @@ export default async function HomePage() {
             <p className="hero-description">Straightforward kettlebell sessions for building strength and conditioning. Pick a workout and follow it at your own pace.</p>
             <div className="hero-actions">
               <Link className="button button-primary" href="/workouts">Explore workouts <ArrowRight size={19} aria-hidden="true" /></Link>
-              <a className="secondary-link" href="#sample-sessions">Preview sessions <ArrowDown size={16} aria-hidden="true" /></a>
+              <a className="secondary-link" href="#sample-sessions">Start a workout <ArrowDown size={16} aria-hidden="true" /></a>
             </div>
           </div>
           <div className="hero-visual" aria-hidden="true">
