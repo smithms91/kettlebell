@@ -208,6 +208,7 @@
 
 @media (max-width: 760px) {
   .workout-builder-grid, .timer-grid { grid-template-columns: minmax(0, 1fr); }
+  .player-edit-row, .player-edit-row .sample-edit, .player-edit-row .sample-edit-button { width: 100%; max-width: none; }
   .order-list li.order-item-with-target {
     position: relative;
     display: grid;
