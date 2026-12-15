@@ -45,6 +45,11 @@ function body({ head, shoulder, hip, knee, elbow, hand }: Pose) {
   return `M${head} L${shoulder} ${hip} ${knee} 70,152 86,152 M${shoulder} L${elbow} ${hand}`;
 }
 
+export function hasMovementPreview(movement: string | number) {
+  const slug = typeof movement === "number" ? slugs[movement] : movement;
+  return Boolean(loops[slug]);
+}
+
 export function MovementLoop({ movement, running }: { movement: string | number; running: boolean }) {
   const slug = typeof movement === "number" ? slugs[movement] : movement;
   const poses = loops[slug];

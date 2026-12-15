@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { isShareToken, parseSharedItem, parseShareRequest, sharePath } from "../src/workout/share.ts";
+import { planForSavedWorkout } from "../src/workout/share-run.ts";
+import { defaultDraft } from "../src/workout/draft.ts";
 
 const token = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ";
 
@@ -64,4 +66,22 @@ test("a shared payload is one item and drops the owner", () => {
     assert.equal(session.outcome, "ended");
   }
   assert.equal(parseSharedItem({ kind: "saved_workout", name: "Broken", timer_mode: "emom", duration_seconds: 30 }), undefined);
+});
+
+test("a shared workout can be started from its saved timer", () => {
+  const draft = {
+    ...defaultDraft,
+    mode: "intervals",
+    exerciseIds: [31, 16],
+    targets: ["", ""],
+    intervals: { workSeconds: 30, restSeconds: 60, rounds: 5 },
+  };
+  const plan = planForSavedWorkout(draft, draft.exerciseIds.length);
+  assert.equal(plan?.mode, "intervals");
+  if (plan?.mode === "intervals") {
+    assert.equal(plan.schedule.workMs, 30_000);
+    assert.equal(plan.schedule.restMs, 60_000);
+    assert.equal(plan.schedule.rounds, 5);
+  }
+  assert.equal(planForSavedWorkout({ ...defaultDraft, mode: "emom", exerciseIds: [] }, 0), undefined);
 });

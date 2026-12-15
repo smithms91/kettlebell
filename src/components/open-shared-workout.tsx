@@ -9,7 +9,7 @@ export function OpenSharedWorkout({ name, draft }: { name: string; draft: Workou
   return (
     <button
       type="button"
-      className="button button-primary"
+      className="secondary-link"
       onClick={() => {
         if (!window.confirm(`Open “${name}” in the builder? It replaces the workout in this browser.`)) return;
         updateDraft(() => draft);
