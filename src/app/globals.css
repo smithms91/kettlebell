@@ -431,8 +431,11 @@ svg { flex-shrink: 0; }
 .workout-facts dt svg { width: 1em; height: 1em; flex: none; }
 .workout-facts dd { white-space: nowrap; letter-spacing: -.03em; font-size: clamp(.68rem, 13cqi, 1.35rem); }
 .detail-stats:has(+ .sample-start) { margin-bottom: 1rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .profile-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
-.profile-head h1 { margin: .2rem 0 0; font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: -.04em; }
+.profile-head h1 { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; margin: .2rem 0 0; font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: -.04em; }
+.profile-premium { display: inline-flex; position: relative; color: var(--accent); }
+.profile-membership { margin: .35rem 0 0; color: var(--muted); font-size: .95rem; }
 .profile-avatar { width: 4.5rem; height: 4.5rem; border-radius: 50%; object-fit: cover; flex: 0 0 auto; background: var(--panel); border: 1px solid var(--line); }
 .profile-avatar-fallback { display: grid; place-items: center; color: var(--accent); font: 650 1.6rem/1 var(--font-display); }
 .profile-actions { display: grid; gap: .45rem; margin-bottom: 1.4rem; max-width: 40rem; }
@@ -519,25 +522,28 @@ svg { flex-shrink: 0; }
 
 @media (max-width: 720px) {
   .container { width: calc(100% - 2rem); }
-  .header-inner { position: relative; grid-template-columns: minmax(0, 1fr) auto; min-height: 4.15rem; gap: .65rem 1rem; }
+  .header-inner { grid-template-columns: minmax(0, 1fr) auto; min-height: 4.15rem; gap: .65rem 1rem; }
   .header-inner > .brand { grid-column: 1; grid-row: 1; }
   .header-tools { grid-column: 2; grid-row: 1; }
   .header-menu-button { display: inline-flex; }
   .header-account-signin { min-height: 2.55rem; padding-inline: .7rem; }
   .header-account-menu { position: static; }
-  .header-account-trigger,
-  .header-account-avatar { border-radius: 0; }
-  .header-account-dropdown {
+  .header-account-dropdown,
+  .site-header.menu-open .header-menu {
+    position: absolute;
     top: calc(100% + 1px);
-    right: auto;
+    right: 0;
     left: 0;
-    width: 100%;
+    z-index: 4;
+    width: auto;
     min-width: 0;
-    padding: 0 0 .35rem;
+    padding: 0 1rem .7rem;
     border-inline: 0;
+    border-bottom: 1px solid var(--line);
+    background: #191b17;
     box-shadow: 0 16px 32px #0c0d0a80;
   }
-  .header-account-dropdown-label { padding: .8rem 0 .65rem; }
+  .header-account-dropdown-label { display: none; }
   .header-account-dropdown a,
   .header-account-dropdown button {
     min-height: 2.75rem;
@@ -549,14 +555,7 @@ svg { flex-shrink: 0; }
   .header-account-dropdown button:hover,
   .header-account-dropdown a[aria-current="page"] { background: transparent; }
   .header-menu { display: none; }
-  .site-header.menu-open .header-menu {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-row: 2;
-    align-items: stretch;
-    gap: .15rem;
-    padding-bottom: .85rem;
-  }
+  .site-header.menu-open .header-menu { display: block; }
   .site-header.menu-open .header-menu nav { display: grid; justify-content: stretch; gap: 0; }
   .site-header.menu-open .header-menu nav a { padding: .7rem 0; border-top: 1px solid var(--line); }
   .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-block: 2.5rem 1rem; }
