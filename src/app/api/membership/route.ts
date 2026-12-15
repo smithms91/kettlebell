@@ -5,6 +5,7 @@ import { readAccountConfig } from "@/auth/config";
 import { accountClient, accountJson } from "@/auth/server";
 import { saveBillingRecord } from "@/billing/admin";
 import { readBillingConfig } from "@/billing/config";
+import { billingCharge, type BillingCharge } from "@/billing/charges";
 import { membershipDetail } from "@/billing/membership";
 import { planFromSubscription } from "@/billing/plan";
 import { isPlanPreviewAdmin } from "@/billing/preview";
@@ -18,6 +19,7 @@ type SubscriptionRow = {
   current_period_end: string | null;
   cancel_at_period_end: boolean | null;
   stripe_subscription_id: string | null;
+  stripe_customer_id: string | null;
 };
 
 export async function GET(request: NextRequest) {
@@ -34,11 +36,12 @@ export async function GET(request: NextRequest) {
 
   const billing = readBillingConfig(process.env);
   const { data, error } = await supabase.from("billing_subscriptions")
-    .select("status,price_id,current_period_end,cancel_at_period_end,stripe_subscription_id")
+    .select("status,price_id,current_period_end,cancel_at_period_end,stripe_subscription_id,stripe_customer_id")
     .eq("owner_id", user.id)
     .maybeSingle();
   if (error) return json({ error: "Couldn’t load your membership. Please try again." }, 503);
   const row = await currentSubscription(billing, user.id, data);
+  const charges = await loadCharges(billing, data?.stripe_customer_id ?? null);
 
   const stripePremium = planFromSubscription(
     row ? { status: row.status, priceId: row.price_id } : null,
@@ -54,6 +57,7 @@ export async function GET(request: NextRequest) {
         periodEnd: row.current_period_end,
         now: Date.now(),
       }),
+      ...charges,
     });
   }
 
@@ -65,11 +69,29 @@ export async function GET(request: NextRequest) {
         signedIn: true,
         premium: true,
         message: membershipDetail({ source: "preview", cancelAtPeriodEnd: false, periodEnd: null, now: Date.now() }),
+        ...charges,
       });
     }
   }
 
-  return json({ signedIn: true, premium: false });
+  return json({ signedIn: true, premium: false, ...charges });
+}
+
+async function loadCharges(billing: ReturnType<typeof readBillingConfig>, customerId: string | null) {
+  const empty = { invoices: [] as BillingCharge[] };
+  if (!billing || !customerId || !/^cus_[A-Za-z0-9]+$/.test(customerId)) return empty;
+  try {
+    const stripe = new Stripe(billing.stripeSecretKey);
+    const listed = await stripe.invoices.list({ customer: customerId, limit: 24 });
+    return {
+      invoices: listed.data.flatMap((invoice) => {
+        const charge = billingCharge(invoice);
+        return charge ? [charge] : [];
+      }),
+    };
+  } catch {
+    return { invoices: [] as BillingCharge[], invoicesUnavailable: true };
+  }
 }
 
 async function currentSubscription(

@@ -129,7 +129,7 @@ export function ProfileFollow({ publicId }: { publicId: string }) {
   return (
     <div className="profile-actions">
       {view === "guest" && <Link className="button button-primary" href="/my-workouts">Sign in to follow</Link>}
-      {view === "owner" && <p><Link href="/my-workouts">Edit your name</Link></p>}
+      {view === "owner" && <p><Link href="/account">Edit profile</Link></p>}
       {view === "ready" && (
         <button type="button" className="button button-primary" disabled={busy} onClick={() => void toggle()}>
           {follows ? "Unfollow" : "Follow"}

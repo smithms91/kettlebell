@@ -25,6 +25,7 @@ test("auth is opt-in and accepts only configured providers, publishable keys, an
   assert.equal(libraryPath("https://elsewhere.test/"), "/my-workouts");
   assert.equal(libraryPath("builder"), "/my-workouts?from=builder");
   assert.equal(libraryPath("history"), "/history");
+  assert.equal(libraryPath("account"), "/account");
 });
 
 test("loopback previews treat localhost and 127.0.0.1 as the same app origin", () => {

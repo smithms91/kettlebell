@@ -35,6 +35,7 @@ export function readAccountConfig(env: Record<string, string | undefined>): Acco
 export function libraryPath(from: unknown) {
   if (from === "builder") return "/my-workouts?from=builder";
   if (from === "history") return "/history";
+  if (from === "account") return "/account";
   return "/my-workouts";
 }
 

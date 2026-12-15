@@ -1,12 +1,9 @@
 "use client";
 
-import { Star } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import type { AccountProfile } from "@/auth/account";
-import { displayNameChanged, maxDisplayNameLength, parseDisplayName } from "@/auth/display-name";
-import { isPublicId, profilePath } from "@/auth/public-id";
 import type { WorkoutProvider } from "@/auth/config";
 import type { AccountPlan } from "@/billing/plan";
 import { defaultDraft } from "@/workout/draft";
@@ -14,7 +11,6 @@ import { updateDraft, useWorkoutDraft } from "@/workout/draft-store";
 import { modeLabels } from "@/workout/mode-labels";
 import { maxSavedNameLength, parseSavedDraft, type SavedWorkout } from "@/workout/saved-workout";
 import { formatRemaining } from "@/workout/timer";
-import { ProfileMembership } from "@/components/profile-membership";
 import { ShareLinkButton } from "@/components/share-link-button";
 import { UpgradePrompt } from "@/components/upgrade-prompt";
 
@@ -65,128 +61,6 @@ function SaveCapPanel({ limit }: { limit: number }) {
         <Link href="/premium" className="button button-primary">See Premium</Link>
       </div>
     </div>
-  );
-}
-
-function AccountCard({ account, premium, onAccount }: {
-  account: AccountProfile;
-  premium: boolean;
-  onAccount: (patch: { displayName?: string; publicId?: string }) => void;
-}) {
-  const router = useRouter();
-  const shown = account.displayName ?? account.name;
-  const initial = (shown ?? account.email).slice(0, 1).toUpperCase();
-  const [value, setValue] = useState(account.displayName ?? "");
-  const [status, setStatus] = useState("");
-  const [nameError, setNameError] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [opening, setOpening] = useState(false);
-
-  useEffect(() => { setValue(account.displayName ?? ""); }, [account.displayName]);
-
-  async function saveName(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const displayName = parseDisplayName(value);
-    if (displayName === undefined) {
-      setNameError(`Use a display name up to ${maxDisplayNameLength} characters.`);
-      setStatus("");
-      return;
-    }
-    setSaving(true);
-    setNameError("");
-    setStatus("");
-    try {
-      const response = await fetch("/api/account", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ displayName: displayName ?? "" }),
-      });
-      const body = await response.json().catch(() => undefined);
-      if (!response.ok) {
-        setNameError(typeof body?.error === "string" ? body.error : "Couldn’t save that name. Please try again.");
-        return;
-      }
-      const saved = typeof body?.displayName === "string" ? body.displayName : undefined;
-      const publicId = isPublicId(body?.publicId) ? body.publicId : account.publicId;
-      onAccount({ displayName: saved, publicId });
-      window.dispatchEvent(new Event(displayNameChanged));
-      setStatus(saved ? "Display name saved." : "Display name removed.");
-    } catch {
-      setNameError("Couldn’t save that name. Please try again.");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function openProfile() {
-    setOpening(true);
-    setNameError("");
-    try {
-      const response = await fetch("/api/profile", { method: "POST" });
-      const body = await response.json().catch(() => undefined);
-      if (!response.ok || !isPublicId(body?.publicId)) {
-        setNameError(typeof body?.error === "string" ? body.error : "Couldn’t open your profile. Please try again.");
-        return;
-      }
-      onAccount({ displayName: account.displayName, publicId: body.publicId });
-      router.push(profilePath(body.publicId));
-    } catch {
-      setNameError("Couldn’t open your profile. Please try again.");
-    } finally {
-      setOpening(false);
-    }
-  }
-
-  return (
-    <section className="workout-panel library-panel account-card" aria-label="Account">
-      <div className="account-card-bar">
-        <div className="account-identity">
-          {account.avatarUrl
-            ? <img className="account-avatar" src={account.avatarUrl} alt="" width={48} height={48} referrerPolicy="no-referrer" />
-            : <span className="account-avatar account-avatar-fallback" aria-hidden="true">{initial}</span>}
-          <div>
-            <p className="account-label micro">Signed in</p>
-            {shown ? (
-              <p className="account-name">
-                {shown}
-                {premium && (
-                  <span className="account-premium" title="Premium">
-                    <Star aria-hidden="true" size={16} fill="currentColor" />
-                    <span className="visually-hidden">Premium</span>
-                  </span>
-                )}
-              </p>
-            ) : null}
-            <p className="account-email">{account.email}</p>
-            <ProfileMembership />
-          </div>
-        </div>
-        <form action="/auth/sign-out" method="post">
-          <button type="submit" className="workout-control">Sign out</button>
-        </form>
-      </div>
-      <form className="account-name-form" onSubmit={(event) => void saveName(event)}>
-        <label>
-          Display name
-          <input
-            value={value}
-            maxLength={maxDisplayNameLength}
-            autoComplete="nickname"
-            placeholder={account.name ?? "Your name"}
-            onChange={(event) => setValue(event.target.value)}
-          />
-        </label>
-        <p>Saved on your account, separate from the Google account you use to sign in. This name and your picture show on your public profile. Saved workouts stay private.</p>
-        <div className="account-name-actions">
-          <button type="submit" className="button button-primary" disabled={saving}>Save name</button>
-          {account.publicId
-            ? <Link className="secondary-link" href={profilePath(account.publicId)}>View public profile</Link>
-            : <button type="button" className="secondary-link" disabled={opening} onClick={() => void openProfile()}>View public profile</button>}
-        </div>
-        {status && <p role="status">{status}</p>}
-        {nameError && <p className="workout-error" role="alert">{nameError}</p>}
-      </form>
-    </section>
   );
 }
 
@@ -343,16 +217,6 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
   return (
     <div className="library-layout">
       {authNotice && <p className="workout-error" role="alert">{authNotice}</p>}
-      <AccountCard account={library.account} premium={library.plan === "premium"} onAccount={(patch) => {
-        setLibrary((current) => {
-          if (!current?.enabled || !current.signedIn) return current;
-          const next = { ...current.account };
-          if (patch.displayName) next.displayName = patch.displayName;
-          else delete next.displayName;
-          if (patch.publicId) next.publicId = patch.publicId;
-          return { ...current, account: next };
-        });
-      }} />
       <div className="library-actions">
         <Link href="/workout/build" className="secondary-link">Back to builder</Link>
       </div>
