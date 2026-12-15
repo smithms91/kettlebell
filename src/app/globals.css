@@ -469,7 +469,7 @@ svg { flex-shrink: 0; }
 .guide-actions .sample-edit, .guide-actions .sample-edit-end .sample-edit { max-width: none; width: 100%; }
 .guide-actions .sample-edit-button { width: 100%; }
 .guide-actions .detail-end { margin-top: 0; }
-.player-edit-row { display: flex; flex-wrap: wrap; align-items: start; gap: .75rem 1.25rem; margin: 0 0 1rem; }
+.player-edit-row { display: flex; flex-wrap: wrap; align-items: start; gap: .75rem 1.25rem; margin: .35rem 0 0; }
 
 .detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: clamp(1.25rem, 4.5vw, 4rem); align-items: start; }
 .guide-column { grid-column: 1; }

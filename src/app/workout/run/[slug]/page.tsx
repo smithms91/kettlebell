@@ -63,16 +63,17 @@ export default async function SampleRunPage({ params }: Props) {
           session.kind === "flexible" ? `${modeLabels.forTime} · ${workout.format}` : workout.format
         }</span>
       </header>
-      <div className="player-edit-row">
-        <EditSampleWorkout draft={seed.draft} missing={seed.missing} workoutTitle={workout.title} />
-      </div>
       <SampleSessionPlayer
         title={workout.title}
         exerciseIds={seed.draft.exerciseIds}
         sequence={sequence}
         backLink={{ href, label: "Back to details" }}
         session={session}
-      />
+      >
+        <div className="player-edit-row">
+          <EditSampleWorkout draft={seed.draft} missing={seed.missing} workoutTitle={workout.title} />
+        </div>
+      </SampleSessionPlayer>
     </div>
   );
 }

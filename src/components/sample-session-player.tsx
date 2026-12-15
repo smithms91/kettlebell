@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { WorkoutTimer, type TimerPlan } from "@/components/workout-timer";
 import { sessionContext } from "@/workout/history";
 
@@ -11,6 +12,7 @@ export function SampleSessionPlayer({
   sequence,
   backLink,
   session,
+  children,
 }: {
   title: string;
   exerciseIds: readonly number[];
@@ -19,6 +21,7 @@ export function SampleSessionPlayer({
   session:
     | { kind: "emom"; totalMinutes: number }
     | { kind: "flexible"; rounds: number; estimatedMinutes: number };
+  children?: ReactNode;
 }) {
   const plan: TimerPlan = session.kind === "emom"
     ? { mode: "emom", totalMinutes: session.totalMinutes }
@@ -32,6 +35,7 @@ export function SampleSessionPlayer({
         backLink={backLink}
         session={sessionContext(title, "sample", sequence, exerciseIds, plan, "reps")}
       />
+      {children}
     </div>
   );
 }
