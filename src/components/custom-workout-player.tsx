@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { ExerciseSummary } from "@/data/exercise-types";
 import { showExerciseTargets } from "@/workout/draft";
 import { useWorkoutDraft } from "@/workout/draft-store";
+import { sessionContext } from "@/workout/history";
 import { intervalSchedule } from "@/workout/intervals";
 import { DraftNotice } from "./workout-draft-notice";
 import { WorkoutTimer, type TimerPlan } from "./workout-timer";
@@ -38,6 +39,7 @@ export function CustomWorkoutPlayer({ exercises }: { exercises: readonly Pick<Ex
           sequence={sequence}
           plan={plan}
           backLink={{ href: "/workout/build", label: "Edit workout" }}
+          session={sessionContext("Custom workout", "custom", sequence, draft.exerciseIds, plan, draft.emomPace)}
         />
       ) : (
         <section className="workout-panel player-empty" aria-labelledby="no-workout-title">

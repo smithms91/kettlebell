@@ -2,9 +2,10 @@
 
 import { useId, useState } from "react";
 import { WorkoutTimer, type TimerPlan } from "@/components/workout-timer";
+import type { EmomPace } from "@/workout/draft";
+import { sessionContext } from "@/workout/history";
 import { defaultIntervals, intervalSchedule } from "@/workout/intervals";
 import { modeLabels } from "@/workout/mode-labels";
-import type { EmomPace } from "@/workout/draft";
 
 type Movement = { key: string | number; name: string; target?: string };
 type FlexibleMode = "stopwatch" | "emom" | "intervals";
@@ -14,11 +15,15 @@ function withTargets(sequence: readonly Movement[], show: boolean) {
 }
 
 export function SampleSessionPlayer({
+  title,
+  exerciseIds,
   sequence,
   format,
   backLink,
   session,
 }: {
+  title: string;
+  exerciseIds: readonly number[];
   sequence: readonly Movement[];
   format: string;
   backLink: { href: string; label: string };
@@ -100,6 +105,7 @@ export function SampleSessionPlayer({
           sequence={playSequence}
           plan={{ mode: "emom", totalMinutes: session.totalMinutes }}
           backLink={backLink}
+          session={sessionContext(title, "sample", playSequence, exerciseIds, { mode: "emom", totalMinutes: session.totalMinutes }, emomPace)}
         />
       </div>
     );
@@ -148,6 +154,7 @@ export function SampleSessionPlayer({
           sequence={playSequence}
           plan={plan}
           backLink={backLink}
+          session={sessionContext(title, "sample", playSequence, exerciseIds, plan, emomPace)}
         />
       ) : (
         <p className="workout-error">Choose EMOM or For time for this session.</p>

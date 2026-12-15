@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
     const authorize = data.url && URL.parse(data.url);
     if (!error && authorize && authorize.origin === config.url && authorize.pathname === "/auth/v1/authorize") {
       const response = client.redirect(authorize);
-      response.cookies.set(returnCookie, from === "builder" ? "builder" : "library", {
+      response.cookies.set(returnCookie, from === "builder" ? "builder" : from === "history" ? "history" : "library", {
         httpOnly: true, secure: appOrigin.startsWith("https:"), sameSite: "lax", path: "/auth/callback", maxAge: 600,
       });
       return response;

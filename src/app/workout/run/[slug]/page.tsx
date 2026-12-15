@@ -66,6 +66,8 @@ export default async function SampleRunPage({ params }: Props) {
         <EditSampleWorkout draft={seed.draft} missing={seed.missing} workoutTitle={workout.title} />
       </div>
       <SampleSessionPlayer
+        title={workout.title}
+        exerciseIds={seed.draft.exerciseIds}
         sequence={sequence}
         format={workout.format}
         backLink={{ href, label: "Back to details" }}

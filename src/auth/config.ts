@@ -33,7 +33,9 @@ export function readAccountConfig(env: Record<string, string | undefined>): Acco
 }
 
 export function libraryPath(from: unknown) {
-  return from === "builder" ? "/my-workouts?from=builder" : "/my-workouts";
+  if (from === "builder") return "/my-workouts?from=builder";
+  if (from === "history") return "/history";
+  return "/my-workouts";
 }
 
 export function isSameOrigin(origin: string | null, config: AccountConfig) {

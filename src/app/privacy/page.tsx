@@ -23,7 +23,7 @@ export default function PrivacyPage() {
       </section>
       <section>
         <h2>Accounts</h2>
-        <p>When My Workouts launches, signed-in saves will be private to your account. Favorites and named workouts will not be public by default. This page will be updated before public registration opens.</p>
+        <p>When you sign in, named workouts and finished or ended sessions are stored for your account. That history is private. It is not a public profile. Favorites are not public by default.</p>
       </section>
       <section>
         <h2>Contact</h2>

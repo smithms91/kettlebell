@@ -10,6 +10,7 @@ import {
   elapsedAt, emomPosition, formatElapsed, formatRemaining, manualPosition, minuteMs, readyTimer, settleTimer,
   timedNeighbors, type TimerAction,
 } from "@/workout/timer";
+import { parseSessionLog, type SessionContext } from "@/workout/history";
 import { MovementLoop } from "./movement-loop";
 
 type Movement = { key: string | number; name: string; target?: string };
@@ -19,10 +20,11 @@ export type TimerPlan =
   | { mode: "stopwatch"; rounds: number; estimatedMinutes?: number }
   | { mode: "intervals"; schedule: IntervalSchedule };
 
-export function WorkoutTimer({ sequence, plan, backLink }: {
+export function WorkoutTimer({ sequence, plan, backLink, session }: {
   sequence: readonly Movement[];
   plan: TimerPlan;
   backLink: { href: string; label: string };
+  session?: SessionContext;
 }) {
   const [{ clock, now }, setClock] = useState({ clock: readyTimer, now: 0 });
   const [manualStep, setManualStep] = useState(0);
@@ -41,6 +43,11 @@ export function WorkoutTimer({ sequence, plan, backLink }: {
         : plan.totalSeconds * 1000;
   const deadline = durationMs - scheduleOffset;
   const primary = useRef<HTMLButtonElement>(null);
+  const sessionRef = useRef(session);
+  const elapsedRef = useRef(0);
+  const historyClient = useRef<string | undefined>(undefined);
+  const [historyNote, setHistoryNote] = useState<"hidden" | "saving" | "saved" | "sign-in" | "unavailable">("hidden");
+  sessionRef.current = session;
 
   const send = useCallback((type: TimerAction["type"]) => {
     const time = performance.now();
@@ -65,6 +72,7 @@ export function WorkoutTimer({ sequence, plan, backLink }: {
   const active = running || paused;
   const actualMs = elapsedAt(clock, now, deadline);
   const elapsedMs = actualMs + scheduleOffset;
+  elapsedRef.current = elapsedMs;
   const countdownRounds = countdown ? plan.rounds : undefined;
   const stopwatchRounds = stopwatch ? plan.rounds : undefined;
   const timed = emom ? emomPosition(sequence, elapsedMs, plan.totalMinutes) : null;
@@ -84,6 +92,48 @@ export function WorkoutTimer({ sequence, plan, backLink }: {
       : upcoming?.name ?? "Work";
   const finished = clock.phase === "complete";
   const ended = clock.phase === "ended";
+
+  useEffect(() => {
+    if (!finished && !ended) {
+      if (historyClient.current) setHistoryNote("hidden");
+      historyClient.current = undefined;
+      return;
+    }
+    const current = sessionRef.current;
+    if (!current) return;
+    historyClient.current ??= crypto.randomUUID();
+    const elapsedSeconds = Math.min(86_400, Math.max(0, Math.round(elapsedRef.current / 1000)));
+    const body = parseSessionLog({
+      ...current,
+      clientId: historyClient.current,
+      outcome: finished ? "completed" : "ended",
+      elapsedSeconds,
+    });
+    if (!body) {
+      setHistoryNote("unavailable");
+      return;
+    }
+    let cancelled = false;
+    setHistoryNote("saving");
+    fetch("/api/workout-history", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }).then(async (response) => {
+      if (cancelled) return;
+      if (response.status === 401) {
+        setHistoryNote("sign-in");
+        return;
+      }
+      if (response.ok) {
+        setHistoryNote("saved");
+        return;
+      }
+      const body = await response.json().catch(() => undefined);
+      setHistoryNote(response.status === 503 && body?.enabled === false ? "hidden" : "unavailable");
+    }).catch(() => { if (!cancelled) setHistoryNote("unavailable"); });
+    return () => { cancelled = true; };
+  }, [finished, ended]);
   const label = emom ? modeLabels.emom : workRest ? modeLabels.workRest : modeLabels.forTime;
 
   const phaseLabel = { ready: "Ready", running: "In progress", paused: "Paused", ended: "Ended", complete: "Complete" }[clock.phase];
@@ -234,6 +284,7 @@ export function WorkoutTimer({ sequence, plan, backLink }: {
               : stopwatch
                 ? `Stopped after ${formatElapsed(elapsedMs)}.`
                 : "The timer stopped early."} You can restart from the beginning.</p>
+            <HistoryNote note={historyNote} />
           </div>
         ) : intervalExercise && interval ? (
           <div className="timer-exercise">
@@ -327,6 +378,7 @@ export function WorkoutTimer({ sequence, plan, backLink }: {
           label={label}
           position={workRest && interval ? `Round ${interval.round} of ${plan.schedule.rounds}` : positionLabel}
           result={finished || ended ? { finished, actualMs } : undefined}
+          historyNote={historyNote}
           onClose={() => setFocused(false)}
           onRestart={toggleClock}
         >
@@ -368,10 +420,23 @@ export function WorkoutTimer({ sequence, plan, backLink }: {
   );
 }
 
-function FocusView({ label, position, result, onClose, onRestart, children }: {
+function HistoryNote({ note }: { note: "hidden" | "saving" | "saved" | "sign-in" | "unavailable" }) {
+  if (note === "hidden") return null;
+  return (
+    <p className="timer-history-note" role="status">
+      {note === "saving" ? "Saving to your history…"
+        : note === "saved" ? <>Saved to your <Link href="/history">history</Link>.</>
+          : note === "sign-in" ? <>Sign in to keep this session in your <Link href="/history">history</Link>.</>
+            : "This session stayed on this device. History couldn’t be saved."}
+    </p>
+  );
+}
+
+function FocusView({ label, position, result, historyNote, onClose, onRestart, children }: {
   label: string;
   position: string;
   result?: { finished: boolean; actualMs: number };
+  historyNote: "hidden" | "saving" | "saved" | "sign-in" | "unavailable";
   onClose: () => void;
   onRestart: () => void;
   children: ReactNode;
@@ -415,6 +480,7 @@ function FocusView({ label, position, result, onClose, onRestart, children }: {
             <h2>{result.finished ? "Session complete." : "Session ended."}</h2>
             <span className="timer-digits">{formatElapsed(result.actualMs)}</span>
             <span className="micro">Elapsed time</span>
+            <HistoryNote note={historyNote} />
           </div>
           <div className="focus-controls">
             <div className="focus-actions">

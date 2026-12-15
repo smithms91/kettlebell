@@ -18,10 +18,10 @@ const benefits = [
   },
   {
     id: "history",
-    availability: "soon",
-    mark: "Coming soon",
+    availability: "now",
+    mark: "On for signed-in accounts",
     title: "Workout history",
-    body: "A record of the sessions you finish, kept with the workout so you can look back at what you trained.",
+    body: "Finished and ended sessions are saved privately to your account. Checkout is still closed, so this is on before billing. It stays part of Premium.",
   },
   {
     id: "sharing",
@@ -94,6 +94,7 @@ export default function PremiumPage() {
           <Link href="/workout/build" className="button button-primary">
             Build a workout <ArrowRight size={18} aria-hidden="true" />
           </Link>
+          <Link href="/history" className="secondary-link">Workout history</Link>
           <Link href="/my-workouts" className="secondary-link">My Workouts</Link>
         </div>
       </section>
