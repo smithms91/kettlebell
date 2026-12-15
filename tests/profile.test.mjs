@@ -57,8 +57,10 @@ test("a public profile payload leaves out private account fields", () => {
     owner_id: clientId,
   });
   assert.equal(profile.displayName, "Mike");
+  assert.equal(profile.premium, false);
   assert.equal(profile.volumeLb, null);
   assert.equal(profile.viewerFollows, true);
+  assert.equal(readPublicProfile({ ...profile, premium: true }).premium, true);
   assert.equal("email" in profile, false);
   assert.equal("owner_id" in profile, false);
   assert.equal(readPublicProfile({ publicId: "not-a-profile" }), undefined);

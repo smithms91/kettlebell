@@ -215,7 +215,8 @@
 .account-avatar { width: 3rem; height: 3rem; border-radius: 50%; object-fit: cover; flex: 0 0 auto; background: #1a1d17; border: 1px solid #5e654f; }
 .account-avatar-fallback { display: grid; place-items: center; color: var(--accent); font-weight: 700; letter-spacing: .04em; }
 .account-label { color: var(--accent); margin: 0 0 .15rem; }
-.account-name { margin: 0; font-size: 1.05rem; }
+.account-name { display: flex; align-items: center; gap: .35rem; margin: 0; font-size: 1.05rem; }
+.account-premium { display: inline-flex; position: relative; color: var(--accent); }
 .account-email { margin: .1rem 0 0; color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
 
 @media (max-width: 760px) {

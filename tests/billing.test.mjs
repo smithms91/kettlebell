@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { readBillingConfig } from "../src/billing/config.ts";
+import { membershipDetail } from "../src/billing/membership.ts";
 import { planFromSubscription } from "../src/billing/plan.ts";
 import { planPreviewOwnerId, planWithPreview, resolveAccountPlanWithPreview } from "../src/billing/preview.ts";
 import { recordFromSubscription } from "../src/billing/subscription.ts";
@@ -59,6 +60,30 @@ test("the admin preview wins over Stripe and leaves every other account alone", 
   assert.equal(previewReads, 0);
 });
 
+test("a subscription says when it renews or cancels", () => {
+  const now = Date.parse("2026-12-15T00:00:00Z");
+  const end = new Date(now + 30 * 86_400_000).toISOString();
+  assert.equal(membershipDetail({ source: "stripe", cancelAtPeriodEnd: false, periodEnd: end, now }), "Your subscription renews in 30 days.");
+  assert.equal(membershipDetail({ source: "stripe", cancelAtPeriodEnd: true, periodEnd: end, now }), "Your subscription will cancel in 30 days.");
+  assert.equal(membershipDetail({
+    source: "stripe",
+    cancelAtPeriodEnd: true,
+    periodEnd: new Date(now + 3 * 3_600_000).toISOString(),
+    now,
+  }), "Your subscription will cancel in 1 day.");
+  assert.equal(membershipDetail({ source: "stripe", cancelAtPeriodEnd: false, periodEnd: new Date(now - 1000).toISOString(), now }), "Your subscription renews today.");
+  assert.equal(membershipDetail({ source: "stripe", cancelAtPeriodEnd: false, periodEnd: null, now }), "Your subscription is active.");
+  assert.equal(membershipDetail({ source: "preview", cancelAtPeriodEnd: false, periodEnd: end, now }).includes("preview switch"), true);
+});
+
+test("public profiles learn Premium only as a boolean", () => {
+  const sql = readFileSync(new URL("../supabase/migrations/20261215120000_membership_status.sql", import.meta.url), "utf8");
+  assert.equal(sql.includes("'premium', premium"), true);
+  assert.equal(sql.includes("'currentPeriodEnd'"), false);
+  assert.equal(sql.includes("'cancelAtPeriodEnd'"), false);
+  assert.equal(sql.includes("revoke all on function public.save_billing_subscription(uuid, text, text, text, text, timestamptz, boolean, boolean, timestamptz) from public, anon, authenticated"), true);
+});
+
 test("a Stripe subscription save does not write the admin preview", () => {
   const files = [
     new URL("../src/billing/admin.ts", import.meta.url),
@@ -82,6 +107,15 @@ test("a subscription event keeps the signed-in user and ignores unknown status",
   assert.equal(record.ownerId, "83fae452-cc92-467c-8a56-20481a113c3a");
   assert.equal(record.priceId, "price_abc123XYZ");
   assert.equal(record.currentPeriodEnd, new Date(1_800_000_000 * 1000).toISOString());
+  assert.equal(record.cancelAtPeriodEnd, false);
+  assert.equal(recordFromSubscription({
+    id: "sub_123",
+    customer: "cus_123",
+    status: "active",
+    cancel_at_period_end: true,
+    metadata: { user_id: record.ownerId },
+    items: { data: [{ price: "price_abc123XYZ", current_period_end: 1_800_000_000 }] },
+  }).cancelAtPeriodEnd, true);
   assert.equal(recordFromSubscription({
     id: "sub_123", customer: "cus_123", status: "active", metadata: {},
   }, "not-a-user"), undefined);

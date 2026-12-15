@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import type { BillingConfig } from "./config";
+import { planFromSubscription } from "./plan";
 import type { BillingRecord } from "./subscription";
 
 export function billingAdmin(config: BillingConfig) {
@@ -17,6 +18,8 @@ export async function saveBillingRecord(config: BillingConfig, record: BillingRe
     p_status: record.status,
     p_price_id: record.priceId,
     p_period_end: record.currentPeriodEnd,
+    p_cancel_at_period_end: record.cancelAtPeriodEnd,
+    p_premium: planFromSubscription({ status: record.status, priceId: record.priceId }, config.priceId) === "premium",
     p_event_created: new Date(eventCreated * 1000).toISOString(),
   });
   if (error) throw error;

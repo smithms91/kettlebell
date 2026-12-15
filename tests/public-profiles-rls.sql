@@ -72,8 +72,11 @@ set local role anon;
 do $$
 declare page jsonb := public.profile_page('bbbbbbbbbbbb');
 begin
-  if page ? 'email' or page ? 'owner_id' then
-    raise exception 'A public profile must not include the account';
+  if page ? 'email' or page ? 'owner_id' or page ? 'currentPeriodEnd' or page ? 'cancelAtPeriodEnd' then
+    raise exception 'A public profile must not include the account or billing dates';
+  end if;
+  if not (page ? 'premium') or (page ->> 'premium')::boolean then
+    raise exception 'This profile should show Premium as off';
   end if;
   if (page ->> 'displayName') <> 'Buddy'
     or (page ->> 'followers')::int <> 1

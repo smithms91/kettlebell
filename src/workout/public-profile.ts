@@ -11,6 +11,7 @@ export type PublicProfile = {
   completed: number;
   totalReps: number;
   volumeLb: number | null;
+  premium: boolean;
   isOwner: boolean;
   viewerFollows: boolean;
   recent: PublicWorkout[];
@@ -64,6 +65,7 @@ export function readPublicProfile(value: unknown): PublicProfile | undefined {
     completed,
     totalReps,
     volumeLb: volumeLb === null ? null : volumeLb,
+    premium: value.premium === true,
     isOwner: value.isOwner === true,
     viewerFollows: value.viewerFollows === true,
     recent,

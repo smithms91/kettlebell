@@ -1,5 +1,6 @@
 "use client";
 
+import { Star } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
@@ -13,6 +14,7 @@ import { updateDraft, useWorkoutDraft } from "@/workout/draft-store";
 import { modeLabels } from "@/workout/mode-labels";
 import { maxSavedNameLength, parseSavedDraft, type SavedWorkout } from "@/workout/saved-workout";
 import { formatRemaining } from "@/workout/timer";
+import { ProfileMembership } from "@/components/profile-membership";
 import { ShareLinkButton } from "@/components/share-link-button";
 import { UpgradePrompt } from "@/components/upgrade-prompt";
 
@@ -66,7 +68,11 @@ function SaveCapPanel({ limit }: { limit: number }) {
   );
 }
 
-function AccountCard({ account, onAccount }: { account: AccountProfile; onAccount: (patch: { displayName?: string; publicId?: string }) => void }) {
+function AccountCard({ account, premium, onAccount }: {
+  account: AccountProfile;
+  premium: boolean;
+  onAccount: (patch: { displayName?: string; publicId?: string }) => void;
+}) {
   const router = useRouter();
   const shown = account.displayName ?? account.name;
   const initial = (shown ?? account.email).slice(0, 1).toUpperCase();
@@ -140,8 +146,19 @@ function AccountCard({ account, onAccount }: { account: AccountProfile; onAccoun
             : <span className="account-avatar account-avatar-fallback" aria-hidden="true">{initial}</span>}
           <div>
             <p className="account-label micro">Signed in</p>
-            {shown ? <p className="account-name">{shown}</p> : null}
+            {shown ? (
+              <p className="account-name">
+                {shown}
+                {premium && (
+                  <span className="account-premium" title="Premium">
+                    <Star aria-hidden="true" size={16} fill="currentColor" />
+                    <span className="visually-hidden">Premium</span>
+                  </span>
+                )}
+              </p>
+            ) : null}
             <p className="account-email">{account.email}</p>
+            <ProfileMembership />
           </div>
         </div>
         <form action="/auth/sign-out" method="post">
@@ -326,7 +343,7 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
   return (
     <div className="library-layout">
       {authNotice && <p className="workout-error" role="alert">{authNotice}</p>}
-      <AccountCard account={library.account} onAccount={(patch) => {
+      <AccountCard account={library.account} premium={library.plan === "premium"} onAccount={(patch) => {
         setLibrary((current) => {
           if (!current?.enabled || !current.signedIn) return current;
           const next = { ...current.account };

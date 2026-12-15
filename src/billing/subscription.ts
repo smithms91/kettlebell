@@ -13,6 +13,7 @@ export type BillingRecord = {
   status: SubscriptionStatus;
   priceId: string | null;
   currentPeriodEnd: string | null;
+  cancelAtPeriodEnd: boolean;
 };
 
 type StripeCustomer = string | { id?: string; deleted?: unknown } | null;
@@ -22,6 +23,7 @@ export type StripeSubscriptionShape = {
   id: string;
   customer: StripeCustomer;
   status: string;
+  cancel_at_period_end?: boolean;
   metadata?: { user_id?: string } | null;
   items?: { data?: { current_period_end?: number; price?: StripePrice }[] };
 };
@@ -61,5 +63,6 @@ export function recordFromSubscription(subscription: StripeSubscriptionShape, fa
     status: subscription.status,
     priceId: priceIdOf(item?.price),
     currentPeriodEnd,
+    cancelAtPeriodEnd: subscription.cancel_at_period_end === true,
   };
 }

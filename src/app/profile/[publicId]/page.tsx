@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Star } from "lucide-react";
 import { notFound } from "next/navigation";
 import { ProfileFollow } from "@/components/profile-follow";
+import { ProfileMembership } from "@/components/profile-membership";
 import { loadPublicProfile } from "@/auth/load-public-profile";
 import { formatProfileDuration } from "@/workout/profile-totals";
 
@@ -47,7 +49,16 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
           : <span className="profile-avatar profile-avatar-fallback" aria-hidden="true">{initial}</span>}
         <div>
           <p className="eyebrow micro">Profile</p>
-          <h1>{name}</h1>
+          <h1>
+            {name}
+            {profile.premium && (
+              <span className="profile-premium" title="Premium">
+                <Star aria-hidden="true" size={22} fill="currentColor" />
+                <span className="visually-hidden">Premium</span>
+              </span>
+            )}
+          </h1>
+          {profile.isOwner && <ProfileMembership />}
         </div>
       </header>
       <ProfileFollow publicId={profile.publicId} />

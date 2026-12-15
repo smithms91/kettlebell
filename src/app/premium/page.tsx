@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { readBillingConfig } from "@/billing/config";
 import { freeSavedWorkoutLimit } from "@/billing/plan";
+import { PremiumCheckout } from "@/components/premium-checkout";
 import { PremiumPreviewSwitch } from "@/components/premium-preview-switch";
 
 export const metadata: Metadata = {
@@ -28,7 +29,7 @@ export default async function PremiumPage({ searchParams }: { searchParams: Prom
         <h1>Premium<span className="accent">.</span></h1>
         <p>
           The app stays free to use. Premium removes the {freeSavedWorkoutLimit}-workout save cap.
-          Upgrade uses Stripe Checkout. This page does not ask for a card.
+          An active subscription shows its renewal or cancellation date here. This page does not ask for a card.
         </p>
       </header>
 
@@ -42,23 +43,7 @@ export default async function PremiumPage({ searchParams }: { searchParams: Prom
 
       <PremiumPreviewSwitch />
 
-      <section className="account-panel premium-checkout" aria-labelledby="premium-checkout">
-        <p className="micro account-panel-tag">Stripe Checkout</p>
-        <h2 id="premium-checkout">{billingReady ? "Upgrade" : "Checkout isn’t configured"}</h2>
-        <p>
-          {billingReady
-            ? `An active or trialing subscription removes the ${freeSavedWorkoutLimit}-workout save cap. Payment happens on Stripe, not on this page.`
-            : "Billing secrets are not set, so checkout stays closed. Guests can still browse, build, and run workouts."}
-        </p>
-        {note && <p role="status">{note}</p>}
-        {billingReady && (
-          <div className="account-panel-actions">
-            <form action="/api/stripe/checkout" method="post">
-              <button className="button button-primary" type="submit">Upgrade with Stripe</button>
-            </form>
-          </div>
-        )}
-      </section>
+      <PremiumCheckout billingReady={billingReady} note={note} />
     </div>
   );
 }
