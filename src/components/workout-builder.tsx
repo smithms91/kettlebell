@@ -243,10 +243,10 @@ export function WorkoutBuilder({ exercises, fixtureMode, accountAvailable }: {
               : `No exercises yet. You can run ${modeLabels.forTime} on its own.`}</p>}
           {unavailable && <p className="workout-error">Remove unavailable exercises before opening the timer.</p>}
           {showTargets && draft.exerciseIds.length > 0 && (
-            <p className="workout-hint">Optional targets show in the player. Leave blank if you prefer open work.</p>
+            <p className="workout-hint">These numbers show on the timer. Leave a box empty if you don’t want one.</p>
           )}
           {workRest && draft.exerciseIds.length > 0 && (
-            <p className="workout-hint">Work/rest uses timed intervals, so rep targets stay hidden for this format.</p>
+            <p className="workout-hint">Reps stay hidden. You follow the work and rest clock instead.</p>
           )}
 
           <fieldset className="duration-controls" disabled={storage === "loading"}>
