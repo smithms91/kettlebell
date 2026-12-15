@@ -30,8 +30,8 @@ export default async function HomePage() {
       <section id="sample-sessions" className="container sessions" aria-labelledby="sessions-title">
         <div className="section-heading">
           <div>
-            <p className="eyebrow micro">Sample sessions</p>
-            <h2 id="sessions-title">Find your first session.</h2>
+            <p className="eyebrow micro">Pre-made workouts</p>
+            <h2 id="sessions-title">Start your first workout.</h2>
           </div>
           <Link className="secondary-link" href="/workouts">View all workouts <ArrowRight size={18} aria-hidden="true" /></Link>
         </div>
