@@ -19,7 +19,7 @@ export default async function WorkoutsPage() {
       </header>
       <section aria-labelledby="sample-title">
         <div className="index-bar">
-          <h2 className="micro" id="sample-title">Sample sessions</h2>
+          <h2 className="micro" id="sample-title">Pre-made workouts</h2>
           <span className="micro">{workouts.length} {workouts.length === 1 ? "workout" : "workouts"}</span>
         </div>
         {workouts.length > 0 ? (
