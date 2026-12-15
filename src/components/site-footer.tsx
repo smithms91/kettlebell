@@ -10,6 +10,7 @@ const explore = [
 
 const company = [
   ["/about", "About"],
+  ["/premium", "Premium"],
   ["/contact", "Contact"],
   ["/privacy", "Privacy Policy"],
 ] as const;

@@ -87,6 +87,7 @@ export function SiteAccount() {
         <div className="header-account-dropdown" id={menuId} role="menu">
           <p className="header-account-dropdown-label">{account.label}</p>
           <Link role="menuitem" href="/my-workouts" onClick={() => setOpen(false)}>My Workouts</Link>
+          <Link role="menuitem" href="/premium" aria-current={pathname === "/premium" ? "page" : undefined} onClick={() => setOpen(false)}>Premium</Link>
           <form action="/auth/sign-out" method="post">
             <button role="menuitem" type="submit">Log out</button>
           </form>

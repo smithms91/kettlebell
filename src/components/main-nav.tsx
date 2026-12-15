@@ -8,6 +8,7 @@ const links = [
   ["/exercises", "Exercises"],
   ["/workouts", "Workouts"],
   ["/workout/build", "Build workout"],
+  ["/premium", "Premium"],
 ] as const;
 
 export function MainNav() {

@@ -11,6 +11,7 @@ import { updateDraft, useWorkoutDraft } from "@/workout/draft-store";
 import { modeLabels } from "@/workout/mode-labels";
 import { maxSavedNameLength, parseSavedDraft, type SavedWorkout } from "@/workout/saved-workout";
 import { formatRemaining } from "@/workout/timer";
+import { UpgradePrompt } from "@/components/upgrade-prompt";
 
 
 const endpoint = "/api/my-workouts";
@@ -49,6 +50,19 @@ function describe({ draft }: SavedWorkout) {
 }
 
 
+function SaveCapPanel({ limit }: { limit: number }) {
+  return (
+    <div className="account-panel upgrade-panel" role="status">
+      <p className="micro account-panel-tag">Free plan</p>
+      <h3>You’ve reached {limit} saved workouts</h3>
+      <p>Delete one to free a slot. Premium removes the save cap. Checkout isn’t open yet.</p>
+      <div className="account-panel-actions">
+        <Link href="/premium" className="button button-primary">See Premium</Link>
+      </div>
+    </div>
+  );
+}
+
 function AccountCard({ account }: { account: AccountProfile }) {
   const initial = (account.name ?? account.email).slice(0, 1).toUpperCase();
   return (
@@ -80,8 +94,10 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
   const [loadError, setLoadError] = useState(false);
   const [reload, setReload] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
   const busyRef = useRef(false);
   const pending = useRef<Pending>(undefined);
+  const prompted = useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -91,6 +107,12 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
     }).catch(() => { if (!controller.signal.aborted) setLoadError(true); });
     return () => controller.abort();
   }, [reload]);
+
+  useEffect(() => {
+    if (prompted.current || !fromBuilder || !library?.enabled || !library.signedIn || library.canSave) return;
+    prompted.current = true;
+    setUpgradeOpen(true);
+  }, [fromBuilder, library]);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -119,6 +141,8 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
             canSave: false,
             freeSavedLimit: result.freeSavedLimit ?? current.freeSavedLimit,
           } : current);
+          setUpgradeOpen(true);
+          return;
         }
         setError(result.error ?? "Couldn’t save your workout. Nothing was saved to your account.");
         return;
@@ -221,13 +245,8 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
         <h2>Save workout</h2>
         <p>Name this workout and save it to your account with the current exercises and timer settings.</p>
         {storage === "loading" ? <p role="status">Loading workout…</p>
-          : !library.canSave ? (
-            <div className="account-panel upgrade-panel" role="status">
-              <p className="micro account-panel-tag">Free plan</p>
-              <h3>You’ve reached {library.freeSavedLimit} saved workouts</h3>
-              <p>Delete one to free a slot, or upgrade later for more saves. Premium billing isn’t available yet.</p>
-            </div>
-          ) : parseSavedDraft(draft) ? (
+          : !library.canSave ? <SaveCapPanel limit={library.freeSavedLimit} />
+          : parseSavedDraft(draft) ? (
           <form className="library-actions library-save" onSubmit={save}>
             <label>Workout name<input required maxLength={maxSavedNameLength} value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Lower body A" /></label>
             <button type="submit" className="button button-primary" disabled={busy || !name.trim()}>Save workout</button>
@@ -243,13 +262,7 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
             <p className="micro library-quota">{library.savedCount} of {library.savedLimit} free saves</p>
           )}
         </div>
-        {!library.canSave && !fromBuilder && (
-          <div className="account-panel upgrade-panel" role="status">
-            <p className="micro account-panel-tag">Free plan</p>
-            <h3>Upgrade coming soon</h3>
-            <p>Free accounts keep up to {library.freeSavedLimit} saved workouts. Delete one to save another. Premium will unlock more later.</p>
-          </div>
-        )}
+        {!library.canSave && !fromBuilder && <SaveCapPanel limit={library.freeSavedLimit} />}
         {library.workouts.length ? <ul className="library-list" role="list">
           {library.workouts.map((workout) => <li key={workout.id}>
             <div><h3>{workout.name}</h3><p>{describe(workout)}</p></div>
@@ -260,6 +273,7 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
           </li>)}
         </ul> : <p>No saved workouts yet. Build a workout, then choose Save workout.</p>}
       </section>
+      <UpgradePrompt open={upgradeOpen} limit={library.freeSavedLimit} onClose={() => setUpgradeOpen(false)} />
     </div>
   );
 }
