@@ -23,7 +23,7 @@ export default function PrivacyPage() {
       </section>
       <section>
         <h2>Accounts</h2>
-        <p>When you sign in, named workouts and finished or ended sessions are stored for your account. A display name you save stays on that account and is not shown on a public page. That history is private. It is not a public profile. If you copy a share link, anyone with that link can open that one workout or session. There is no feed. Favorites are not public by default.</p>
+        <p>When you sign in, named workouts and finished or ended sessions are stored for your account. Your public profile shows the display name, profile picture, follower counts, and completed workouts. Saved workouts and drafts stay private. Ended sessions stay off that page. If you copy a share link, anyone with that link can open that one workout or session. There is no feed. Favorites are not public by default.</p>
       </section>
       <section>
         <h2>Contact</h2>

@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import { isSameOrigin, readAccountConfig } from "@/auth/config";
 import { accountClient, accountJson } from "@/auth/server";
 import { parseSessionLog, toHistorySession } from "@/workout/history";
+import { tallySession } from "@/workout/profile-totals";
 
 const columns = "id,name,source,exercise_names,timer_mode,outcome,elapsed_seconds,completed_at";
 const endedSessions = new Set(["session_not_found", "refresh_token_not_found", "refresh_token_already_used", "bad_jwt"]);
@@ -52,6 +53,7 @@ async function handle(request: NextRequest) {
 
   const log = parseSessionLog(await request.json().catch(() => undefined));
   if (!log) return json({ error: "That session couldn’t be saved to history." }, 400);
+  const totals = tallySession(log);
   const { data, error } = await supabase.from("workout_sessions").insert({
     client_id: log.clientId,
     name: log.name,
@@ -66,6 +68,8 @@ async function handle(request: NextRequest) {
     emom_pace: log.emomPace,
     outcome: log.outcome,
     elapsed_seconds: log.elapsedSeconds,
+    total_reps: totals.totalReps,
+    volume_lb: totals.volumeLb,
   }).select(columns).single();
   if (error?.code === "23505") {
     const { data: row, error: lookupError } = await supabase.from("workout_sessions").select(columns)

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import type { AccountProfile } from "@/auth/account";
 import { displayNameChanged, maxDisplayNameLength, parseDisplayName } from "@/auth/display-name";
+import { isPublicId, profilePath } from "@/auth/public-id";
 import type { WorkoutProvider } from "@/auth/config";
 import type { AccountPlan } from "@/billing/plan";
 import { defaultDraft } from "@/workout/draft";
@@ -65,13 +66,15 @@ function SaveCapPanel({ limit }: { limit: number }) {
   );
 }
 
-function AccountCard({ account, onDisplayName }: { account: AccountProfile; onDisplayName: (displayName: string | undefined) => void }) {
+function AccountCard({ account, onAccount }: { account: AccountProfile; onAccount: (patch: { displayName?: string; publicId?: string }) => void }) {
+  const router = useRouter();
   const shown = account.displayName ?? account.name;
   const initial = (shown ?? account.email).slice(0, 1).toUpperCase();
   const [value, setValue] = useState(account.displayName ?? "");
   const [status, setStatus] = useState("");
   const [nameError, setNameError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [opening, setOpening] = useState(false);
 
   useEffect(() => { setValue(account.displayName ?? ""); }, [account.displayName]);
 
@@ -98,13 +101,33 @@ function AccountCard({ account, onDisplayName }: { account: AccountProfile; onDi
         return;
       }
       const saved = typeof body?.displayName === "string" ? body.displayName : undefined;
-      onDisplayName(saved);
+      const publicId = isPublicId(body?.publicId) ? body.publicId : account.publicId;
+      onAccount({ displayName: saved, publicId });
       window.dispatchEvent(new Event(displayNameChanged));
       setStatus(saved ? "Display name saved." : "Display name removed.");
     } catch {
       setNameError("Couldn’t save that name. Please try again.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function openProfile() {
+    setOpening(true);
+    setNameError("");
+    try {
+      const response = await fetch("/api/profile", { method: "POST" });
+      const body = await response.json().catch(() => undefined);
+      if (!response.ok || !isPublicId(body?.publicId)) {
+        setNameError(typeof body?.error === "string" ? body.error : "Couldn’t open your profile. Please try again.");
+        return;
+      }
+      onAccount({ displayName: account.displayName, publicId: body.publicId });
+      router.push(profilePath(body.publicId));
+    } catch {
+      setNameError("Couldn’t open your profile. Please try again.");
+    } finally {
+      setOpening(false);
     }
   }
 
@@ -136,9 +159,12 @@ function AccountCard({ account, onDisplayName }: { account: AccountProfile; onDi
             onChange={(event) => setValue(event.target.value)}
           />
         </label>
-        <p>Saved on your account, separate from the Google account you use to sign in. A later profile can show this name. Nothing here is public yet.</p>
+        <p>Saved on your account, separate from the Google account you use to sign in. This name and your picture show on your public profile. Saved workouts stay private.</p>
         <div className="account-name-actions">
           <button type="submit" className="button button-primary" disabled={saving}>Save name</button>
+          {account.publicId
+            ? <Link className="secondary-link" href={profilePath(account.publicId)}>View public profile</Link>
+            : <button type="button" className="secondary-link" disabled={opening} onClick={() => void openProfile()}>View public profile</button>}
         </div>
         {status && <p role="status">{status}</p>}
         {nameError && <p className="workout-error" role="alert">{nameError}</p>}
@@ -300,12 +326,13 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
   return (
     <div className="library-layout">
       {authNotice && <p className="workout-error" role="alert">{authNotice}</p>}
-      <AccountCard account={library.account} onDisplayName={(displayName) => {
+      <AccountCard account={library.account} onAccount={(patch) => {
         setLibrary((current) => {
           if (!current?.enabled || !current.signedIn) return current;
           const next = { ...current.account };
-          if (displayName) next.displayName = displayName;
+          if (patch.displayName) next.displayName = patch.displayName;
           else delete next.displayName;
+          if (patch.publicId) next.publicId = patch.publicId;
           return { ...current, account: next };
         });
       }} />

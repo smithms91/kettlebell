@@ -37,7 +37,7 @@ const benefits = [
     availability: "now",
     mark: "On for signed-in accounts",
     title: "Display name",
-    body: "Choose a name saved on your account, separate from the Google account you use to sign in. Edit it in My Workouts. There is no public profile yet.",
+    body: "Choose a name saved on your account, separate from the Google account you use to sign in. It appears on your public profile with your picture and completed workouts. Edit the name in My Workouts.",
   },
   {
     id: "timer",

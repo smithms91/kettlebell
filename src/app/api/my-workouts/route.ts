@@ -2,6 +2,7 @@ import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import type { NextRequest } from "next/server";
 import { toAccountProfile, type AccountProfile } from "@/auth/account";
 import { missingAccountProfile, parseDisplayName } from "@/auth/display-name";
+import { isPublicId } from "@/auth/public-id";
 import { isSameOrigin, readAccountConfig } from "@/auth/config";
 import { accountClient, accountJson } from "@/auth/server";
 import { readBillingConfig } from "@/billing/config";
@@ -131,11 +132,12 @@ async function handle(request: NextRequest) {
     : json({ workout: saved }, 201);
 }
 
-async function withDisplayName(supabase: { from: (table: "account_profiles") => { select: (columns: string) => { maybeSingle: () => PromiseLike<{ data: { display_name?: unknown } | null; error: { code?: string; message?: string } | null }> } } }, account: AccountProfile) {
-  const { data, error } = await supabase.from("account_profiles").select("display_name").maybeSingle();
+async function withDisplayName(supabase: { from: (table: "account_profiles") => { select: (columns: string) => { maybeSingle: () => PromiseLike<{ data: { display_name?: unknown; public_id?: unknown } | null; error: { code?: string; message?: string } | null }> } } }, account: AccountProfile) {
+  const { data, error } = await supabase.from("account_profiles").select("display_name,public_id").maybeSingle();
   if (error) return missingAccountProfile(error) ? account : undefined;
   const displayName = parseDisplayName(typeof data?.display_name === "string" ? data.display_name : undefined);
-  return displayName ? { ...account, displayName } : account;
+  const publicId = isPublicId(data?.public_id) ? data.public_id : undefined;
+  return { ...account, ...(displayName ? { displayName } : {}), ...(publicId ? { publicId } : {}) };
 }
 
 async function accountRequest(request: NextRequest) {

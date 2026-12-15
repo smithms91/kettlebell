@@ -103,7 +103,7 @@ export function WorkoutHistory({ authNotice }: { authNotice?: string }) {
       {error && <p role="alert" className="workout-error">{error}</p>}
       <section className="workout-panel library-panel" aria-labelledby="history-list">
         <h2 id="history-list">Recent sessions</h2>
-        <p>This list stays private. Copy link opens that one session for anyone who has the link. There is no public profile.</p>
+        <p>This list stays private, including sessions you ended early. Completed workouts can also appear on your public profile. Copy link opens that one session for anyone who has the link.</p>
         {history.sessions.length ? <ul className="library-list" role="list">
           {history.sessions.map((session) => <li key={session.id}>
             <div>

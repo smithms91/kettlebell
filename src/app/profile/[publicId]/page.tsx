@@ -1,0 +1,96 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { ProfileFollow } from "@/components/profile-follow";
+import { loadPublicProfile } from "@/auth/load-public-profile";
+import { formatProfileDuration } from "@/workout/profile-totals";
+
+export const dynamic = "force-dynamic";
+
+const profileDate = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "America/New_York",
+});
+
+export async function generateMetadata({ params }: { params: Promise<{ publicId: string }> }): Promise<Metadata> {
+  const { publicId } = await params;
+  const loaded = await loadPublicProfile(publicId);
+  const name = loaded.status === "ok" ? loaded.profile.displayName ?? "Athlete" : "Profile";
+  return {
+    title: name,
+    description: `Public kettlebell profile for ${name}. Completed workouts, followers, and totals.`,
+  };
+}
+
+export default async function PublicProfilePage({ params }: { params: Promise<{ publicId: string }> }) {
+  const { publicId } = await params;
+  const loaded = await loadPublicProfile(publicId);
+  if (loaded.status === "missing") notFound();
+  if (loaded.status === "unavailable") {
+    return (
+      <div className="container interior-page">
+        <h1>Profile</h1>
+        <p>This profile isn’t available right now.</p>
+      </div>
+    );
+  }
+
+  const { profile } = loaded;
+  const name = profile.displayName ?? "Athlete";
+  const initial = name.slice(0, 1).toUpperCase();
+  return (
+    <div className="container interior-page profile-page">
+      <header className="profile-head">
+        {profile.avatarUrl
+          ? <img className="profile-avatar" src={profile.avatarUrl} alt="" width={72} height={72} referrerPolicy="no-referrer" />
+          : <span className="profile-avatar profile-avatar-fallback" aria-hidden="true">{initial}</span>}
+        <div>
+          <p className="eyebrow micro">Profile</p>
+          <h1>{name}</h1>
+        </div>
+      </header>
+      <ProfileFollow publicId={profile.publicId} />
+      <dl className="detail-stats">
+        <div>
+          <dt>Followers</dt>
+          <dd>{profile.followers.toLocaleString("en-US")}</dd>
+        </div>
+        <div>
+          <dt>Following</dt>
+          <dd>{profile.following.toLocaleString("en-US")}</dd>
+        </div>
+        <div>
+          <dt>Completed</dt>
+          <dd>{profile.completed.toLocaleString("en-US")}</dd>
+        </div>
+      </dl>
+      <dl className="detail-stats">
+        <div>
+          <dt>Total reps</dt>
+          <dd>{profile.totalReps.toLocaleString("en-US")}</dd>
+        </div>
+        {profile.volumeLb !== null && (
+          <div>
+            <dt>Volume</dt>
+            <dd>{profile.volumeLb.toLocaleString("en-US")} lb</dd>
+          </div>
+        )}
+      </dl>
+      <section className="profile-recent-section" aria-labelledby="recent-workouts">
+        <h2 id="recent-workouts">Recent workouts</h2>
+        {profile.recent.length ? (
+          <ul className="profile-recent">
+            {profile.recent.map((workout, index) => (
+              <li key={`${workout.completedAt}-${index}`}>
+                <span>{workout.name}</span>
+                <span>{formatProfileDuration(workout.elapsedSeconds)}</span>
+                <time dateTime={workout.completedAt}>{profileDate.format(new Date(workout.completedAt))}</time>
+              </li>
+            ))}
+          </ul>
+        ) : <p>No completed workouts yet.</p>}
+      </section>
+    </div>
+  );
+}

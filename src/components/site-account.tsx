@@ -4,10 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { displayNameChanged } from "@/auth/display-name";
+import { isPublicId, profilePath } from "@/auth/public-id";
 
 type HeaderAccount =
   | { status: "loading" | "guest" | "unavailable" }
-  | { status: "signed-in"; label: string; avatarUrl?: string };
+  | { status: "signed-in"; label: string; avatarUrl?: string; publicId?: string };
 
 export function SiteAccount() {
   const pathname = usePathname();
@@ -40,7 +41,13 @@ export function SiteAccount() {
       const name = typeof body.account?.name === "string" ? body.account.name : "";
       const displayName = typeof body.account?.displayName === "string" ? body.account.displayName : "";
       const avatarUrl = typeof body.account?.avatarUrl === "string" ? body.account.avatarUrl : undefined;
-      setAccount({ status: "signed-in", label: displayName || name || email || "Account", ...(avatarUrl ? { avatarUrl } : {}) });
+      const publicId = isPublicId(body.account?.publicId) ? body.account.publicId : undefined;
+      setAccount({
+        status: "signed-in",
+        label: displayName || name || email || "Account",
+        ...(avatarUrl ? { avatarUrl } : {}),
+        ...(publicId ? { publicId } : {}),
+      });
     }).catch(() => {
       if (!controller.signal.aborted) setAccount({ status: "guest" });
     });
@@ -96,6 +103,7 @@ export function SiteAccount() {
         <div className="header-account-dropdown" id={menuId} role="menu">
           <p className="header-account-dropdown-label">{account.label}</p>
           <Link role="menuitem" href="/my-workouts" onClick={() => setOpen(false)}>My Workouts</Link>
+          {account.publicId && <Link role="menuitem" href={profilePath(account.publicId)} aria-current={pathname === profilePath(account.publicId) ? "page" : undefined} onClick={() => setOpen(false)}>Profile</Link>}
           <Link role="menuitem" href="/history" aria-current={pathname === "/history" ? "page" : undefined} onClick={() => setOpen(false)}>History</Link>
           <Link role="menuitem" href="/premium" aria-current={pathname === "/premium" ? "page" : undefined} onClick={() => setOpen(false)}>Premium</Link>
           <form action="/auth/sign-out" method="post">

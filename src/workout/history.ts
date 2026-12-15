@@ -1,3 +1,4 @@
+import { normalizeTarget } from "./draft.ts";
 import { defaultIntervals } from "./intervals.ts";
 import { isWorkoutId } from "./saved-workout.ts";
 
@@ -22,6 +23,7 @@ export type SessionLog = {
   restSeconds: number;
   rounds: number;
   emomPace: "reps" | "full_minute";
+  targets: string[];
   outcome: SessionOutcome;
   elapsedSeconds: number;
 };
@@ -35,7 +37,7 @@ type SessionPlan =
 export function sessionContext(
   name: string,
   source: SessionSource,
-  sequence: readonly { key: string | number; name: string }[],
+  sequence: readonly { key: string | number; name: string; target?: string }[],
   exerciseIds: readonly number[],
   plan: SessionPlan,
   emomPace: "reps" | "fullMinute",
@@ -58,6 +60,7 @@ export function sessionContext(
     restSeconds: intervals ? plan.schedule.restMs / 1000 : defaultIntervals.restSeconds,
     rounds: intervals ? plan.schedule.rounds : plan.mode === "stopwatch" ? plan.rounds : defaultIntervals.rounds,
     emomPace,
+    targets: sequence.map((exercise) => normalizeTarget(exercise.target ?? "") ?? ""),
   };
 }
 
@@ -72,6 +75,7 @@ export type SessionContext = {
   restSeconds: number;
   rounds: number;
   emomPace: "reps" | "fullMinute";
+  targets: string[];
 };
 
 export type HistorySession = {
@@ -134,6 +138,15 @@ export function parseSessionLog(value: unknown): SessionLog | undefined {
     const planned = intervalDuration(rounds, exerciseNames.length, workSeconds, restSeconds);
     if (planned > maxDurationSeconds || durationSeconds !== planned) return;
   }
+  const targets = exerciseNames.map(() => "");
+  if (value.targets !== undefined) {
+    if (!Array.isArray(value.targets) || value.targets.length !== exerciseNames.length) return;
+    for (let index = 0; index < value.targets.length; index += 1) {
+      const target = normalizeTarget(value.targets[index]);
+      if (target === undefined) return;
+      targets[index] = target;
+    }
+  }
   return {
     clientId: value.clientId.toLowerCase(),
     name,
@@ -146,6 +159,7 @@ export function parseSessionLog(value: unknown): SessionLog | undefined {
     restSeconds,
     rounds,
     emomPace: pace,
+    targets,
     outcome,
     elapsedSeconds,
   };

@@ -5,6 +5,7 @@ export type AccountProfile = {
   name?: string;
   displayName?: string;
   avatarUrl?: string;
+  publicId?: string;
 };
 
 function text(value: unknown) {

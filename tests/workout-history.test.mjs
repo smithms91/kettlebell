@@ -27,6 +27,7 @@ test("a finished session keeps the private snapshot and normalizes pace", () => 
   const parsed = parseSessionLog(log({ emomPace: "fullMinute" }));
   assert.equal(parsed.emomPace, "full_minute");
   assert.equal(parsed.name, "Foundation");
+  assert.deepEqual(parsed.targets, ["", ""]);
   assert.deepEqual(parsed.exerciseIds, [44, 5]);
   assert.equal(toHistorySession({
     id: 7,

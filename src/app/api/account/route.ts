@@ -2,6 +2,7 @@ import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import type { NextRequest } from "next/server";
 import { isSameOrigin, readAccountConfig } from "@/auth/config";
 import { maxDisplayNameLength, missingAccountProfile, parseDisplayName } from "@/auth/display-name";
+import { accountAvatar, ensurePublicProfile } from "@/auth/ensure-profile";
 import { accountClient, accountJson } from "@/auth/server";
 
 const endedSessions = new Set(["session_not_found", "refresh_token_not_found", "refresh_token_already_used", "bad_jwt"]);
@@ -27,29 +28,19 @@ async function handle(request: NextRequest) {
   const displayName = parseDisplayName(payload.displayName);
   if (displayName === undefined) return json({ error: `Enter a display name up to ${maxDisplayNameLength} characters.` }, 400);
 
-  const { data: existing, error: readError } = await supabase.from("account_profiles").select("display_name").maybeSingle();
-  if (readError) {
-    return json({ error: missingAccountProfile(readError) ? "Display names aren’t available right now." : "Couldn’t save that name. Please try again." }, 503);
+  const ensured = await ensurePublicProfile(supabase, user);
+  if ("error" in ensured) {
+    return json({ error: missingAccountProfile(ensured.error ?? null) ? "Display names aren’t available right now." : "Couldn’t save that name. Please try again." }, 503);
   }
-
-  if (displayName === null) {
-    if (!existing) return json({ displayName: null });
-    const { error } = await supabase.from("account_profiles").delete().eq("owner_id", user.id);
-    return error ? json({ error: "Couldn’t remove that name. Please try again." }, 503) : json({ displayName: null });
-  }
-
-  const write = existing
-    ? supabase.from("account_profiles").update({ display_name: displayName }).eq("owner_id", user.id)
-    : supabase.from("account_profiles").insert({ display_name: displayName });
-  const { error: writeError } = await write;
-  if (writeError?.code === "23505") {
-    const { error: retryError } = await supabase.from("account_profiles").update({ display_name: displayName }).eq("owner_id", user.id);
-    if (retryError) return json({ error: "Couldn’t save that name. Please try again." }, 503);
-  } else if (writeError) {
+  const { error: writeError } = await supabase.from("account_profiles").update({
+    display_name: displayName,
+    avatar_url: accountAvatar(user),
+  }).eq("owner_id", user.id);
+  if (writeError) {
     const invalid = writeError.code === "23514";
     return json({ error: invalid ? `Enter a display name up to ${maxDisplayNameLength} characters.` : "Couldn’t save that name. Please try again." }, invalid ? 400 : 503);
   }
-  return json({ displayName });
+  return json({ displayName, publicId: ensured.publicId });
 }
 
 async function accountRequest(request: NextRequest) {
