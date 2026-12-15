@@ -148,7 +148,7 @@ export function WorkoutBuilder({ exercises, fixtureMode, accountAvailable }: {
                   <li key={id} className={showTargets ? "order-item-with-target" : undefined}>
                     <span className="order-index micro" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                     <div className="order-main">
-                      <span className="order-name">{name}</span>
+                      <span className="order-name" title={name}>{name}</span>
                       {showTargets && (
                         <label className="order-target" htmlFor={targetId}>
                           <span className="workout-sr-only">{name} amount</span>
