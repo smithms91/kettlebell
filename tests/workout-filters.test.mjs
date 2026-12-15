@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { sampleWorkouts } from "../src/data/sample-workouts.ts";
 import { filterWorkouts, memberHit, premadeHit, readWorkoutView } from "../src/data/workout-filters.ts";
-import { readCommunityWorkout } from "../src/workout/community-workouts.ts";
+import { readCommunityWorkout, readProfileWorkouts } from "../src/workout/community-workouts.ts";
 
 const empty = { query: "", source: [], body: [], goal: [], sport: [] };
 const premade = sampleWorkouts.map(premadeHit);
@@ -44,7 +44,15 @@ test("pre-made and user-created filters stay separate", () => {
   }]]));
   const found = filterWorkouts([hit, ...premade], { ...empty, query: "legs", source: ["member"] });
   assert.deepEqual(found.map((workout) => workout.title), ["Leg day"]);
+  assert.equal(hit.authorName, "Alex");
+  assert.equal(hit.authorHref, "/profile/abc123def456");
+  assert.equal(hit.levelLabel, "");
+  assert.equal(hit.summary, "1 exercise");
+  assert.equal(hit.summary.includes("Member"), false);
   assert.equal(filterWorkouts([hit], { ...empty, source: ["premade"] }).length, 0);
+  const unnamed = memberHit({ ...member, author: null }, new Map());
+  assert.equal(unnamed.authorName, "Athlete");
+  assert.equal(unnamed.authorHref, "/profile/abc123def456");
 });
 
 test("workout links keep the search", () => {
@@ -54,4 +62,8 @@ test("workout links keep the search", () => {
   assert.deepEqual(view.source, ["premade"]);
   assert.equal(view.page, 2);
   assert.equal(readCommunityWorkout({ workoutId: "not-an-id", publicId: "abc123def456" }), undefined);
+  assert.deepEqual(readProfileWorkouts([
+    { workoutId: "83fae452-cc92-467c-8a56-20481a113c3a", name: "  Leg day  ", email: "hidden@example.com" },
+    { workoutId: "not-an-id", name: "Skip" },
+  ]), [{ workoutId: "83fae452-cc92-467c-8a56-20481a113c3a", name: "Leg day" }]);
 });

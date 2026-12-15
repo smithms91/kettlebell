@@ -26,13 +26,16 @@ const artwork = {
   },
 } satisfies Record<WorkoutSummary["focus"], { className: string; shapes: ReactNode }>;
 
-export function WorkoutCard({ workout, index, href, levelLabel }: {
+export function WorkoutCard({ workout, index, href, levelLabel, authorName, authorHref }: {
   workout: WorkoutSummary;
   index: number;
   href?: string;
   levelLabel?: string;
+  authorName?: string;
+  authorHref?: string;
 }) {
   const art = artwork[workout.focus];
+  const level = levelLabel === "" ? undefined : (levelLabel ?? workout.level);
   return (
     <article className={`workout-card ${art.className}`}>
       <div className="card-art">
@@ -43,9 +46,16 @@ export function WorkoutCard({ workout, index, href, levelLabel }: {
         </svg>
       </div>
       <div className="card-content">
-        <p className="card-meta"><Clock3 size={15} aria-hidden="true" /> {workout.minutes} min <span aria-hidden="true">/</span> {levelLabel ?? workout.level}</p>
+        <p className="card-meta">
+          <Clock3 size={15} aria-hidden="true" /> {workout.minutes} min
+          {level && <><span aria-hidden="true">/</span> {level}</>}
+        </p>
         <h3><Link href={href ?? `/workouts/${workout.slug}`}>{workout.title}<ArrowUpRight size={20} aria-hidden="true" /></Link></h3>
-        <p>{workout.summary}</p>
+        <p>
+          {authorName && authorHref
+            ? <>By <Link href={authorHref} className="card-author">{authorName}</Link>{workout.summary ? <> · {workout.summary}</> : null}</>
+            : workout.summary}
+        </p>
       </div>
     </article>
   );

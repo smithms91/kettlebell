@@ -1,5 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
-import { readCommunityWorkout, readCommunityWorkouts, type CommunityWorkout } from "../workout/community-workouts";
+import {
+  readCommunityWorkout, readCommunityWorkouts, readProfileWorkouts,
+  type CommunityWorkout, type ProfileWorkoutLink,
+} from "../workout/community-workouts";
 import { readAccountConfig } from "./config";
 
 function client() {
@@ -22,6 +25,14 @@ export async function loadCommunityWorkouts(): Promise<CommunityWorkout[]> {
   const { data, error } = await supabase.rpc("list_community_workouts");
   if (error) return [];
   return readCommunityWorkouts(data);
+}
+
+export async function loadProfileWorkouts(publicId: string): Promise<ProfileWorkoutLink[]> {
+  const supabase = client();
+  if (!supabase) return [];
+  const { data, error } = await supabase.rpc("list_profile_workouts", { p_public_id: publicId });
+  if (error) return [];
+  return readProfileWorkouts(data);
 }
 
 export async function loadCommunityWorkout(publicId: string, workoutId: string): Promise<CommunityWorkout | undefined> {

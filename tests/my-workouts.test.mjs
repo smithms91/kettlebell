@@ -107,7 +107,12 @@ test("a named save keeps ordered IDs and all timer settings", () => {
   assert.deepEqual(toSavedWorkout({
     id, name: "Long Rest", exercise_ids: [44, 5], exercise_targets: ["", ""], timer_mode: "intervals",
     duration_seconds: 90, work_seconds: 30, rest_seconds: 60, rounds: 3, emom_pace: "reps", created_at,
-  }), { ...parsed, createdAt: created_at });
+  }), { ...parsed, createdAt: created_at, isPublic: false });
+  assert.equal(toSavedWorkout({
+    id, name: "Long Rest", exercise_ids: [44, 5], exercise_targets: ["", ""], timer_mode: "intervals",
+    duration_seconds: 90, work_seconds: 30, rest_seconds: 60, rounds: 3, emom_pace: "reps", created_at,
+    is_public: true,
+  })?.isPublic, true);
 });
 
 test("save validation rejects invalid snapshots and supports timer-only workouts", () => {

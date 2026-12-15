@@ -145,6 +145,10 @@
 }
 
 @media (max-width: 760px) {
+  .workout-catalog .catalog-result-bar { flex-wrap: wrap; align-items: center; }
+  .workout-catalog .catalog-result-meta { display: contents; }
+  .workout-catalog .catalog-result-bar .page-size-control { margin-left: auto; }
+  .workout-catalog .catalog-result-count { flex: 1 0 100%; }
   .catalog-intro { align-items: start; flex-direction: column; gap: .8rem; margin-bottom: 1.2rem; }
   .catalog-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .catalog-controls { padding: .65rem .75rem; }

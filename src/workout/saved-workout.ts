@@ -12,6 +12,7 @@ export type SavedWorkout = {
   name: string;
   draft: WorkoutDraft;
   createdAt: string;
+  isPublic: boolean;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -72,6 +73,6 @@ export function toSavedWorkout(row: unknown): SavedWorkout | undefined {
         : alignTargets(exerciseIds, undefined),
     },
   });
-  return fields && { ...fields, createdAt: row.created_at };
+  return fields && { ...fields, createdAt: row.created_at, isPublic: row.is_public === true };
 }
 

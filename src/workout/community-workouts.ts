@@ -81,6 +81,22 @@ export function readCommunityWorkouts(value: unknown) {
   });
 }
 
+export type ProfileWorkoutLink = { workoutId: string; name: string };
+
+/** Public workouts listed on a profile. Private saves are not part of this payload. */
+export function readProfileWorkouts(value: unknown): ProfileWorkoutLink[] {
+  if (!Array.isArray(value)) return [];
+  const links: ProfileWorkoutLink[] = [];
+  for (const item of value) {
+    if (!record(item) || !isWorkoutId(item.workoutId)) continue;
+    const name = typeof item.name === "string" ? item.name.trim() : "";
+    if (!name || name.length > 80 || /[\u0000-\u001f\u007f]/.test(name)) continue;
+    links.push({ workoutId: item.workoutId.toLowerCase(), name });
+    if (links.length === 24) break;
+  }
+  return links;
+}
+
 export function draftFromCommunity(workout: CommunityWorkout): WorkoutDraft {
   return {
     version: 4,

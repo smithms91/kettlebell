@@ -22,7 +22,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const workout = isPublicId(publicId) && isWorkoutId(workoutId)
     ? await loadCommunityWorkout(publicId, workoutId)
     : undefined;
-  return { title: workout?.name ?? "Workout", description: "A kettlebell workout saved by a member." };
+  return {
+    title: workout?.name ?? "Workout",
+    description: workout?.author ? `${workout.name} by ${workout.author}.` : "A public kettlebell workout.",
+  };
 }
 
 async function movementCards(ids: readonly number[], targets: readonly string[]) {
@@ -65,7 +68,7 @@ export default async function MemberWorkoutPage({ params }: Props) {
     name: exercise.name,
     target: exercise.target,
   }));
-  const author = workout.author ?? "A member";
+  const author = workout.author ?? "Athlete";
 
   return (
     <div className="container interior-page">

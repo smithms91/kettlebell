@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { loadProfileWorkouts } from "@/auth/load-community-workouts";
 import { profilePath } from "@/auth/public-id";
 import { ProfileFollow, ProfileHeading, ProfileShare } from "@/components/profile-follow";
 import { ProfileMembership } from "@/components/profile-membership";
@@ -21,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ publicId:
   const name = loaded.status === "ok" ? loaded.profile.displayName ?? "Athlete" : "Profile";
   return {
     title: name,
-    description: `Public kettlebell profile for ${name}. Completed workouts, followers, and totals.`,
+    description: `Public kettlebell profile for ${name}. Public workouts, completed history, and followers.`,
   };
 }
 
@@ -39,6 +41,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   }
 
   const { profile } = loaded;
+  const publicWorkouts = await loadProfileWorkouts(profile.publicId);
   const name = profile.displayName ?? "Athlete";
   const initial = name.slice(0, 1).toUpperCase();
   return (
@@ -81,8 +84,20 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
           </div>
         )}
       </dl>
+      <section className="profile-recent-section" aria-labelledby="public-workouts">
+        <h2 id="public-workouts">Public workouts</h2>
+        {publicWorkouts.length ? (
+          <ul className="profile-recent">
+            {publicWorkouts.map((workout) => (
+              <li key={workout.workoutId}>
+                <Link href={`/workouts/member/${profile.publicId}/${workout.workoutId}`}>{workout.name}</Link>
+              </li>
+            ))}
+          </ul>
+        ) : <p>No public workouts yet.</p>}
+      </section>
       <section className="profile-recent-section" aria-labelledby="recent-workouts">
-        <h2 id="recent-workouts">Recent workouts</h2>
+        <h2 id="recent-workouts">Completed history</h2>
         {profile.recent.length ? (
           <ul className="profile-recent">
             {profile.recent.map((workout, index) => (

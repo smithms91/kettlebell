@@ -9,7 +9,7 @@ import "../exercises/catalog.css";
 
 export const metadata: Metadata = {
   title: "Workouts",
-  description: "Search pre-made kettlebell workouts and workouts people have saved. Filter by focus, goal, or sport.",
+  description: "Search pre-made kettlebell workouts and public workouts people have shared. Filter by focus, goal, or sport.",
 };
 
 export default async function WorkoutsPage() {
@@ -35,7 +35,7 @@ export default async function WorkoutsPage() {
           <h1>Workouts<span className="accent">.</span></h1>
           <p className="catalog-lead">
             Search by name or by what you want to train, such as legs, core, or golf.
-            Pre-made workouts are here, and so are workouts people have saved.
+            Pre-made workouts are here, and so are public workouts people have chosen to share.
           </p>
         </div>
       </header>

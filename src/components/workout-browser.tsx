@@ -112,7 +112,7 @@ export function WorkoutBrowser({ workouts }: { workouts: readonly WorkoutHit[] }
     : `Showing ${paged.start + 1}–${paged.end} of ${paged.total} matches · ${workouts.length} total`;
 
   return (
-    <form action="/workouts" method="get" className="catalog-browser" onSubmit={(event) => {
+    <form action="/workouts" method="get" className="catalog-browser workout-catalog" onSubmit={(event) => {
       event.preventDefault();
       resultTitle.current?.focus();
     }}>
@@ -166,7 +166,7 @@ export function WorkoutBrowser({ workouts }: { workouts: readonly WorkoutHit[] }
                   {pageSizeOptions.map((size) => <option key={size} value={size}>{size}</option>)}
                 </select>
               </label>
-              <span className="micro" role="status">{rangeLabel}</span>
+              <span className="micro catalog-result-count" role="status">{rangeLabel}</span>
             </div>
           </div>
           {paged.total ? (
@@ -179,6 +179,8 @@ export function WorkoutBrowser({ workouts }: { workouts: readonly WorkoutHit[] }
                     index={paged.start + index}
                     href={workout.href}
                     levelLabel={workout.levelLabel}
+                    authorName={workout.authorName}
+                    authorHref={workout.authorHref}
                   />
                 ))}
               </div>

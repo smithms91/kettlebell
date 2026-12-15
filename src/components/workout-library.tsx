@@ -69,6 +69,7 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
   const { draft, storage } = useWorkoutDraft();
   const [library, setLibrary] = useState<Library>();
   const [name, setName] = useState("");
+  const [visibility, setVisibility] = useState<"private" | "public">("private");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loadError, setLoadError] = useState(false);
@@ -108,7 +109,7 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: pending.current.id, name: name.trim(), draft: workout }),
+        body: JSON.stringify({ id: pending.current.id, name: name.trim(), draft: workout, visibility }),
       });
       const result = await response.json();
       if (!response.ok) {
@@ -137,11 +138,45 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
           : current.savedCount + 1 < current.savedLimit),
       } : current);
       setName("");
-      setMessage(`Saved ${saved.name}.`);
+      setVisibility("private");
+      setMessage(saved.isPublic
+        ? `Saved ${saved.name}. It’s public on the workouts page.`
+        : `Saved ${saved.name}. Only you can see it.`);
       pending.current = undefined;
       try { sessionStorage.removeItem(pendingKey); } catch {}
     } catch {
       setError("Couldn’t confirm the save. Nothing was saved to your account. You can retry.");
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function setSharing(workout: SavedWorkout, next: "private" | "public") {
+    if (busyRef.current || workout.isPublic === (next === "public")) return;
+    busyRef.current = true;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      const response = await fetch(endpoint, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: workout.id, visibility: next }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        setError(result.error ?? "Couldn’t update that workout. Please try again.");
+        return;
+      }
+      const saved = result.workout as SavedWorkout;
+      setLibrary((current) => {
+        if (!current?.enabled || !current.signedIn) return current;
+        return { ...current, workouts: current.workouts.map((value) => value.id === saved.id ? saved : value) };
+      });
+      setMessage(saved.isPublic ? `${saved.name} is public on the workouts page.` : `${saved.name} is private.`);
+    } catch {
+      setError("Couldn’t confirm that change. Please try again.");
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -222,12 +257,18 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
       </div>
       {fromBuilder && <section className="workout-panel library-panel">
         <h2>Save workout</h2>
-        <p>Name this workout and save it to your account with the current exercises and timer settings.</p>
+        <p>Name this workout, then choose private or public. Private stays in My Workouts. Public appears on the workouts page with your display name, or your sign-in name if you haven’t set one.</p>
         {storage === "loading" ? <p role="status">Loading workout…</p>
           : !library.canSave ? <SaveCapPanel limit={library.freeSavedLimit} />
           : parseSavedDraft(draft) ? (
           <form className="library-actions library-save" onSubmit={save}>
             <label>Workout name<input required maxLength={maxSavedNameLength} value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Lower body A" /></label>
+            <label>Who can see it
+              <select value={visibility} onChange={(event) => setVisibility(event.target.value === "public" ? "public" : "private")}>
+                <option value="private">Private</option>
+                <option value="public">Public</option>
+              </select>
+            </label>
             <button type="submit" className="button button-primary" disabled={busy || !name.trim()}>Save workout</button>
           </form>
         ) : <p>Set up a valid workout in the builder before saving.</p>}
@@ -244,8 +285,11 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
         {!library.canSave && !fromBuilder && <SaveCapPanel limit={library.freeSavedLimit} />}
         {library.workouts.length ? <ul className="library-list" role="list">
           {library.workouts.map((workout) => <li key={workout.id}>
-            <div><h3>{workout.name}</h3><p>{describe(workout)}</p></div>
+            <div><h3>{workout.name}</h3><p>{workout.isPublic ? "Public" : "Private"} · {describe(workout)}</p></div>
             <div className="library-actions">
+              <button type="button" className="workout-control" disabled={busy} onClick={() => void setSharing(workout, workout.isPublic ? "private" : "public")}>
+                {workout.isPublic ? "Make private" : "Make public"}
+              </button>
               <button type="button" className="workout-control" aria-label={`Open ${workout.name} in builder`} disabled={storage === "loading" || busy} onClick={() => open(workout)}>Open in builder</button>
               <ShareLinkButton kind="saved_workout" id={workout.id} name={workout.name} disabled={busy} />
               <button type="button" className="workout-control" aria-label={`Delete ${workout.name}`} disabled={busy} onClick={() => void remove(workout)}>Delete</button>

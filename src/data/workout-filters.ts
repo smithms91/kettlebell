@@ -4,6 +4,7 @@ import {
 } from "./exercise-filters.ts";
 import type { BodyFocus, SportContext, TrainingGoal } from "./exercise-types";
 import type { Workout, WorkoutFocus } from "./workout-types";
+import { profilePath } from "../auth/public-id.ts";
 import type { CommunityWorkout } from "../workout/community-workouts";
 
 export { bodyLabels, goalLabels, paginateExercises, sportLabels, sportNote };
@@ -39,6 +40,8 @@ export type WorkoutHit = {
   goals: TrainingGoal[];
   sports: SportContext[];
   search: string;
+  authorName?: string;
+  authorHref?: string;
 };
 
 const queryLimit = 100;
@@ -178,22 +181,24 @@ export function memberHit(workout: CommunityWorkout, catalog: ReadonlyMap<number
   const goals = [...new Set(matches.flatMap((exercise) => exercise.goals ?? []))];
   const sports = [...new Set(matches.flatMap((exercise) => exercise.sports ?? []))];
   const names = matches.map((exercise) => exercise.name);
-  const author = workout.author ?? "A member";
+  const count = workout.exerciseIds.length;
   const minutes = Math.max(1, Math.round(workout.durationSeconds / 60));
   return {
     key: `${workout.publicId}-${workout.workoutId}`,
     href: `/workouts/member/${workout.publicId}/${workout.workoutId}`,
     title: workout.name,
-    summary: `By ${author} · ${workout.exerciseIds.length} ${workout.exerciseIds.length === 1 ? "exercise" : "exercises"}`,
+    summary: `${count} ${count === 1 ? "exercise" : "exercises"}`,
     minutes,
-    levelLabel: "Member",
+    levelLabel: "",
     focus: cardFocus(body, goals, sports),
     source: "member",
     body: body.length ? body : ["full-body"],
     goals,
     sports,
+    authorName: workout.author ?? "Athlete",
+    authorHref: profilePath(workout.publicId),
     search: normalize([
-      workout.name, author, "user created", "member",
+      workout.name, workout.author ?? "", "user created", "member",
       ...names,
       ...matches.flatMap((exercise) => exercise.aliases ?? []),
       ...body.flatMap((tag) => [bodyLabels[tag], focusAliases[tag]]),
