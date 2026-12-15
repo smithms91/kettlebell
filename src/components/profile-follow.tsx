@@ -1,14 +1,57 @@
 "use client";
 
-import { Share2 } from "lucide-react";
+import { Share2, Star } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 type View = "loading" | "guest" | "owner" | "ready" | "error";
 
+export function ProfileHeading({ name, premium }: { name: string; premium: boolean }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  useLayoutEffect(() => {
+    const node = heading.current;
+    if (!node) return;
+    const fit = () => {
+      const label = node.querySelector(".profile-name");
+      if (!label) return;
+      node.style.fontSize = "";
+      let size = Number.parseFloat(getComputedStyle(node).fontSize);
+      if (!Number.isFinite(size)) return;
+      const overflows = () => label.scrollWidth > label.clientWidth + 1;
+      while (overflows() && size > 14) {
+        size = Math.max(14, size - 1);
+        node.style.fontSize = `${size}px`;
+      }
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [name, premium]);
+
+  return (
+    <h1 ref={heading}>
+      <span className="profile-name">{name}</span>
+      {premium && (
+        <span className="profile-premium" title="Premium">
+          <Star aria-hidden="true" size={22} fill="currentColor" />
+          <span className="visually-hidden">Premium</span>
+        </span>
+      )}
+    </h1>
+  );
+}
+
 export function ProfileShare({ name, path }: { name: string; path: string }) {
   const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(""), 2500);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   async function copy() {
     try {

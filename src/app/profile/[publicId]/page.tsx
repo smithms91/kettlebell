@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { Star } from "lucide-react";
 import { notFound } from "next/navigation";
 import { profilePath } from "@/auth/public-id";
-import { ProfileFollow, ProfileShare } from "@/components/profile-follow";
+import { ProfileFollow, ProfileHeading, ProfileShare } from "@/components/profile-follow";
 import { ProfileMembership } from "@/components/profile-membership";
 import { loadPublicProfile } from "@/auth/load-public-profile";
 import { formatProfileDuration } from "@/workout/profile-totals";
@@ -48,17 +47,9 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
         {profile.avatarUrl
           ? <img className="profile-avatar" src={profile.avatarUrl} alt="" width={72} height={72} referrerPolicy="no-referrer" />
           : <span className="profile-avatar profile-avatar-fallback" aria-hidden="true">{initial}</span>}
-        <div>
+        <div className="profile-identity">
           <p className="eyebrow micro">Profile</p>
-          <h1>
-            {name}
-            {profile.premium && (
-              <span className="profile-premium" title="Premium">
-                <Star aria-hidden="true" size={22} fill="currentColor" />
-                <span className="visually-hidden">Premium</span>
-              </span>
-            )}
-          </h1>
+          <ProfileHeading name={name} premium={profile.premium} />
           {profile.isOwner && <ProfileMembership />}
         </div>
         <ProfileShare name={name} path={profilePath(profile.publicId)} />
