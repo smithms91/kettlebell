@@ -1,13 +1,13 @@
 "use client";
 
-import { ArrowDown, ArrowRight, ArrowUp, Bookmark, Check, Plus, Search, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, Bookmark, Check, Plus, Search, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import { emptyFilters, filterExercises } from "@/data/exercise-filters";
 import type { ExerciseSummary } from "@/data/exercise-types";
 import {
-  maxMinutes, maxTargetLength, minMinutes, moveExercise, moveTargets, parseTimerDuration,
-  sessionPresets, showExerciseTargets, type EmomPace, type TimerMode,
+  composeTarget, maxMinutes, minMinutes, moveExercise, moveTargets, parseTimerDuration,
+  sessionPresets, showExerciseTargets, splitTarget, targetUnitLabel, type EmomPace, type TimerMode,
 } from "@/workout/draft";
 
 import { updateDraft, useWorkoutDraft } from "@/workout/draft-store";
@@ -35,6 +35,7 @@ export function WorkoutBuilder({ exercises, fixtureMode, accountAvailable }: {
   const [announcement, setAnnouncement] = useState("");
   const durationId = useId();
   const orderHeading = useRef<HTMLHeadingElement>(null);
+  const targetUnits = useRef(new Map<number, string>());
   const results = filterExercises(exercises, { ...emptyFilters, query });
   const byId = new Map(exercises.map((exercise) => [exercise.id, exercise]));
   const selectedIds = new Set(draft.exerciseIds);
@@ -114,7 +115,6 @@ export function WorkoutBuilder({ exercises, fixtureMode, accountAvailable }: {
   }
 
   function setTarget(index: number, value: string) {
-    if (value.length > maxTargetLength || /[\u0000-\u001f\u007f]/.test(value)) return;
     updateDraft((current) => {
       const targets = [...current.targets];
       targets[index] = value;
@@ -142,6 +142,8 @@ export function WorkoutBuilder({ exercises, fixtureMode, accountAvailable }: {
                 const exercise = byId.get(id);
                 const name = exercise?.name ?? `Unavailable exercise #${id}`;
                 const targetId = `${durationId}-target-${id}`;
+                const parsed = splitTarget(draft.targets[index] ?? "");
+                const unit = parsed.amount ? parsed.unit : targetUnits.current.get(id) ?? "reps";
                 return (
                   <li key={id} className={showTargets ? "order-item-with-target" : undefined}>
                     <span className="order-index micro" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
@@ -149,16 +151,25 @@ export function WorkoutBuilder({ exercises, fixtureMode, accountAvailable }: {
                       <span className="order-name">{name}</span>
                       {showTargets && (
                         <label className="order-target" htmlFor={targetId}>
-                          <span className="micro">Target</span>
-                          <input
-                            id={targetId}
-                            type="text"
-                            maxLength={maxTargetLength}
-                            value={draft.targets[index] ?? ""}
-                            placeholder="e.g. 10 reps"
-                            disabled={storage === "loading"}
-                            onChange={(event) => setTarget(index, event.target.value)}
-                          />
+                          <span className="workout-sr-only">{name} amount</span>
+                          <span className="order-target-field">
+                            <input
+                              id={targetId}
+                              type="number"
+                              inputMode="numeric"
+                              min={0}
+                              max={999}
+                              autoComplete="off"
+                              value={parsed.amount}
+                              disabled={storage === "loading"}
+                              onChange={(event) => {
+                                const digits = event.target.value.replace(/\D/g, "").slice(0, 3);
+                                targetUnits.current.set(id, unit);
+                                setTarget(index, composeTarget(digits, unit));
+                              }}
+                            />
+                            <span className="order-target-unit">{targetUnitLabel(unit)}</span>
+                          </span>
                         </label>
                       )}
                     </div>
@@ -169,7 +180,7 @@ export function WorkoutBuilder({ exercises, fixtureMode, accountAvailable }: {
                       <button type="button" className="workout-control" aria-label={`Move ${name} down`} aria-disabled={index === draft.exerciseIds.length - 1} onClick={() => { if (index < draft.exerciseIds.length - 1) move(id, name, 1); }}>
                         <ArrowDown size={17} aria-hidden="true" />
                       </button>
-                      <button type="button" className="workout-control" aria-label={`Remove ${name}`} onClick={() => {
+                      <button type="button" className="workout-control order-remove" aria-label={`Remove ${name}`} onClick={() => {
                         orderHeading.current?.focus();
                         updateDraft((current) => {
                           const at = current.exerciseIds.indexOf(id);
@@ -181,7 +192,8 @@ export function WorkoutBuilder({ exercises, fixtureMode, accountAvailable }: {
                         });
                         setAnnouncement(`${name} removed.`);
                       }}>
-                        <Trash2 size={16} aria-hidden="true" />
+                        <Trash2 className="order-remove-trash" size={16} aria-hidden="true" />
+                        <X className="order-remove-x" size={16} aria-hidden="true" />
                       </button>
                     </div>
                   </li>

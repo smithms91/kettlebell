@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  alignTargets, defaultDraft, draftKey, loadDraft, moveExercise, moveTargets, normalizeTarget,
+  alignTargets, composeTarget, defaultDraft, draftKey, loadDraft, moveExercise, moveTargets, normalizeTarget,
+  splitTarget, targetUnitLabel,
   parseDuration, parseTimerDuration, persistDraft, showExerciseTargets,
 } from "../src/workout/draft.ts";
 import { defaultIntervals } from "../src/workout/intervals.ts";
@@ -37,6 +38,12 @@ test("normalizes optional targets and hides them for work/rest or full-minute EM
   assert.equal(showExerciseTargets({ mode: "emom", emomPace: "reps" }), true);
   assert.equal(showExerciseTargets({ mode: "emom", emomPace: "fullMinute" }), false);
   assert.equal(showExerciseTargets({ mode: "intervals", emomPace: "reps" }), false);
+  assert.deepEqual(splitTarget("6 reps per side"), { amount: "6", unit: "reps per side" });
+  assert.deepEqual(splitTarget("30 sec per side"), { amount: "30", unit: "sec per side" });
+  assert.deepEqual(splitTarget(""), { amount: "", unit: "reps" });
+  assert.equal(composeTarget("8", "reps"), "8 reps");
+  assert.equal(composeTarget("", "reps per side"), "");
+  assert.equal(targetUnitLabel("sec per side"), "seconds per side");
 });
 
 test("round-trips mode and ordered draft with unknown IDs available for repair", () => {

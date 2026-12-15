@@ -38,19 +38,28 @@
 .order-index { display: grid; place-items: center; min-width: 1.75rem; min-height: 1.65rem; padding: .15rem; color: var(--accent); background: #313623; }
 .order-main { display: grid; gap: .35rem; flex: 1; min-width: 0; }
 .order-name { min-width: 0; font-weight: 700; line-height: 1.25; }
-.order-target { display: grid; gap: .15rem; max-width: 14rem; color: var(--muted); }
+.order-target { color: var(--muted); }
+.order-target-field { display: flex; align-items: center; gap: .4rem; min-width: 0; }
 .order-target input {
+  width: 3.25rem;
   min-height: 2.2rem;
-  padding: .3rem .45rem;
+  padding: .25rem .3rem;
   border: 1px solid #5e654f;
   background: #1a1d17;
   color: var(--text);
   font: inherit;
-  font-size: .9rem;
+  font-size: .95rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
+.order-target input::-webkit-outer-spin-button,
+.order-target input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.order-target input { -moz-appearance: textfield; appearance: textfield; }
 .order-target input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.order-actions { display: flex; gap: .25rem; }
+.order-target-unit { font-style: italic; line-height: 1.2; }
+.order-actions { display: flex; flex: none; gap: .25rem; }
 .order-actions button { min-width: 2.3rem; }
+.order-remove-x { display: none; }
 .sample-pace-toggle { margin-top: 0; }
 .workout-empty { padding: .7rem; border: 1px dashed #646b55; color: var(--muted); font-size: .87rem; }
 .duration-controls { margin: .95rem 0; padding: 0; border: 0; min-width: 0; }
@@ -191,6 +200,23 @@
 
 @media (max-width: 760px) {
   .workout-builder-grid, .timer-grid { grid-template-columns: minmax(0, 1fr); }
+  .order-list li.order-item-with-target {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "index name name" "index target actions";
+    align-items: center;
+    column-gap: .4rem;
+    row-gap: .35rem;
+  }
+  .order-item-with-target .order-main { display: contents; }
+  .order-item-with-target .order-index { grid-area: index; align-self: start; margin-top: .15rem; }
+  .order-item-with-target .order-name { grid-area: name; }
+  .order-item-with-target .order-target { grid-area: target; min-width: 0; }
+  .order-item-with-target .order-actions { grid-area: actions; align-self: center; }
+  .order-item-with-target .order-actions button { min-width: 2rem; min-height: 2rem; padding: 0; }
+  .order-remove { color: #ff5d4a; border-color: transparent; background: transparent; }
+  .order-remove-trash { display: none; }
+  .order-remove-x { display: block; }
   .workout-intro { align-items: start; flex-direction: column; gap: .65rem; }
   .workout-mode-tag { padding: .35rem .5rem; white-space: normal; }
   .picker-list { max-height: 16rem; }

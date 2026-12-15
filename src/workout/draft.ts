@@ -61,6 +61,25 @@ export function isEmomPace(value: unknown): value is EmomPace {
   return value === "reps" || value === "fullMinute";
 }
 
+/** Split a stored target into the amount and the words that follow it. */
+export function splitTarget(value: string): { amount: string; unit: string } {
+  const match = value.trim().match(/^(\d{1,3})\s+(.+)$/);
+  return match ? { amount: String(Number(match[1])), unit: match[2] } : { amount: "", unit: "reps" };
+}
+
+/** Store a number with its unit, or blank when the amount is cleared. */
+export function composeTarget(amount: string, unit: string) {
+  if (!/^\d{1,3}$/.test(amount)) return "";
+  const suffix = unit.trim() || "reps";
+  return `${Number(amount)} ${suffix}`.slice(0, maxTargetLength);
+}
+
+export function targetUnitLabel(unit: string) {
+  if (unit === "sec") return "seconds";
+  if (unit === "sec per side") return "seconds per side";
+  return unit;
+}
+
 /** Trim and cap length. Empty string is allowed (no prescription). */
 export function normalizeTarget(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
