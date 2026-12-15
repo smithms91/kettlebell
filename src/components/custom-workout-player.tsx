@@ -3,7 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { ExerciseSummary } from "@/data/exercise-types";
-import { showExerciseTargets } from "@/workout/draft";
+import { hasRequiredTargets, showExerciseTargets } from "@/workout/draft";
 import { useWorkoutDraft } from "@/workout/draft-store";
 import { sessionContext } from "@/workout/history";
 import { intervalSchedule } from "@/workout/intervals";
@@ -21,6 +21,7 @@ export function CustomWorkoutPlayer({ exercises }: { exercises: readonly Pick<Ex
     return [{ key: exercise.id, name: exercise.name, target: target || undefined }];
   });
   const unavailable = sequence.length !== draft.exerciseIds.length;
+  const missingTargets = !hasRequiredTargets(draft);
   const schedule = draft.mode === "intervals" ? intervalSchedule(draft.intervals, sequence.length) : undefined;
   const plan: TimerPlan | undefined = draft.mode === "emom"
     ? sequence.length > 0 ? { mode: "emom", totalMinutes: draft.durationSeconds / 60 } : undefined
@@ -33,7 +34,7 @@ export function CustomWorkoutPlayer({ exercises }: { exercises: readonly Pick<Ex
   return (
     <>
       <DraftNotice storage={storage} />
-      {!unavailable && plan ? (
+      {!unavailable && !missingTargets && plan ? (
         <WorkoutTimer
           key={`${JSON.stringify(plan)}:${draft.exerciseIds.join(",")}:${draft.targets.join("|")}:${draft.emomPace}`}
           sequence={sequence}
@@ -43,10 +44,11 @@ export function CustomWorkoutPlayer({ exercises }: { exercises: readonly Pick<Ex
         />
       ) : (
         <section className="workout-panel player-empty" aria-labelledby="no-workout-title">
-          <h2 id="no-workout-title">{unavailable ? "Some exercises are unavailable." : tooLong ? "The interval session is too long." : "There’s no workout to run yet."}</h2>
+          <h2 id="no-workout-title">{unavailable ? "Some exercises are unavailable." : missingTargets ? "Each exercise needs a number." : tooLong ? "The interval session is too long." : "There’s no workout to run yet."}</h2>
           <p>{unavailable ? "Open your draft and remove unavailable entries before starting."
-            : tooLong ? "Open your draft to shorten the intervals or reduce the rounds."
-              : "Choose at least one movement for an EMOM, or set up a standalone timer."}</p>
+            : missingTargets ? "Go back and enter a number for every exercise before starting."
+              : tooLong ? "Open your draft to shorten the intervals or reduce the rounds."
+                : "Choose at least one movement for an EMOM, or set up a standalone timer."}</p>
           <Link className="button button-primary" href="/workout/build">Open workout builder <ArrowRight size={19} aria-hidden="true" /></Link>
         </section>
       )}

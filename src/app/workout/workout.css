@@ -56,6 +56,7 @@
 .order-target input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .order-target input { -moz-appearance: textfield; appearance: textfield; }
 .order-target input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.order-target input[aria-invalid="true"] { border-color: #ffbe9f; }
 .order-target-unit { font-style: italic; line-height: 1.2; }
 .order-actions { display: flex; flex: none; gap: .25rem; }
 .order-actions button { min-width: 2.3rem; }

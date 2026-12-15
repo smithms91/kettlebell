@@ -7,7 +7,7 @@ import { emptyFilters, filterExercises } from "@/data/exercise-filters";
 import type { ExerciseSummary } from "@/data/exercise-types";
 import {
   composeTarget, maxMinutes, minMinutes, moveExercise, moveTargets, parseTimerDuration,
-  sessionPresets, showExerciseTargets, splitTarget, targetUnitLabel, type EmomPace, type TimerMode,
+  hasRequiredTargets, sessionPresets, showExerciseTargets, splitTarget, targetUnitLabel, type EmomPace, type TimerMode,
 } from "@/workout/draft";
 
 import { updateDraft, useWorkoutDraft } from "@/workout/draft-store";
@@ -45,6 +45,7 @@ export function WorkoutBuilder({ exercises, fixtureMode, accountAvailable }: {
   const emom = draft.mode === "emom";
   const workRest = draft.mode === "intervals";
   const showTargets = showExerciseTargets(draft);
+  const targetsReady = hasRequiredTargets(draft);
   const duration = durationInput ?? {
     minutes: String(Math.floor(draft.durationSeconds / 60)),
     seconds: String(draft.durationSeconds % 60),
@@ -58,7 +59,7 @@ export function WorkoutBuilder({ exercises, fixtureMode, accountAvailable }: {
   const intervals = parseIntervalSettings(intervalValues);
   const schedule = intervals ? intervalSchedule(intervals, draft.exerciseIds.length) : undefined;
   const canRun = storage !== "loading" && (workRest ? schedule !== undefined : validDuration !== undefined)
-    && (!emom || draft.exerciseIds.length > 0) && !unavailable;
+    && (!emom || draft.exerciseIds.length > 0) && targetsReady && !unavailable;
   const launchLabel = emom
     ? `Open ${modeLabels.emom} timer`
     : workRest
@@ -194,9 +195,11 @@ export function WorkoutBuilder({ exercises, fixtureMode, accountAvailable }: {
                               id={targetId}
                               type="number"
                               inputMode="numeric"
-                              min={0}
+                              min={1}
                               max={999}
                               autoComplete="off"
+                              required
+                              aria-invalid={!parsed.amount || Number(parsed.amount) < 1}
                               aria-label={`${name} amount in ${targetUnitLabel(unit)}`}
                               value={parsed.amount}
                               disabled={storage === "loading"}
@@ -242,6 +245,9 @@ export function WorkoutBuilder({ exercises, fixtureMode, accountAvailable }: {
             : workRest ? "No exercises yet. Use a standalone interval clock with one work interval per round."
               : `No exercises yet. You can run ${modeLabels.forTime} on its own.`}</p>}
           {unavailable && <p className="workout-error">Remove unavailable exercises before opening the timer.</p>}
+          {showTargets && draft.exerciseIds.length > 0 && !targetsReady && (
+            <p className="workout-error">Enter a number for each exercise.</p>
+          )}
 
           <fieldset className="duration-controls" disabled={storage === "loading"}>
             <label className="builder-select" htmlFor={`${durationId}-mode`}>Timer format

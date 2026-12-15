@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   alignTargets, composeTarget, defaultDraft, draftKey, loadDraft, moveExercise, moveTargets, normalizeTarget,
-  splitTarget, targetUnitLabel,
+  hasRequiredTargets, splitTarget, targetUnitLabel,
   parseDuration, parseTimerDuration, persistDraft, showExerciseTargets,
 } from "../src/workout/draft.ts";
 import { defaultIntervals } from "../src/workout/intervals.ts";
@@ -38,6 +38,13 @@ test("normalizes optional targets and hides them for work/rest or full-minute EM
   assert.equal(showExerciseTargets({ mode: "emom", emomPace: "reps" }), true);
   assert.equal(showExerciseTargets({ mode: "emom", emomPace: "fullMinute" }), false);
   assert.equal(showExerciseTargets({ mode: "intervals", emomPace: "reps" }), false);
+  const withExercises = { exerciseIds: [1, 2], targets: ["8 reps", ""] };
+  assert.equal(hasRequiredTargets({ mode: "countdown", emomPace: "reps", ...withExercises }), false);
+  assert.equal(hasRequiredTargets({ mode: "emom", emomPace: "reps", exerciseIds: [1, 2], targets: ["8 reps", "6 reps"] }), true);
+  assert.equal(hasRequiredTargets({ mode: "emom", emomPace: "reps", exerciseIds: [1], targets: ["0 reps"] }), false);
+  assert.equal(hasRequiredTargets({ mode: "emom", emomPace: "fullMinute", ...withExercises }), true);
+  assert.equal(hasRequiredTargets({ mode: "intervals", emomPace: "reps", ...withExercises }), true);
+  assert.equal(hasRequiredTargets({ mode: "countdown", emomPace: "reps", exerciseIds: [], targets: [] }), true);
   assert.deepEqual(splitTarget("6 reps per side"), { amount: "6", unit: "reps per side" });
   assert.deepEqual(splitTarget("30 sec per side"), { amount: "30", unit: "sec per side" });
   assert.deepEqual(splitTarget(""), { amount: "", unit: "reps" });

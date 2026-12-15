@@ -101,6 +101,15 @@ export function showExerciseTargets(draft: Pick<WorkoutDraft, "mode" | "emomPace
   return true;
 }
 
+/** For time and rep-based EMOM need a number on every exercise. Other formats hide those boxes. */
+export function hasRequiredTargets(draft: Pick<WorkoutDraft, "mode" | "emomPace" | "exerciseIds" | "targets">) {
+  if (!showExerciseTargets(draft)) return true;
+  return draft.exerciseIds.every((_, index) => {
+    const amount = Number(splitTarget(draft.targets[index] ?? "").amount);
+    return Number.isInteger(amount) && amount >= 1;
+  });
+}
+
 function validIdList(ids: unknown): ids is number[] {
   return Array.isArray(ids)
     && ids.every((id) => typeof id === "number" && Number.isSafeInteger(id) && id > 0);
