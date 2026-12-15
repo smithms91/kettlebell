@@ -205,26 +205,29 @@
   .order-list li.order-item-with-target {
     position: relative;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) 2.35rem 5.8rem auto;
+    grid-template-columns: auto 2.35rem minmax(0, 1fr) auto;
+    grid-template-areas: "index name name actions" "index input unit actions";
     align-items: center;
-    column-gap: .28rem;
-    padding: .4rem .05rem .4rem .2rem;
+    column-gap: .35rem;
+    row-gap: .35rem;
+    padding: .45rem .1rem .45rem .25rem;
   }
   .order-item-with-target .order-main,
   .order-item-with-target .order-target,
   .order-item-with-target .order-target-field { display: contents; }
   .order-item-with-target .workout-sr-only { position: absolute; }
-  .order-item-with-target .order-index { min-width: 1.45rem; min-height: 1.45rem; font-size: .62rem; }
+  .order-item-with-target .order-index { grid-area: index; align-self: start; margin-top: .15rem; min-width: 1.45rem; min-height: 1.45rem; font-size: .62rem; }
   .order-item-with-target .order-name {
+    grid-area: name;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: .92rem;
+    overflow: visible;
+    text-overflow: unset;
+    white-space: normal;
+    font-size: .95rem;
   }
-  .order-item-with-target .order-target input { width: 100%; min-height: 1.75rem; padding-inline: .1rem; }
-  .order-item-with-target .order-target-unit { min-width: 0; white-space: nowrap; font-size: .68rem; }
-  .order-item-with-target .order-actions { justify-self: end; gap: .04rem; margin: 0; }
+  .order-item-with-target .order-target input { grid-area: input; width: 2.35rem; min-height: 1.75rem; padding-inline: .1rem; }
+  .order-item-with-target .order-target-unit { grid-area: unit; justify-self: start; min-width: 0; white-space: nowrap; font-size: .78rem; }
+  .order-item-with-target .order-actions { grid-area: actions; align-self: center; justify-self: end; gap: .08rem; margin: 0; }
   .order-item-with-target .order-actions button { min-width: 1.55rem; min-height: 1.55rem; padding: 0; }
   .order-item-with-target .order-remove {
     position: static;
