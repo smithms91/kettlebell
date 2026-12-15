@@ -56,23 +56,6 @@ svg { flex-shrink: 0; }
   background: color-mix(in srgb, #191b17 92%, transparent);
   backdrop-filter: blur(12px);
 }
-.premium-banner {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: .2rem .7rem;
-  min-height: 2.6rem;
-  padding: .45rem 1rem;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 750;
-  text-align: center;
-}
-.premium-banner:hover { background: #f3f7a0; color: var(--on-accent); }
-.premium-banner:focus-visible { outline-color: var(--on-accent); }
-.premium-banner[aria-current="page"] { text-decoration: underline; text-underline-offset: .22em; }
-.premium-banner-detail { font-weight: 650; }
 .header-inner {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -218,8 +201,34 @@ svg { flex-shrink: 0; }
   width: 100%;
   margin-top: .55rem;
 }
+.premium-cta {
+  display: grid;
+  justify-items: start;
+  gap: .85rem;
+  margin-top: 4.75rem;
+  padding: clamp(1.7rem, 4vw, 2.85rem);
+  border: 1px solid #6d7438;
+  background-color: #171910;
+  background-image:
+    radial-gradient(ellipse 70% 130% at 100% 115%, #e7ed62 0%, #8b9442 34%, transparent 68%),
+    linear-gradient(155deg, #2c331c 0%, #171910 62%);
+}
+.premium-cta .eyebrow { color: #f4f7a0; }
+.premium-cta h2 {
+  max-width: 14ch;
+  font-size: clamp(2.35rem, 5vw, 3.7rem);
+  letter-spacing: -.035em;
+  line-height: 1.02;
+}
+.premium-cta > p:last-of-type {
+  max-width: 36rem;
+  color: #e6e8d6;
+  font-size: clamp(1rem, 1.5vw, 1.12rem);
+  line-height: 1.55;
+}
+.premium-cta .button { margin-top: .35rem; }
 .site-footer {
-  margin-top: 5.25rem;
+  margin-top: 2.4rem;
   border-top: 1px solid var(--line);
   background: #171916;
   color: var(--muted);
@@ -552,7 +561,8 @@ svg { flex-shrink: 0; }
   .detail-layout { grid-template-columns: 1fr; gap: 1.6rem; }
   .detail-stats { margin-bottom: 1.55rem; }
   .detail-stats > div { padding: .55rem .45rem; }
-  .site-footer { margin-top: 3.4rem; }
+  .premium-cta { margin-top: 3.2rem; }
+  .site-footer { margin-top: 1.8rem; }
   .footer-shell { padding-block: 1.6rem 1.1rem; }
 }
 
@@ -563,7 +573,6 @@ svg { flex-shrink: 0; }
 
 @media (max-width: 360px) {
   .brand { gap: .35rem; font-size: 1.1rem; }
-  .premium-banner { font-size: .92rem; }
   .hero-actions { gap: .45rem .75rem; }
   .exercise-media { grid-template-columns: 1fr; }
   .footer-nav { grid-template-columns: minmax(0, 1fr); }

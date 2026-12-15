@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { MainNav } from "./main-nav";
@@ -25,10 +24,6 @@ export function SiteHeader() {
 
   return (
     <header className={open ? "site-header menu-open" : "site-header"}>
-      <Link className="premium-banner" href="/premium" aria-current={pathname === "/premium" ? "page" : undefined}>
-        <span>Premium</span>
-        <span className="premium-banner-detail">Unlimited saved workouts</span>
-      </Link>
       <div className="container header-inner">
         <SiteBrand />
         <button
