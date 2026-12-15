@@ -65,12 +65,20 @@ export default async function WorkoutPage({ params }: Props) {
       </div>
 
       <div className="detail-layout">
-        <section className="workout-guide" aria-labelledby="guide-title">
-          <p className="eyebrow micro">Session guide</p>
-          <h2 id="guide-title">How to train</h2>
-          <p>{workout.instructions}</p>
-        </section>
-        <section aria-labelledby="movement-title">
+        <div className="guide-column">
+          <section className="workout-guide" aria-labelledby="guide-title">
+            <p className="eyebrow micro">Session guide</p>
+            <h2 id="guide-title">How to train</h2>
+            <p>{workout.instructions}</p>
+          </section>
+          <div className="guide-actions">
+            <div className="sample-edit-end">
+              <EditSampleWorkout draft={seed.draft} missing={seed.missing} workoutTitle={workout.title} />
+            </div>
+            <Link className="secondary-link detail-end" href="/workouts">Browse more workouts <ArrowRight size={18} aria-hidden="true" /></Link>
+          </div>
+        </div>
+        <section className="movement-column" aria-labelledby="movement-title">
           <div className="index-bar">
             <h2 className="micro" id="movement-title">Exercise order</h2>
             <span className="micro">{workout.movements.length} movements</span>
@@ -94,12 +102,8 @@ export default async function WorkoutPage({ params }: Props) {
               </li>
             ))}
           </ol>
-          <div className="sample-edit-end">
-            <EditSampleWorkout draft={seed.draft} missing={seed.missing} workoutTitle={workout.title} />
-          </div>
         </section>
       </div>
-      <Link className="secondary-link detail-end" href="/workouts">Browse more workouts <ArrowRight size={18} aria-hidden="true" /></Link>
     </div>
   );
 }
