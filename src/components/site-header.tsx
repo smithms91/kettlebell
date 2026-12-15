@@ -1,5 +1,6 @@
 "use client";
 
+import { Menu } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { MainNav } from "./main-nav";
@@ -31,9 +32,10 @@ export function SiteHeader() {
           className="header-menu-button"
           aria-expanded={open}
           aria-controls={menuId}
+          aria-label={open ? "Close" : "Menu"}
           onClick={() => setOpen((value) => !value)}
         >
-          {open ? "Close" : "Menu"}
+          {open ? "Close" : <Menu aria-hidden="true" size={20} />}
         </button>
         <div className="header-menu" id={menuId}>
           <MainNav />

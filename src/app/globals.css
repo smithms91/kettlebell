@@ -68,14 +68,16 @@ svg { flex-shrink: 0; }
   display: none;
   align-items: center;
   justify-content: center;
+  width: 2.55rem;
   min-height: 2.55rem;
-  padding: 0 .9rem;
+  padding: 0;
   border: 1px solid #565b3d;
   background: #24281f;
   color: var(--text);
   font: 750 .92rem/1 var(--font-body);
   cursor: pointer;
 }
+.header-menu-button[aria-expanded="true"] { width: auto; padding: 0 .9rem; }
 .header-menu-button:hover,
 .header-menu-button[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
 .header-account-inline { display: none; }
