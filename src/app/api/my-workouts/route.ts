@@ -3,14 +3,15 @@ import type { NextRequest } from "next/server";
 import { toAccountProfile } from "@/auth/account";
 import { isSameOrigin, readAccountConfig } from "@/auth/config";
 import { accountClient, accountJson } from "@/auth/server";
-import { canSaveAnotherWorkout, freeSavedWorkoutLimit, resolveAccountPlan, savedWorkoutLimit } from "@/billing/plan";
+import { readBillingConfig } from "@/billing/config";
+import { canSaveAnotherWorkout, freeSavedWorkoutLimit, resolveAccountPlan, savedWorkoutLimit, type AccountPlan } from "@/billing/plan";
 import { isWorkoutId, parseWorkoutRequest, toSavedWorkout, type SavedWorkout } from "@/workout/saved-workout";
 
 const columns = "id,name,exercise_ids,exercise_targets,timer_mode,duration_seconds,work_seconds,rest_seconds,rounds,emom_pace,created_at";
 
 const endedSessions = new Set(["session_not_found", "refresh_token_not_found", "refresh_token_already_used", "bad_jwt"]);
 
-function planPayload(plan: ReturnType<typeof resolveAccountPlan>, savedCount: number) {
+function planPayload(plan: AccountPlan, savedCount: number) {
   const limit = savedWorkoutLimit(plan);
   return {
     plan,
@@ -39,7 +40,12 @@ async function handle(request: NextRequest) {
       : json({ error: "Please sign in again before changing your workouts." }, 401);
   }
 
-  const plan = resolveAccountPlan(user.id);
+  const billing = readBillingConfig(process.env);
+  const plan = await resolveAccountPlan(user.id, billing ? async (userId) => {
+    const { data, error } = await supabase.from("billing_subscriptions").select("status,price_id").eq("owner_id", userId).maybeSingle();
+    if (error) throw error;
+    return data ? { status: data.status, priceId: data.price_id } : null;
+  } : undefined, billing?.priceId);
 
   if (request.method === "GET") {
     const account = toAccountProfile(user);
@@ -84,7 +90,7 @@ async function handle(request: NextRequest) {
     const saved = toSavedWorkout(row);
     if (saved && saved.name === name && JSON.stringify(saved.draft) === JSON.stringify(draft)) return json({ workout: saved });
     return json({
-      error: `Free accounts can save up to ${freeSavedWorkoutLimit} workouts. Delete one to save another, or upgrade when Premium is available.`,
+      error: `Free accounts can save up to ${freeSavedWorkoutLimit} workouts. Delete one to save another, or upgrade to Premium.`,
       code: "saved_workout_limit",
       ...planPayload(plan, count),
     }, 403);

@@ -39,8 +39,15 @@ test("loopback previews treat localhost and 127.0.0.1 as the same app origin", (
   assert.equal(browserOrigin("https://evil.example", config), "http://localhost:3000");
 });
 
-test("free accounts cap concurrent saved workouts before premium billing exists", () => {
-  assert.equal(resolveAccountPlan("any-user"), "free");
+test("free accounts cap concurrent saved workouts until a matching subscription is active", async () => {
+  assert.equal(await resolveAccountPlan("any-user"), "free");
+  const price = "price_abc123XYZ";
+  const read = async () => ({ status: "active", priceId: price });
+  assert.equal(await resolveAccountPlan("any-user", read, price), "premium");
+  assert.equal(await resolveAccountPlan("any-user", async () => ({ status: "trialing", priceId: price }), price), "premium");
+  assert.equal(await resolveAccountPlan("any-user", async () => ({ status: "active", priceId: "price_other" }), price), "free");
+  assert.equal(await resolveAccountPlan("any-user", async () => ({ status: "canceled", priceId: price }), price), "free");
+  assert.equal(await resolveAccountPlan("any-user", async () => { throw new Error("down"); }, price), "free");
   assert.equal(savedWorkoutLimit("free"), freeSavedWorkoutLimit);
   assert.equal(freeSavedWorkoutLimit, 4);
   assert.equal(canSaveAnotherWorkout("free", 3), true);

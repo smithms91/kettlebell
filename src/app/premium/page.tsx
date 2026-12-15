@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { readBillingConfig } from "@/billing/config";
 import { freeSavedWorkoutLimit } from "@/billing/plan";
 
 export const metadata: Metadata = {
   title: "Premium",
-  description: `What Iron & Intent Premium includes. Free accounts keep ${freeSavedWorkoutLimit} saved workouts. Checkout is not open.`,
+  description: `What Iron & Intent Premium includes. Free accounts keep ${freeSavedWorkoutLimit} saved workouts. Upgrade uses Stripe Checkout.`,
 };
 
 const benefits = [
@@ -14,14 +15,14 @@ const benefits = [
     availability: "now",
     mark: "Included with Premium",
     title: "Unlimited saved workouts",
-    body: `Free accounts keep ${freeSavedWorkoutLimit} saved workouts. That cap is already enforced. Premium removes it.`,
+    body: `Free accounts keep ${freeSavedWorkoutLimit} saved workouts. An active or trialing subscription removes that cap.`,
   },
   {
     id: "history",
     availability: "now",
     mark: "On for signed-in accounts",
     title: "Workout history",
-    body: "Finished and ended sessions are saved privately to your account. Checkout is still closed, so this is on before billing. It stays part of Premium.",
+    body: "Finished and ended sessions are saved privately to your account. History stays on for every signed-in account.",
   },
   {
     id: "sharing",
@@ -46,7 +47,18 @@ const benefits = [
   },
 ] as const;
 
-export default function PremiumPage() {
+const checkoutNote = {
+  success: "Stripe is confirming the subscription. The save cap lifts when it is active or trialing.",
+  cancel: "Checkout was canceled. You were not charged.",
+  unavailable: "Checkout isn’t available right now.",
+  "sign-in": "Sign in before upgrading.",
+  already: "This account already has an active Premium subscription.",
+} as const;
+
+export default async function PremiumPage({ searchParams }: { searchParams: Promise<{ checkout?: string }> }) {
+  const { checkout } = await searchParams;
+  const note = checkout && checkout in checkoutNote ? checkoutNote[checkout as keyof typeof checkoutNote] : undefined;
+  const billingReady = readBillingConfig(process.env) !== undefined;
   return (
     <div className="container interior-page premium-page">
       <header className="page-intro">
@@ -54,7 +66,7 @@ export default function PremiumPage() {
         <h1>Premium<span className="accent">.</span></h1>
         <p>
           Free accounts keep {freeSavedWorkoutLimit} saved workouts. Premium is the plan that removes that cap.
-          The other benefits below are not built yet. Nothing on this page charges you.
+          Upgrade uses Stripe Checkout. This page does not ask for a card.
         </p>
       </header>
 
@@ -69,7 +81,7 @@ export default function PremiumPage() {
         </div>
         <div>
           <dt>Checkout</dt>
-          <dd>Not open</dd>
+          <dd>Stripe</dd>
         </div>
       </dl>
 
@@ -84,15 +96,22 @@ export default function PremiumPage() {
       </ul>
 
       <section className="account-panel premium-checkout" aria-labelledby="premium-checkout">
-        <p className="micro account-panel-tag">No payment</p>
-        <h2 id="premium-checkout">Checkout isn’t open</h2>
+        <p className="micro account-panel-tag">Stripe Checkout</p>
+        <h2 id="premium-checkout">{billingReady ? "Upgrade" : "Checkout isn’t configured"}</h2>
         <p>
-          There is no subscription and no card form. Guests can still browse, build, and run workouts.
-          Google sign-in is only for saving workouts to your account.
+          {billingReady
+            ? `An active or trialing subscription removes the ${freeSavedWorkoutLimit}-workout save cap. Payment happens on Stripe, not on this page.`
+            : "Billing secrets are not set, so checkout stays closed. Guests can still browse, build, and run workouts."}
         </p>
+        {note && <p role="status">{note}</p>}
         <div className="account-panel-actions">
-          <Link href="/workout/build" className="button button-primary">
-            Build a workout <ArrowRight size={18} aria-hidden="true" />
+          {billingReady && (
+            <form action="/api/stripe/checkout" method="post">
+              <button className="button button-primary" type="submit">Upgrade with Stripe</button>
+            </form>
+          )}
+          <Link href="/workout/build" className={billingReady ? "secondary-link" : "button button-primary"}>
+            Build a workout {billingReady ? null : <ArrowRight size={18} aria-hidden="true" />}
           </Link>
           <Link href="/history" className="secondary-link">Workout history</Link>
           <Link href="/my-workouts" className="secondary-link">My Workouts</Link>
