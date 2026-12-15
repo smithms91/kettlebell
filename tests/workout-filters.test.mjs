@@ -47,12 +47,19 @@ test("pre-made and user-created filters stay separate", () => {
   assert.equal(hit.authorName, "Alex");
   assert.equal(hit.authorHref, "/profile/abc123def456");
   assert.equal(hit.levelLabel, "");
-  assert.equal(hit.summary, "1 exercise");
+  assert.equal(hit.formatLabel, "For time");
+  assert.deepEqual(hit.movements, [{ name: "Goblet squat", target: "8 reps" }]);
+  assert.equal(memberHit({ ...member, mode: "emom" }, new Map()).formatLabel, "EMOM");
+  assert.equal(
+    memberHit({ ...member, mode: "intervals", workSeconds: 40, restSeconds: 20, rounds: 3 }, new Map()).formatLabel,
+    "Work/rest · 40s on / 20s off · 3 rounds",
+  );
   assert.equal(hit.summary.includes("Member"), false);
   assert.equal(filterWorkouts([hit], { ...empty, source: ["premade"] }).length, 0);
   const unnamed = memberHit({ ...member, author: null }, new Map());
   assert.equal(unnamed.authorName, "Athlete");
   assert.equal(unnamed.authorHref, "/profile/abc123def456");
+  assert.deepEqual(unnamed.movements, [{ name: "Movement", target: "8 reps" }]);
 });
 
 test("workout links keep the search", () => {

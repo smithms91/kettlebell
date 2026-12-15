@@ -1,6 +1,6 @@
 import { ArrowUpRight, Clock3 } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { WorkoutSummary } from "@/data/workout-types";
 
 const artwork = {
@@ -26,16 +26,22 @@ const artwork = {
   },
 } satisfies Record<WorkoutSummary["focus"], { className: string; shapes: ReactNode }>;
 
-export function WorkoutCard({ workout, index, href, levelLabel, authorName, authorHref }: {
+export function WorkoutCard({ workout, index, href, levelLabel, authorName, authorHref, formatLabel, movements }: {
   workout: WorkoutSummary;
   index: number;
   href?: string;
   levelLabel?: string;
   authorName?: string;
   authorHref?: string;
+  formatLabel?: string;
+  movements?: readonly { name: string; target: string }[];
 }) {
   const art = artwork[workout.focus];
   const level = levelLabel === "" ? undefined : (levelLabel ?? workout.level);
+  const split = (movements?.length ?? 0) > 10;
+  const movementStyle = split
+    ? { "--movement-rows": String(Math.ceil((movements?.length ?? 0) / 2)) } as CSSProperties
+    : undefined;
   return (
     <article className={`workout-card ${art.className}`}>
       <div className="card-art">
@@ -51,11 +57,22 @@ export function WorkoutCard({ workout, index, href, levelLabel, authorName, auth
           {level && <><span aria-hidden="true">/</span> {level}</>}
         </p>
         <h3><Link href={href ?? `/workouts/${workout.slug}`}>{workout.title}<ArrowUpRight size={20} aria-hidden="true" /></Link></h3>
-        <p>
-          {authorName && authorHref
-            ? <>By <Link href={authorHref} className="card-author">{authorName}</Link>{workout.summary ? <> · {workout.summary}</> : null}</>
-            : workout.summary}
-        </p>
+        {movements ? (
+          <div className="card-description">
+            {authorName && authorHref && <p>By <Link href={authorHref} className="card-author">{authorName}</Link></p>}
+            {formatLabel && <p className="card-format">{formatLabel}</p>}
+            {movements.length > 0 && (
+              <ul className={split ? "card-movements card-movements-split" : "card-movements"} style={movementStyle}>
+                {movements.map((movement, movementIndex) => (
+                  <li key={`${movement.name}-${movementIndex}`}>
+                    <span>{movement.name}</span>
+                    {movement.target && <span className="card-movement-target">{movement.target}</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ) : <p>{workout.summary}</p>}
       </div>
     </article>
   );

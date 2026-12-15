@@ -6,6 +6,7 @@ import type { BodyFocus, SportContext, TrainingGoal } from "./exercise-types";
 import type { Workout, WorkoutFocus } from "./workout-types";
 import { profilePath } from "../auth/public-id.ts";
 import type { CommunityWorkout } from "../workout/community-workouts";
+import { modeLabels } from "../workout/mode-labels.ts";
 
 export { bodyLabels, goalLabels, paginateExercises, sportLabels, sportNote };
 export type { PageSize };
@@ -42,6 +43,8 @@ export type WorkoutHit = {
   search: string;
   authorName?: string;
   authorHref?: string;
+  formatLabel?: string;
+  movements?: readonly { name: string; target: string }[];
 };
 
 const queryLimit = 100;
@@ -175,21 +178,34 @@ type CatalogMatch = {
   sports?: readonly SportContext[];
 };
 
+function memberFormat(workout: CommunityWorkout) {
+  if (workout.mode === "intervals") {
+    const rounds = `${workout.rounds} ${workout.rounds === 1 ? "round" : "rounds"}`;
+    return `${modeLabels.workRest} · ${workout.workSeconds}s on / ${workout.restSeconds}s off · ${rounds}`;
+  }
+  return workout.mode === "emom" ? modeLabels.emom : modeLabels.forTime;
+}
+
 export function memberHit(workout: CommunityWorkout, catalog: ReadonlyMap<number, CatalogMatch>): WorkoutHit {
   const matches = workout.exerciseIds.map((id) => catalog.get(id)).filter((exercise): exercise is CatalogMatch => !!exercise);
   const body = [...new Set(matches.flatMap((exercise) => exercise.bodyFocus ?? []))];
   const goals = [...new Set(matches.flatMap((exercise) => exercise.goals ?? []))];
   const sports = [...new Set(matches.flatMap((exercise) => exercise.sports ?? []))];
   const names = matches.map((exercise) => exercise.name);
-  const count = workout.exerciseIds.length;
+  const movements = workout.exerciseIds.map((id, index) => ({
+    name: catalog.get(id)?.name ?? "Movement",
+    target: workout.targets[index]?.trim() ?? "",
+  }));
   const minutes = Math.max(1, Math.round(workout.durationSeconds / 60));
   return {
     key: `${workout.publicId}-${workout.workoutId}`,
     href: `/workouts/member/${workout.publicId}/${workout.workoutId}`,
     title: workout.name,
-    summary: `${count} ${count === 1 ? "exercise" : "exercises"}`,
+    summary: movements.map((movement) => movement.target ? `${movement.name} ${movement.target}` : movement.name).join(", "),
     minutes,
     levelLabel: "",
+    formatLabel: memberFormat(workout),
+    movements,
     focus: cardFocus(body, goals, sports),
     source: "member",
     body: body.length ? body : ["full-body"],

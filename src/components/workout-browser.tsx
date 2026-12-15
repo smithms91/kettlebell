@@ -181,6 +181,8 @@ export function WorkoutBrowser({ workouts }: { workouts: readonly WorkoutHit[] }
                     levelLabel={workout.levelLabel}
                     authorName={workout.authorName}
                     authorHref={workout.authorHref}
+                    formatLabel={workout.formatLabel}
+                    movements={workout.movements}
                   />
                 ))}
               </div>
