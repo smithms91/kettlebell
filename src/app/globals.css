@@ -577,6 +577,8 @@ svg { flex-shrink: 0; }
   .site-header.menu-open .header-menu { display: block; }
   .site-header.menu-open .header-menu nav { display: grid; justify-content: stretch; gap: 0; }
   .site-header.menu-open .header-menu nav a { padding: .7rem 0; border-top: 1px solid var(--line); }
+  .site-header.menu-open .header-menu nav a:first-child,
+  .header-account-dropdown a:first-of-type { border-top: 0; }
   .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-block: 2.5rem 1rem; }
   .hero-copy { padding: 0; }
   .hero h1 { margin-block: .8rem 1rem; font-size: clamp(2.3rem, 10.1vw, 4.25rem); }
