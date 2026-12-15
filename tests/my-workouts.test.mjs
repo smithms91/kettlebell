@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { toAccountProfile } from "../src/auth/account.ts";
+import { maxDisplayNameLength, parseDisplayName } from "../src/auth/display-name.ts";
 import { browserOrigin, isSameOrigin, libraryPath, readAccountConfig } from "../src/auth/config.ts";
 import { canSaveAnotherWorkout, freeSavedWorkoutLimit, resolveAccountPlan, savedWorkoutLimit } from "../src/billing/plan.ts";
 import { defaultDraft } from "../src/workout/draft.ts";
@@ -53,6 +54,22 @@ test("free accounts cap concurrent saved workouts until a matching subscription 
   assert.equal(canSaveAnotherWorkout("free", 3), true);
   assert.equal(canSaveAnotherWorkout("free", 4), false);
   assert.equal(canSaveAnotherWorkout("premium", 40), true);
+});
+
+test("a display name is saved separately from the Google account name", () => {
+  assert.equal(parseDisplayName("  Coach   Mike  "), "Coach Mike");
+  assert.equal(parseDisplayName("   "), null);
+  assert.equal(parseDisplayName(""), null);
+  assert.equal(parseDisplayName("x".repeat(maxDisplayNameLength)), "x".repeat(maxDisplayNameLength));
+  assert.equal(parseDisplayName("x".repeat(maxDisplayNameLength + 1)), undefined);
+  assert.equal(parseDisplayName("Mike\u0000"), undefined);
+  assert.equal(parseDisplayName("Mike\u202e"), undefined);
+  assert.equal(parseDisplayName(48), undefined);
+  assert.equal(maxDisplayNameLength, 48);
+  assert.equal(toAccountProfile({
+    email: "lifter@example.com",
+    user_metadata: { full_name: "Google Name" },
+  })?.displayName, undefined);
 });
 
 test("account profiles keep only display-safe Google fields", () => {

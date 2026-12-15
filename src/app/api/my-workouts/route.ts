@@ -1,6 +1,7 @@
 import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import type { NextRequest } from "next/server";
-import { toAccountProfile } from "@/auth/account";
+import { toAccountProfile, type AccountProfile } from "@/auth/account";
+import { missingAccountProfile, parseDisplayName } from "@/auth/display-name";
 import { isSameOrigin, readAccountConfig } from "@/auth/config";
 import { accountClient, accountJson } from "@/auth/server";
 import { readBillingConfig } from "@/billing/config";
@@ -53,8 +54,10 @@ async function handle(request: NextRequest) {
   } : undefined);
 
   if (request.method === "GET") {
-    const account = toAccountProfile(user);
-    if (!account) return json({ error: "Couldn’t load your account. Please sign in again." }, 401);
+    const signedIn = toAccountProfile(user);
+    if (!signedIn) return json({ error: "Couldn’t load your account. Please sign in again." }, 401);
+    const account = await withDisplayName(supabase, signedIn);
+    if (!account) return json({ error: "Couldn’t load your account. Please try again." }, 503);
     const workouts: SavedWorkout[] = [];
     for (let offset = 0;;) {
       const { data, error } = await supabase.from("saved_workouts").select(columns).eq("owner_id", user.id)
@@ -126,6 +129,13 @@ async function handle(request: NextRequest) {
   const saved = toSavedWorkout(data);
   return error || !saved ? json({ error: "Couldn’t save your workout. Nothing was saved to your account." }, 503)
     : json({ workout: saved }, 201);
+}
+
+async function withDisplayName(supabase: { from: (table: "account_profiles") => { select: (columns: string) => { maybeSingle: () => PromiseLike<{ data: { display_name?: unknown } | null; error: { code?: string; message?: string } | null }> } } }, account: AccountProfile) {
+  const { data, error } = await supabase.from("account_profiles").select("display_name").maybeSingle();
+  if (error) return missingAccountProfile(error) ? account : undefined;
+  const displayName = parseDisplayName(typeof data?.display_name === "string" ? data.display_name : undefined);
+  return displayName ? { ...account, displayName } : account;
 }
 
 async function accountRequest(request: NextRequest) {

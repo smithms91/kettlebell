@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { displayNameChanged } from "@/auth/display-name";
 
 type HeaderAccount =
   | { status: "loading" | "guest" | "unavailable" }
@@ -14,6 +15,13 @@ export function SiteAccount() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [account, setAccount] = useState<HeaderAccount>({ status: "loading" });
+  const [nameVersion, setNameVersion] = useState(0);
+
+  useEffect(() => {
+    function onNameChange() { setNameVersion((version) => version + 1); }
+    window.addEventListener(displayNameChanged, onNameChange);
+    return () => window.removeEventListener(displayNameChanged, onNameChange);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -30,13 +38,14 @@ export function SiteAccount() {
       }
       const email = typeof body.account?.email === "string" ? body.account.email : "";
       const name = typeof body.account?.name === "string" ? body.account.name : "";
+      const displayName = typeof body.account?.displayName === "string" ? body.account.displayName : "";
       const avatarUrl = typeof body.account?.avatarUrl === "string" ? body.account.avatarUrl : undefined;
-      setAccount({ status: "signed-in", label: name || email || "Account", ...(avatarUrl ? { avatarUrl } : {}) });
+      setAccount({ status: "signed-in", label: displayName || name || email || "Account", ...(avatarUrl ? { avatarUrl } : {}) });
     }).catch(() => {
       if (!controller.signal.aborted) setAccount({ status: "guest" });
     });
     return () => controller.abort();
-  }, [pathname]);
+  }, [pathname, nameVersion]);
 
   useEffect(() => {
     setOpen(false);

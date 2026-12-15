@@ -3,6 +3,7 @@ import type { User } from "@supabase/supabase-js";
 export type AccountProfile = {
   email: string;
   name?: string;
+  displayName?: string;
   avatarUrl?: string;
 };
 

@@ -34,10 +34,10 @@ const benefits = [
   },
   {
     id: "profile",
-    availability: "soon",
-    mark: "Coming soon",
-    title: "Profile customization",
-    body: "A display name of your own, separate from the Google account you use to sign in.",
+    availability: "now",
+    mark: "On for signed-in accounts",
+    title: "Display name",
+    body: "Choose a name saved on your account, separate from the Google account you use to sign in. Edit it in My Workouts. There is no public profile yet.",
   },
   {
     id: "timer",

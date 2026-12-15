@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import type { AccountProfile } from "@/auth/account";
+import { displayNameChanged, maxDisplayNameLength, parseDisplayName } from "@/auth/display-name";
 import type { WorkoutProvider } from "@/auth/config";
 import type { AccountPlan } from "@/billing/plan";
 import { defaultDraft } from "@/workout/draft";
@@ -64,22 +65,83 @@ function SaveCapPanel({ limit }: { limit: number }) {
   );
 }
 
-function AccountCard({ account }: { account: AccountProfile }) {
-  const initial = (account.name ?? account.email).slice(0, 1).toUpperCase();
+function AccountCard({ account, onDisplayName }: { account: AccountProfile; onDisplayName: (displayName: string | undefined) => void }) {
+  const shown = account.displayName ?? account.name;
+  const initial = (shown ?? account.email).slice(0, 1).toUpperCase();
+  const [value, setValue] = useState(account.displayName ?? "");
+  const [status, setStatus] = useState("");
+  const [nameError, setNameError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => { setValue(account.displayName ?? ""); }, [account.displayName]);
+
+  async function saveName(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const displayName = parseDisplayName(value);
+    if (displayName === undefined) {
+      setNameError(`Use a display name up to ${maxDisplayNameLength} characters.`);
+      setStatus("");
+      return;
+    }
+    setSaving(true);
+    setNameError("");
+    setStatus("");
+    try {
+      const response = await fetch("/api/account", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ displayName: displayName ?? "" }),
+      });
+      const body = await response.json().catch(() => undefined);
+      if (!response.ok) {
+        setNameError(typeof body?.error === "string" ? body.error : "Couldn’t save that name. Please try again.");
+        return;
+      }
+      const saved = typeof body?.displayName === "string" ? body.displayName : undefined;
+      onDisplayName(saved);
+      window.dispatchEvent(new Event(displayNameChanged));
+      setStatus(saved ? "Display name saved." : "Display name removed.");
+    } catch {
+      setNameError("Couldn’t save that name. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <section className="workout-panel library-panel account-card" aria-label="Account">
-      <div className="account-identity">
-        {account.avatarUrl
-          ? <img className="account-avatar" src={account.avatarUrl} alt="" width={48} height={48} referrerPolicy="no-referrer" />
-          : <span className="account-avatar account-avatar-fallback" aria-hidden="true">{initial}</span>}
-        <div>
-          <p className="account-label micro">Signed in</p>
-          {account.name ? <p className="account-name">{account.name}</p> : null}
-          <p className="account-email">{account.email}</p>
+      <div className="account-card-bar">
+        <div className="account-identity">
+          {account.avatarUrl
+            ? <img className="account-avatar" src={account.avatarUrl} alt="" width={48} height={48} referrerPolicy="no-referrer" />
+            : <span className="account-avatar account-avatar-fallback" aria-hidden="true">{initial}</span>}
+          <div>
+            <p className="account-label micro">Signed in</p>
+            {shown ? <p className="account-name">{shown}</p> : null}
+            <p className="account-email">{account.email}</p>
+          </div>
         </div>
+        <form action="/auth/sign-out" method="post">
+          <button type="submit" className="workout-control">Sign out</button>
+        </form>
       </div>
-      <form action="/auth/sign-out" method="post">
-        <button type="submit" className="workout-control">Sign out</button>
+      <form className="account-name-form" onSubmit={(event) => void saveName(event)}>
+        <label>
+          Display name
+          <input
+            value={value}
+            maxLength={maxDisplayNameLength}
+            autoComplete="nickname"
+            placeholder={account.name ?? "Your name"}
+            onChange={(event) => setValue(event.target.value)}
+          />
+        </label>
+        <p>Saved on your account, separate from the Google account you use to sign in. A later profile can show this name. Nothing here is public yet.</p>
+        <div className="account-name-actions">
+          <button type="submit" className="button button-primary" disabled={saving}>Save name</button>
+        </div>
+        {status && <p role="status">{status}</p>}
+        {nameError && <p className="workout-error" role="alert">{nameError}</p>}
       </form>
     </section>
   );
@@ -238,7 +300,15 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
   return (
     <div className="library-layout">
       {authNotice && <p className="workout-error" role="alert">{authNotice}</p>}
-      <AccountCard account={library.account} />
+      <AccountCard account={library.account} onDisplayName={(displayName) => {
+        setLibrary((current) => {
+          if (!current?.enabled || !current.signedIn) return current;
+          const next = { ...current.account };
+          if (displayName) next.displayName = displayName;
+          else delete next.displayName;
+          return { ...current, account: next };
+        });
+      }} />
       <div className="library-actions">
         <Link href="/workout/build" className="secondary-link">Back to builder</Link>
       </div>
