@@ -13,12 +13,14 @@ export function StartSharedWorkout({
   sequence,
   plan,
   draft,
+  repeatActions = true,
   children,
 }: {
   name: string;
   sequence: readonly Movement[];
   plan: TimerPlan | undefined;
   draft?: WorkoutDraft;
+  repeatActions?: boolean;
   children: ReactNode;
 }) {
   const [started, setStarted] = useState(false);
@@ -41,10 +43,12 @@ export function StartSharedWorkout({
         </div>
       )}
       {children}
-      <div className="share-actions share-actions-end">
-        {plan && <button type="button" className="button button-primary" onClick={start}><Play size={18} aria-hidden="true" /> Start workout</button>}
-        {draft && <OpenSharedWorkout name={name} draft={draft} />}
-      </div>
+      {repeatActions && (
+        <div className="share-actions share-actions-end">
+          {plan && <button type="button" className="button button-primary" onClick={start}><Play size={18} aria-hidden="true" /> Start workout</button>}
+          {draft && <OpenSharedWorkout name={name} draft={draft} />}
+        </div>
+      )}
     </>
   );
 }

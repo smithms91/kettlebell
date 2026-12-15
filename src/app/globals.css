@@ -477,6 +477,8 @@ svg { flex-shrink: 0; }
 .workout-guide h2 { margin: .55rem 0 .7rem; font-size: 2rem; }
 .workout-guide > p:last-child { color: var(--muted); }
 .exercise-list { display: grid; gap: .8rem; padding: 0; margin: 0; list-style: none; }
+.member-exercises { margin-top: 1.75rem; }
+.member-exercises h2 { margin-bottom: .8rem; font-size: 1.6rem; }
 .exercise-card { padding: 1rem; border: 1px solid var(--line); background: var(--panel); }
 .exercise-top { display: flex; align-items: baseline; gap: .65rem; margin-bottom: .65rem; }
 .exercise-top h3 { font-size: 1.55rem; }
