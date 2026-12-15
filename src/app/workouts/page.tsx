@@ -1,33 +1,45 @@
 import type { Metadata } from "next";
-import { WorkoutCard } from "@/components/workout-card";
-import { listWorkouts } from "@/data/workouts";
+import { connection } from "next/server";
+import { loadCommunityWorkouts } from "@/auth/load-community-workouts";
+import { WorkoutBrowser } from "@/components/workout-browser";
+import { getExerciseSource } from "@/data/exercises";
+import { memberHit, premadeHit, type WorkoutHit } from "@/data/workout-filters";
+import { listWorkoutRecords } from "@/data/workouts";
+import "../exercises/catalog.css";
 
 export const metadata: Metadata = {
   title: "Workouts",
-  description: "Browse sample kettlebell workouts for strength and conditioning.",
+  description: "Search pre-made kettlebell workouts and workouts people have saved. Filter by focus, goal, or sport.",
 };
 
 export default async function WorkoutsPage() {
-  const workouts = await listWorkouts();
+  await connection();
+  const premade = (await listWorkoutRecords()).map(premadeHit);
+  const members: WorkoutHit[] = [];
+  try {
+    const [community, exercises] = await Promise.all([
+      loadCommunityWorkouts(),
+      getExerciseSource().list(),
+    ]);
+    const catalog = new Map(exercises.map((exercise) => [exercise.id, exercise]));
+    for (const workout of community) members.push(memberHit(workout, catalog));
+  } catch {
+    // Pre-made workouts still search and filter when member workouts cannot load.
+  }
 
   return (
-    <div className="container interior-page">
-      <header className="page-intro">
-        <p className="eyebrow micro">The training library</p>
-        <h1>Workouts<span className="accent">.</span></h1>
-        <p>Find a session that fits your time, experience, and training focus. Every workout here uses one kettlebell.</p>
-      </header>
-      <section aria-labelledby="sample-title">
-        <div className="index-bar">
-          <h2 className="micro" id="sample-title">Pre-made workouts</h2>
-          <span className="micro">{workouts.length} {workouts.length === 1 ? "workout" : "workouts"}</span>
+    <div className="container interior-page catalog-page">
+      <header className="page-intro catalog-intro">
+        <div>
+          <p className="eyebrow micro">The training library</p>
+          <h1>Workouts<span className="accent">.</span></h1>
+          <p className="catalog-lead">
+            Search by name or by what you want to train, such as legs, core, or golf.
+            Pre-made workouts are here, and so are workouts people have saved.
+          </p>
         </div>
-        {workouts.length > 0 ? (
-          <div className="workout-grid">
-            {workouts.map((workout, index) => <WorkoutCard key={workout.slug} workout={workout} index={index} />)}
-          </div>
-        ) : <p>No sample workouts yet.</p>}
-      </section>
+      </header>
+      <WorkoutBrowser workouts={[...premade, ...members]} />
     </div>
   );
 }

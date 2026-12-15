@@ -12,6 +12,10 @@ export async function listWorkouts(): Promise<readonly WorkoutSummary[]> {
   return summaries;
 }
 
+export async function listWorkoutRecords(): Promise<readonly Workout[]> {
+  return records;
+}
+
 export async function getWorkout(slug: string): Promise<Workout | undefined> {
   return records.find((workout) => workout.slug === slug);
 }

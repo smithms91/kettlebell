@@ -26,7 +26,12 @@ const artwork = {
   },
 } satisfies Record<WorkoutSummary["focus"], { className: string; shapes: ReactNode }>;
 
-export function WorkoutCard({ workout, index }: { workout: WorkoutSummary; index: number }) {
+export function WorkoutCard({ workout, index, href, levelLabel }: {
+  workout: WorkoutSummary;
+  index: number;
+  href?: string;
+  levelLabel?: string;
+}) {
   const art = artwork[workout.focus];
   return (
     <article className={`workout-card ${art.className}`}>
@@ -38,8 +43,8 @@ export function WorkoutCard({ workout, index }: { workout: WorkoutSummary; index
         </svg>
       </div>
       <div className="card-content">
-        <p className="card-meta"><Clock3 size={15} aria-hidden="true" /> {workout.minutes} min <span aria-hidden="true">/</span> {workout.level}</p>
-        <h3><Link href={`/workouts/${workout.slug}`}>{workout.title}<ArrowUpRight size={20} aria-hidden="true" /></Link></h3>
+        <p className="card-meta"><Clock3 size={15} aria-hidden="true" /> {workout.minutes} min <span aria-hidden="true">/</span> {levelLabel ?? workout.level}</p>
+        <h3><Link href={href ?? `/workouts/${workout.slug}`}>{workout.title}<ArrowUpRight size={20} aria-hidden="true" /></Link></h3>
         <p>{workout.summary}</p>
       </div>
     </article>
