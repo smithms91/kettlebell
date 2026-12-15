@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { displayNameChanged } from "@/auth/display-name";
 import { isPublicId, profilePath } from "@/auth/public-id";
 
@@ -10,7 +10,10 @@ type HeaderAccount =
   | { status: "loading" | "guest" | "unavailable" }
   | { status: "signed-in"; label: string; avatarUrl?: string; publicId?: string };
 
-export function SiteAccount() {
+export function SiteAccount({ navOpen = false, onAccountOpen }: {
+  navOpen?: boolean;
+  onAccountOpen?: () => void;
+}) {
   const pathname = usePathname();
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -58,6 +61,10 @@ export function SiteAccount() {
     setOpen(false);
   }, [pathname]);
 
+  useLayoutEffect(() => {
+    if (navOpen) setOpen(false);
+  }, [navOpen]);
+
   useEffect(() => {
     if (!open) return;
     function onPointerDown(event: MouseEvent) {
@@ -81,9 +88,6 @@ export function SiteAccount() {
         <Link href="/my-workouts" className="header-account header-account-signin header-account-desktop">
           {label}
         </Link>
-        <div className="header-account-inline">
-          <Link href="/my-workouts" className="header-account-signin">{label}</Link>
-        </div>
       </div>
     );
   }
@@ -100,7 +104,10 @@ export function SiteAccount() {
           aria-controls={menuId}
           aria-haspopup="menu"
           aria-label={`Account menu for ${account.label}`}
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => {
+            if (!open) onAccountOpen?.();
+            setOpen((value) => !value);
+          }}
         >
           {account.avatarUrl
             ? <img className="header-account-avatar" src={account.avatarUrl} alt="" width={36} height={36} referrerPolicy="no-referrer" />
@@ -117,15 +124,6 @@ export function SiteAccount() {
             </form>
           </div>
         )}
-      </div>
-      <div className="header-account-inline">
-        <p className="header-account-dropdown-label">{account.label}</p>
-        <Link href="/my-workouts">My Workouts</Link>
-        {account.publicId && <Link href={profilePath(account.publicId)} aria-current={pathname === profilePath(account.publicId) ? "page" : undefined}>Profile</Link>}
-        <Link href="/history" aria-current={pathname === "/history" ? "page" : undefined}>History</Link>
-        <form action="/auth/sign-out" method="post">
-          <button type="submit">Log out</button>
-        </form>
       </div>
     </div>
   );

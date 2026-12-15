@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { MainNav } from "./main-nav";
@@ -27,19 +27,21 @@ export function SiteHeader() {
     <header className={open ? "site-header menu-open" : "site-header"}>
       <div className="container header-inner">
         <SiteBrand />
-        <button
-          type="button"
-          className="header-menu-button"
-          aria-expanded={open}
-          aria-controls={menuId}
-          aria-label={open ? "Close" : "Menu"}
-          onClick={() => setOpen((value) => !value)}
-        >
-          {open ? "Close" : <Menu aria-hidden="true" size={20} />}
-        </button>
         <div className="header-menu" id={menuId}>
           <MainNav />
-          <SiteAccount />
+        </div>
+        <div className="header-tools">
+          <SiteAccount navOpen={open} onAccountOpen={() => setOpen(false)} />
+          <button
+            type="button"
+            className="header-menu-button"
+            aria-expanded={open}
+            aria-controls={menuId}
+            aria-label={open ? "Close" : "Menu"}
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
+          </button>
         </div>
       </div>
     </header>
