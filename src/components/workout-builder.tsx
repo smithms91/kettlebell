@@ -160,6 +160,7 @@ export function WorkoutBuilder({ exercises, fixtureMode, accountAvailable }: {
                               min={0}
                               max={999}
                               autoComplete="off"
+                              aria-label={`${name} amount in ${targetUnitLabel(unit)}`}
                               value={parsed.amount}
                               disabled={storage === "loading"}
                               onChange={(event) => {
