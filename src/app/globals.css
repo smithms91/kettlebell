@@ -473,7 +473,7 @@ svg { flex-shrink: 0; }
 .sample-edit-button { min-height: 2.75rem; padding-inline: .85rem; }
 .sample-edit .workout-hint, .sample-edit .workout-error { margin: 0; }
 .sample-start > p { color: var(--muted); font-size: .88rem; max-width: 40rem; }
-.sample-edit-end { margin-top: 2.25rem; }
+.sample-edit-end { margin-top: 1.5rem; }
 .sample-edit-end .sample-edit { max-width: 24rem; }
 .player-edit-row { display: flex; flex-wrap: wrap; align-items: start; gap: .75rem 1.25rem; margin: 0 0 1rem; }
 

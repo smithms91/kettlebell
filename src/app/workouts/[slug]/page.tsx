@@ -94,10 +94,10 @@ export default async function WorkoutPage({ params }: Props) {
               </li>
             ))}
           </ol>
+          <div className="sample-edit-end">
+            <EditSampleWorkout draft={seed.draft} missing={seed.missing} workoutTitle={workout.title} />
+          </div>
         </section>
-      </div>
-      <div className="sample-edit-end">
-        <EditSampleWorkout draft={seed.draft} missing={seed.missing} workoutTitle={workout.title} />
       </div>
       <Link className="secondary-link detail-end" href="/workouts">Browse more workouts <ArrowRight size={18} aria-hidden="true" /></Link>
     </div>
