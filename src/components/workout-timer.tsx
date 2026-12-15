@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, Clock3, Maximize, Pause, Play, RotateCcw, Square, Timer, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Clock3, Maximize, Pause, Play, RotateCcw, Square, Timer, Volume2, VolumeOff, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { intervalPosition, type IntervalSchedule } from "@/workout/intervals";
@@ -471,9 +471,10 @@ function HistoryNote({ note }: { note: "hidden" | "saving" | "saved" | "sign-in"
 }
 
 function SoundButton({ sound, onToggle }: { sound: boolean; onToggle: () => void }) {
+  const Icon = sound ? Volume2 : VolumeOff;
   return (
-    <button type="button" className="workout-control timer-sound" aria-pressed={sound} onClick={onToggle}>
-      {sound ? "Sound on" : "Sound off"}
+    <button type="button" className="workout-control timer-sound" aria-pressed={sound} aria-label={sound ? "Sound on" : "Sound off"} onClick={onToggle}>
+      <Icon aria-hidden="true" />
     </button>
   );
 }

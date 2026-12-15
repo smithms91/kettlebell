@@ -108,7 +108,7 @@
 .timer-panel { min-width: 0; padding: clamp(.85rem, 2.5vw, 1.55rem); border: 1px solid #566044; background: #20241c; }
 .timer-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem; margin-bottom: .75rem; }
 .timer-head-actions, .focus-heading-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
-.timer-sound { min-height: 2.75rem; }
+.timer-panel .timer-sound { width: 2.5rem; min-width: 2.5rem; height: 2.5rem; padding: 0; }
 .timer-phase { display: inline-flex; gap: .4rem; align-items: center; padding: .38rem .55rem; color: var(--accent); background: #343922; }
 .timer-phase-dot { display: block; width: .43rem; height: .43rem; background: currentColor; border-radius: 50%; }
 .timer-phase[data-phase="paused"], .timer-phase[data-phase="ended"] { color: #ffc290; background: #393023; }
@@ -315,8 +315,7 @@ html:has(.focus-player[open]) { overflow: hidden; }
 .focus-player button:disabled { cursor: default; }
 .focus-player button:enabled:active { transform: scale(.97); }
 .focus-heading { display: flex; justify-content: space-between; align-items: center; gap: .65rem; color: var(--muted); }
-.focus-heading button:not(.timer-sound) { flex: 0 0 3rem; border-radius: 50%; }
-.timer-sound { flex: 0 1 auto; border-radius: 0; }
+.focus-heading button { flex: 0 0 3rem; width: 3rem; height: 3rem; padding: 0; border-radius: 50%; }
 .focus-mode { display: inline-block; margin-right: .6rem; color: var(--accent); }
 .focus-clock, .focus-movement { flex: 1; display: grid; align-content: center; text-align: center; justify-items: center; }
 .focus-clock h2 { font-size: clamp(1.75rem, 7vw, 3rem); }
