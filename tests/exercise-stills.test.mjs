@@ -7,7 +7,7 @@ import { sampleExercises } from "../src/data/sample-exercises.ts";
 
 const fixtures = new Map(Object.values(sampleExercises).map((exercise) => [exercise.id, exercise]));
 
-test("stills attach only to the six requested lower-body exercises", () => {
+test("stills attach only to the first sixteen catalog exercises", () => {
   const attached = exerciseReviewRows.flatMap((row) => {
     const info = candidateInfo(row, fixtures.get(row.id));
     const still = exerciseStill(info);
@@ -20,6 +20,16 @@ test("stills attach only to the six requested lower-body exercises", () => {
     ["kettlebell-deadlift", "/exercises/kettlebell-deadlift.jpg"],
     ["single-leg-romanian-deadlift", "/exercises/single-leg-romanian-deadlift.jpg"],
     ["reverse-lunge", "/exercises/reverse-lunge.jpg"],
+    ["forward-lunge", "/exercises/forward-lunge.jpg"],
+    ["walking-lunge", "/exercises/walking-lunge.jpg"],
+    ["bulgarian-split-squat", "/exercises/bulgarian-split-squat.jpg"],
+    ["step-up", "/exercises/step-up.jpg"],
+    ["single-arm-overhead-press", "/exercises/single-arm-overhead-press.jpg"],
+    ["double-kb-overhead-press", "/exercises/double-kb-overhead-press.jpg"],
+    ["kb-floor-press", "/exercises/kb-floor-press.jpg"],
+    ["single-arm-floor-press", "/exercises/single-arm-floor-press.jpg"],
+    ["bent-over-row", "/exercises/bent-over-row.jpg"],
+    ["single-arm-row", "/exercises/single-arm-row.jpg"],
   ]);
 });
 
