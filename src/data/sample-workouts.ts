@@ -75,7 +75,7 @@ const exercises = {
   deadBug: {
     slug: "dead-bug",
     name: "Dead bug",
-    cues: "One leg goes down and the arms go overhead, then back up is 1 rep. Swap legs on the next reps. The still shows both hands on the bell and both feet up.",
+    cues: "One leg goes down and the arms go overhead, then back up is 1 rep. Swap legs on the next reps.",
     primaryMuscles: ["Deep core", "Abdominals"],
     secondaryMuscles: ["Hip flexors", "Shoulders"],
   },

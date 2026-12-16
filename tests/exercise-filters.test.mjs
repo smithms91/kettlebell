@@ -27,7 +27,7 @@ test("near-duplicate candidates retain distinct IDs and do not receive invented 
   assert.equal(exercises.filter(({ cues }) => cues).length, 13);
   assert.equal(
     exercises.find(({ id }) => id === 26)?.cues,
-    "One leg goes down and the arms go overhead, then back up is 1 rep. Swap legs on the next reps. The still shows both hands on the bell and both feet up.",
+    "One leg goes down and the arms go overhead, then back up is 1 rep. Swap legs on the next reps.",
   );
   assert.deepEqual(exercises[4].source.activityTags, ["Golf", "hockey", "figure skating", "skiing", "running"]);
   assert.ok(matches({ query: "figure skating" }).includes("single-leg-romanian-deadlift"));

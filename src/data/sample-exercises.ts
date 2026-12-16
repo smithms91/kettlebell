@@ -106,10 +106,10 @@ export const sampleExercises = {
     slug: "dead-bug",
     name: "Dead Bug",
     aliases: [],
-    summary: "One leg goes down and the arms go overhead, then back up is 1 rep. Swap legs on the next reps. The still shows both hands on the bell and both feet up.",
+    summary: "One leg goes down and the arms go overhead, then back up is 1 rep. Swap legs on the next reps.",
     pattern: "brace", bodyFocus: ["core"],
     id: 26,
-    cues: "One leg goes down and the arms go overhead, then back up is 1 rep. Swap legs on the next reps. The still shows both hands on the bell and both feet up.",
+    cues: "One leg goes down and the arms go overhead, then back up is 1 rep. Swap legs on the next reps.",
   },
   farmer: {
     slug: "farmers-carry",
