@@ -8,6 +8,7 @@ import {
   bodyLabels, emptyCatalogView, exerciseHref, filterExercises, goalLabels, pageSizeOptions,
   paginateExercises, readCatalogView, sportLabels, sportNote, type CatalogView, type ExerciseFilters, type PageSize,
 } from "@/data/exercise-filters";
+import { exerciseStill } from "@/data/exercise-stills";
 import type { ExerciseSummary } from "@/data/exercise-types";
 import { ExerciseArt } from "./exercise-art";
 
@@ -164,7 +165,7 @@ export function ExerciseGrid({ exercises }: { exercises: readonly ExerciseSummar
               <ul className="exercise-grid" role="list">
                 {paged.items.map((exercise) => (
                   <li className="exercise-tile" key={exercise.slug}>
-                    <ExerciseArt pattern={exercise.pattern} />
+                    <ExerciseArt pattern={exercise.pattern} still={exerciseStill(exercise)} />
                     <div className="tile-copy">
                       <p className="tile-meta micro">{exercise.level ?? "Review candidate"} <span aria-hidden="true">/</span> {exercise.pattern === "other" ? "Movement" : exercise.pattern}</p>
                       <h3>

@@ -1,4 +1,5 @@
 import { ArrowDownToLine, ArrowDownUp, ArrowUpFromLine, Footprints, MoveDown, Scan, Shield, StretchHorizontal } from "lucide-react";
+import type { ExerciseStill } from "@/data/exercise-stills";
 import type { MovementPattern } from "@/data/exercise-types";
 
 const icons = {
@@ -12,8 +13,16 @@ const icons = {
   other: Scan,
 } satisfies Record<MovementPattern, typeof ArrowDownUp>;
 
-export function ExerciseArt({ pattern }: { pattern: MovementPattern }) {
+export function ExerciseArt({ pattern, still }: { pattern: MovementPattern; still?: ExerciseStill }) {
   const Icon = icons[pattern];
+
+  if (still) {
+    return (
+      <div className={`exercise-art has-still pattern-${pattern}`}>
+        <img src={still.src} alt={still.alt} width={1152} height={864} />
+      </div>
+    );
+  }
 
   return (
     <div className={`exercise-art pattern-${pattern}`} aria-hidden="true">

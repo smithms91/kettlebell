@@ -6,6 +6,7 @@ import { cache } from "react";
 import { ExerciseArt } from "@/components/exercise-art";
 import { ExerciseMedia } from "@/components/exercise-media";
 import { bodyLabels, exerciseHref, readPageCatalogView, sportNote } from "@/data/exercise-filters";
+import { exerciseStill } from "@/data/exercise-stills";
 import { isCatalogUnavailable } from "@/data/catalog-source-config";
 import { getExerciseSource } from "@/data/exercises";
 
@@ -43,7 +44,7 @@ export default async function ExercisePage({ params, searchParams }: Props) {
       </header>
       <div className="exercise-detail-layout">
         <div className="exercise-detail-visual">
-          <ExerciseArt pattern={exercise.pattern} />
+          <ExerciseArt pattern={exercise.pattern} still={exerciseStill(exercise)} />
           <ExerciseMedia />
         </div>
         <div className="exercise-notes">

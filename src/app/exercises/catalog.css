@@ -68,6 +68,18 @@
     repeating-linear-gradient(0deg, transparent 0 1.22rem, #ffffff10 1.22rem calc(1.22rem + 1px)),
     var(--pattern-base, #30331f);
 }
+.exercise-art.has-still {
+  aspect-ratio: 4 / 3;
+  min-height: 0;
+  background: #2a2a2a;
+}
+.exercise-art.has-still img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .pattern-squat, .pattern-lunge { --pattern-base: #3a2b23; --pattern-glow: #5b3e2e; --pattern-ink: #ffc090; }
 .pattern-pull, .pattern-push { --pattern-base: #263634; --pattern-glow: #365650; --pattern-ink: #b6e4d8; }
 .pattern-carry, .pattern-brace { --pattern-base: #34303d; --pattern-glow: #4a405d; --pattern-ink: #d3bfe9; }
@@ -92,6 +104,7 @@
 .exercise-detail-page { padding-top: 1.75rem; }
 .exercise-detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: start; gap: clamp(1rem, 4vw, 3rem); }
 .exercise-detail-visual .exercise-art { min-height: clamp(12rem, 24vw, 22rem); margin-bottom: .65rem; border: 1px solid var(--line); }
+.exercise-detail-visual .exercise-art.has-still { min-height: 0; }
 .exercise-detail-visual .art-reticle { width: 6.5rem; height: 6.5rem; }
 .exercise-detail-visual .art-reticle svg { width: 3rem; height: 3rem; }
 .exercise-detail-visual .art-label { top: .85rem; left: .85rem; font-size: .7rem; }
