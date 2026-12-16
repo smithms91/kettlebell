@@ -6,7 +6,7 @@ import { defaultIntervals } from "./intervals.ts";
 /** Sample workout slugs that differ from published catalog slugs. */
 export const sampleCatalogAliases: Readonly<Record<string, string>> = {
   "goblet-reverse-lunge": "reverse-lunge",
-  // Closest published locomotion option until goblet march is in the catalog.
+  // Stand-in only when goblet march itself is not published.
   "goblet-march": "walking-lunge",
 };
 
@@ -51,11 +51,12 @@ export async function seedSampleDraft(
   const movements: { id: number; target: string }[] = [];
 
   for (const movement of workout.movements) {
-    const catalogSlug = catalogSlugForSample(movement.exercise.slug);
-    if (catalogSlug !== movement.exercise.slug) {
-      replaced.push({ sample: movement.exercise.slug, catalog: catalogSlug });
+    const alias = sampleCatalogAliases[movement.exercise.slug];
+    let match = await findBySlug(movement.exercise.slug);
+    if (!match && alias) {
+      match = await findBySlug(alias);
+      if (match) replaced.push({ sample: movement.exercise.slug, catalog: alias });
     }
-    const match = await findBySlug(catalogSlug);
     if (!match) {
       missing.push(movement.exercise.name);
       continue;

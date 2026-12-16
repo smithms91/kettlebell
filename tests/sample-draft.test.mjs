@@ -49,3 +49,21 @@ test("seeds from catalog lookups and reports missing movements", async () => {
   assert.deepEqual(seed.missing, ["Missing move"]);
   assert.deepEqual(seed.replaced, [{ sample: "goblet-march", catalog: "walking-lunge" }]);
 });
+
+test("keeps goblet march when that movement is published", async () => {
+  const workout = {
+    minutes: 12,
+    timer: { mode: "emom" },
+    movements: [
+      { exercise: { slug: "goblet-march", name: "Goblet march" }, target: "30 sec" },
+    ],
+  };
+  const catalog = new Map([
+    ["goblet-march", { id: 1018, slug: "goblet-march" }],
+    ["walking-lunge", { id: 8, slug: "walking-lunge" }],
+  ]);
+  const seed = await seedSampleDraft(workout, async (slug) => catalog.get(slug));
+  assert.deepEqual(seed.draft.exerciseIds, [1018]);
+  assert.deepEqual(seed.replaced, []);
+  assert.deepEqual(seed.missing, []);
+});
