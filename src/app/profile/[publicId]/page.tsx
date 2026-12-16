@@ -86,12 +86,6 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
           <dt>Total reps</dt>
           <dd>{profile.totalReps.toLocaleString("en-US")}</dd>
         </div>
-        {profile.volumeLb !== null && (
-          <div>
-            <dt>Volume</dt>
-            <dd>{profile.volumeLb.toLocaleString("en-US")} lb</dd>
-          </div>
-        )}
       </dl>
       <section className="profile-recent-section" aria-labelledby="public-workouts">
         <h2 id="public-workouts">Public workouts</h2>
