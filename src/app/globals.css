@@ -284,6 +284,20 @@ svg { flex-shrink: 0; }
 .footer-legal a { color: var(--muted); font-weight: 650; }
 .info-page { padding-top: clamp(2rem, 5vw, 3.5rem); padding-bottom: 2rem; }
 .info-page .page-intro { max-width: 40rem; margin-bottom: 1.75rem; }
+.info-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(9rem, 16rem);
+  align-items: center;
+  gap: 1.25rem 2.5rem;
+  max-width: 64rem;
+  margin-bottom: 1.75rem;
+}
+.info-hero .page-intro { margin-bottom: 0; }
+.info-mark {
+  width: 100%;
+  height: auto;
+  justify-self: end;
+}
 .info-page .page-intro > p:last-child { color: var(--muted); font-size: clamp(1rem, 1.5vw, 1.12rem); }
 .info-copy { display: grid; gap: 1.25rem; max-width: 42rem; }
 .info-copy section { padding: 1rem 0; border-top: 1px solid var(--line); }
@@ -592,6 +606,8 @@ svg { flex-shrink: 0; }
 .share-how { margin-top: .7rem; color: var(--muted); }
 .share-how .micro { display: block; margin-bottom: .2rem; color: var(--accent); }
 @media (max-width: 720px) {
+  .info-hero { grid-template-columns: minmax(0, 1fr); }
+  .info-mark { max-width: 11rem; justify-self: start; }
   .share-movement { grid-template-columns: minmax(0, 1fr); }
   .share-preview, .share-preview .exercise-art { min-height: 8.5rem; }
 }
