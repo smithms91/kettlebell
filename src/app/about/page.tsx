@@ -14,11 +14,11 @@ export default function AboutPage() {
       lead="KettleClub is a kettlebell workout app. Browse exercises, build a session, and run the timer."
       media={
         <img
-          className="info-mark"
-          src="/iron-bell.svg"
-          alt="Kettlebell"
-          width={760}
-          height={624}
+          className="info-photo"
+          src="/about/friends-workout.jpg"
+          alt="Three friends training with kettlebells in a garage, one holding a phone with a workout timer"
+          width={1152}
+          height={864}
         />
       }
     >

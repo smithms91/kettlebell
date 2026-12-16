@@ -286,17 +286,17 @@ svg { flex-shrink: 0; }
 .info-page .page-intro { max-width: 40rem; margin-bottom: 1.75rem; }
 .info-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(9rem, 16rem);
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
   align-items: center;
-  gap: 1.25rem 2.5rem;
-  max-width: 64rem;
+  gap: 1.5rem 2.75rem;
   margin-bottom: 1.75rem;
 }
 .info-hero .page-intro { margin-bottom: 0; }
-.info-mark {
+.info-photo {
   width: 100%;
-  height: auto;
-  justify-self: end;
+  height: clamp(16rem, 42vw, 32rem);
+  object-fit: cover;
+  object-position: center;
 }
 .info-page .page-intro > p:last-child { color: var(--muted); font-size: clamp(1rem, 1.5vw, 1.12rem); }
 .info-copy { display: grid; gap: 1.25rem; max-width: 42rem; }
@@ -607,7 +607,7 @@ svg { flex-shrink: 0; }
 .share-how .micro { display: block; margin-bottom: .2rem; color: var(--accent); }
 @media (max-width: 720px) {
   .info-hero { grid-template-columns: minmax(0, 1fr); }
-  .info-mark { max-width: 11rem; justify-self: start; }
+  .info-photo { height: auto; max-height: 22rem; }
   .share-movement { grid-template-columns: minmax(0, 1fr); }
   .share-preview, .share-preview .exercise-art { min-height: 8.5rem; }
 }
