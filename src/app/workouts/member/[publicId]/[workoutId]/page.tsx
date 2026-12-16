@@ -4,7 +4,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { loadCommunityWorkout } from "@/auth/load-community-workouts";
-import { ExerciseMedia } from "@/components/exercise-media";
 import { StartSharedWorkout } from "@/components/start-shared-workout";
 import { getExerciseSource } from "@/data/exercises";
 import type { Exercise } from "@/data/exercise-types";
@@ -98,7 +97,6 @@ export default async function MemberWorkoutPage({ params }: Props) {
                     <div><dt>Secondary</dt><dd>{exercise.secondaryMuscles.join(", ") || "Not recorded"}</dd></div>
                   </dl>
                 )}
-                <ExerciseMedia />
               </li>
             ))}
           </ol>

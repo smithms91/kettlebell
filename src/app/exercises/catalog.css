@@ -103,7 +103,7 @@
 
 .exercise-detail-page { padding-top: 1.75rem; }
 .exercise-detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: start; gap: clamp(1rem, 4vw, 3rem); }
-.exercise-detail-visual .exercise-art { min-height: clamp(12rem, 24vw, 22rem); margin-bottom: .65rem; border: 1px solid var(--line); }
+.exercise-detail-visual .exercise-art { min-height: clamp(12rem, 24vw, 22rem); border: 1px solid var(--line); }
 .exercise-detail-visual .exercise-art.has-still { min-height: 0; }
 .exercise-detail-visual .art-reticle { width: 6.5rem; height: 6.5rem; }
 .exercise-detail-visual .art-reticle svg { width: 3rem; height: 3rem; }

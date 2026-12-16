@@ -524,9 +524,6 @@ svg { flex-shrink: 0; }
 .muscle-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin: .85rem 0; font-size: .87rem; }
 .muscle-list dt { color: var(--text); font-weight: 700; }
 .muscle-list dd { color: var(--muted); }
-.exercise-media { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
-.exercise-media > div { display: flex; align-items: center; gap: .45rem; padding: .55rem .65rem; border: 1px dashed #555d50; color: var(--muted); font-size: .78rem; line-height: 1.35; }
-.exercise-media svg { color: #a4ae91; }
 .detail-end { margin-top: 1.35rem; color: var(--accent); }
 .share-format { max-width: 40rem; margin: -1rem 0 1.5rem; color: var(--muted); font-size: 1.05rem; }
 .share-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem 1.35rem; }
@@ -648,7 +645,6 @@ svg { flex-shrink: 0; }
 @media (max-width: 360px) {
   .brand { gap: .35rem; font-size: 1.1rem; }
   .hero-actions { gap: .45rem .75rem; }
-  .exercise-media { grid-template-columns: 1fr; }
   .footer-nav { grid-template-columns: minmax(0, 1fr); }
 }
 

@@ -5,12 +5,10 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { EditSampleWorkout } from "@/components/edit-sample-workout";
 import { FavoritePremade } from "@/components/favorite-premade";
-import { ExerciseMedia } from "@/components/exercise-media";
 import { isCatalogUnavailable } from "@/data/catalog-source-config";
 import { getExerciseSource } from "@/data/exercises";
 import { getWorkout, listWorkouts } from "@/data/workouts";
 import { draftFromSample, seedSampleDraft } from "@/workout/sample-draft";
-
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -102,7 +100,6 @@ export default async function WorkoutPage({ params }: Props) {
                   <div><dt>Primary</dt><dd>{exercise.primaryMuscles.join(", ")}</dd></div>
                   <div><dt>Secondary</dt><dd>{exercise.secondaryMuscles.join(", ")}</dd></div>
                 </dl>
-                <ExerciseMedia />
               </li>
             ))}
           </ol>
