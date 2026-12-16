@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { EditSampleWorkout } from "@/components/edit-sample-workout";
+import { FavoritePremade } from "@/components/favorite-premade";
 import { ExerciseMedia } from "@/components/exercise-media";
 import { isCatalogUnavailable } from "@/data/catalog-source-config";
 import { getExerciseSource } from "@/data/exercises";
@@ -61,7 +62,10 @@ export default async function WorkoutPage({ params }: Props) {
         </div>
       </dl>
       <div className="sample-start">
-        <Link href={`/workout/run/${workout.slug}`} className="button button-primary"><Play size={18} aria-hidden="true" /> Start workout</Link>
+        <div className="sample-start-actions">
+          <Link href={`/workout/run/${workout.slug}`} className="button button-primary"><Play size={18} aria-hidden="true" /> Start workout</Link>
+          <FavoritePremade slug={workout.slug} title={workout.title} />
+        </div>
       </div>
 
       <div className="detail-layout">

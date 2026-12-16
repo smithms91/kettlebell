@@ -8,14 +8,18 @@ import type { WorkoutProvider } from "@/auth/config";
 import type { AccountPlan } from "@/billing/plan";
 import { defaultDraft } from "@/workout/draft";
 import { updateDraft, useWorkoutDraft } from "@/workout/draft-store";
+import { parseFavorite, parseFavoriteList, type WorkoutFavorite } from "@/workout/favorites";
 import { modeLabels } from "@/workout/mode-labels";
+import { quickRepeatFromSaved, writeQuickRepeat } from "@/workout/quick-repeat";
 import { maxSavedNameLength, parseSavedDraft, type SavedWorkout } from "@/workout/saved-workout";
 import { formatRemaining } from "@/workout/timer";
 import { ShareLinkButton } from "@/components/share-link-button";
 import { UpgradePrompt } from "@/components/upgrade-prompt";
+import { WorkoutFavorites } from "@/components/workout-favorites";
 
 
 const endpoint = "/api/my-workouts";
+const favoritesEndpoint = "/api/favorites";
 type SignedInLibrary = {
   enabled: true;
   signedIn: true;
@@ -76,16 +80,33 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
   const [reload, setReload] = useState(0);
   const [busy, setBusy] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [favorites, setFavorites] = useState<WorkoutFavorite[]>();
+  const [favoritesError, setFavoritesError] = useState(false);
   const busyRef = useRef(false);
   const pending = useRef<Pending>(undefined);
   const prompted = useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
+    setFavoritesError(false);
     fetch(endpoint, { cache: "no-store", signal: controller.signal }).then(async (response) => {
       if (!response.ok) throw new Error("Library unavailable");
       setLibrary(await response.json());
     }).catch(() => { if (!controller.signal.aborted) setLoadError(true); });
+    fetch(favoritesEndpoint, { cache: "no-store", signal: controller.signal }).then(async (response) => {
+      if (!response.ok) throw new Error("Favorites unavailable");
+      const body = await response.json();
+      if (!body?.enabled || !body.signedIn) {
+        setFavorites([]);
+        return;
+      }
+      const parsed = parseFavoriteList(body.favorites);
+      if (!parsed) {
+        setFavoritesError(true);
+        return;
+      }
+      setFavorites(parsed);
+    }).catch(() => { if (!controller.signal.aborted) setFavoritesError(true); });
     return () => controller.abort();
   }, [reload]);
 
@@ -174,6 +195,8 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
         if (!current?.enabled || !current.signedIn) return current;
         return { ...current, workouts: current.workouts.map((value) => value.id === saved.id ? saved : value) };
       });
+      setFavorites((current) => current?.map((item) => item.kind === "saved" && item.workout.id === saved.id
+        ? { ...item, workout: saved } : item));
       setMessage(saved.isPublic ? `${saved.name} is public on the workouts page.` : `${saved.name} is private.`);
     } catch {
       setError("Couldn’t confirm that change. Please try again.");
@@ -207,6 +230,7 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
           canSave: current.savedLimit === null || savedCount < current.savedLimit,
         };
       });
+      setFavorites((current) => current?.filter((item) => item.kind !== "saved" || item.workout.id !== workout.id));
       setMessage(`Deleted ${workout.name}.`);
     } catch {
       setError("Couldn’t confirm the deletion. Please try again.");
@@ -214,6 +238,84 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
       busyRef.current = false;
       setBusy(false);
     }
+  }
+
+  function favoriteFor(workout: SavedWorkout) {
+    return favorites?.find((item) => item.kind === "saved" && item.workout.id === workout.id);
+  }
+
+  async function toggleFavorite(workout: SavedWorkout) {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    const existing = favoriteFor(workout);
+    try {
+      if (existing) {
+        const response = await fetch(`${favoritesEndpoint}?id=${encodeURIComponent(existing.id)}`, { method: "DELETE" });
+        if (!response.ok) {
+          const result = await response.json();
+          setError(result.error ?? "Couldn’t update that favorite. Please try again.");
+          return;
+        }
+        setFavorites((current) => current?.filter((item) => item.id !== existing.id));
+        setMessage(`Removed ${workout.name} from favorites.`);
+        return;
+      }
+      const response = await fetch(favoritesEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: crypto.randomUUID(), kind: "saved", workoutId: workout.id }),
+      });
+      const result = await response.json();
+      const saved = parseFavorite(result.favorite);
+      if (!response.ok || saved?.kind !== "saved") {
+        setError(result.error ?? "Couldn’t update that favorite. Please try again.");
+        return;
+      }
+      setFavorites((current) => [saved, ...(current ?? []).filter((item) => item.kind !== "saved" || item.workout.id !== workout.id)]);
+      setMessage(`Added ${workout.name} to favorites.`);
+    } catch {
+      setError("Couldn’t confirm that change. Please try again.");
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function removeFavorite(favorite: WorkoutFavorite) {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    const name = favorite.kind === "saved" ? favorite.workout.name : favorite.title;
+    try {
+      const response = await fetch(`${favoritesEndpoint}?id=${encodeURIComponent(favorite.id)}`, { method: "DELETE" });
+      if (!response.ok) {
+        const result = await response.json();
+        setError(result.error ?? "Couldn’t update that favorite. Please try again.");
+        return;
+      }
+      setFavorites((current) => current?.filter((item) => item.id !== favorite.id));
+      setMessage(`Removed ${name} from favorites.`);
+    } catch {
+      setError("Couldn’t confirm that change. Please try again.");
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+
+  function startAgain(favorite: Extract<WorkoutFavorite, { kind: "saved" }>) {
+    try {
+      writeQuickRepeat(sessionStorage, quickRepeatFromSaved(favorite.workout));
+    } catch {
+      setError("This browser couldn’t keep that workout long enough to start it.");
+      return;
+    }
+    router.push("/workout/run?repeat=saved");
   }
 
   function open(workout: SavedWorkout) {
@@ -239,7 +341,7 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
     <section className="workout-panel library-panel">
       {authNotice && <p className="workout-error" role="alert">{authNotice}</p>}
       <h2>Sign in to save workouts</h2>
-      <p>Your saved workouts are private. You can still train without an account.</p>
+      <p>Your saved workouts and favorites are private. You can still train without an account.</p>
       {fromBuilder && storage !== "saved" && storage !== "loading" && <p className="workout-error">This tab couldn’t keep your workout. Go back to the builder to keep training without signing in.</p>}
       <form className="library-actions" action="/auth/start" method="post">
         <input type="hidden" name="from" value={fromBuilder ? "builder" : "library"} />
@@ -275,6 +377,12 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
       </section>}
       {message && <p role="status" className="draft-notice">{message}</p>}
       {error && <p role="alert" className="workout-error">{error}</p>}
+      {favoritesError ? <section className="workout-panel library-panel" aria-labelledby="favorites">
+        <h2 id="favorites">Favorites</h2>
+        <p>Favorites are temporarily unavailable. Your saved workouts were not changed.</p>
+        <button className="workout-control" type="button" onClick={() => setReload((value) => value + 1)}>Retry</button>
+      </section> : favorites ? <WorkoutFavorites favorites={favorites} busy={busy} onStartSaved={startAgain} onRemove={(favorite) => void removeFavorite(favorite)} />
+        : <p className="draft-notice" role="status">Loading favorites…</p>}
       <section className="workout-panel library-panel" aria-labelledby="saved-workouts">
         <div className="library-heading">
           <h2 id="saved-workouts">Saved workouts</h2>
@@ -287,6 +395,9 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
           {library.workouts.map((workout) => <li key={workout.id}>
             <div><h3>{workout.name}</h3><p>{workout.isPublic ? "Public" : "Private"} · {describe(workout)}</p></div>
             <div className="library-actions">
+              <button type="button" className="workout-control" aria-pressed={!!favoriteFor(workout)} aria-label={favoriteFor(workout) ? `Remove ${workout.name} from favorites` : `Favorite ${workout.name}`} disabled={busy || !favorites} onClick={() => void toggleFavorite(workout)}>
+                {favoriteFor(workout) ? "Favorited" : "Favorite"}
+              </button>
               <button type="button" className="workout-control" disabled={busy} onClick={() => void setSharing(workout, workout.isPublic ? "private" : "public")}>
                 {workout.isPublic ? "Make private" : "Make public"}
               </button>

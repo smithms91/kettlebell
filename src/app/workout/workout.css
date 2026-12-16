@@ -182,7 +182,9 @@
 .library-save label { display: grid; gap: .3rem; flex: 1 1 12rem; font-size: .85rem; color: var(--muted); }
 .library-save input, .library-save select { min-width: 0; width: 100%; min-height: 3.25rem; padding: .55rem; color: var(--text); background: #1a1d17; border: 1px solid #5e654f; font: inherit; }
 .library-save label:last-of-type { flex-basis: 11rem; }
+#favorites { scroll-margin-top: 5.5rem; }
 .library-list { display: grid; gap: .6rem; padding: 0; margin: .9rem 0 0; list-style: none; }
+.library-list .button { min-height: 2.5rem; padding: .35rem .75rem; font-size: .82rem; }
 .library-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .45rem .8rem; padding: .65rem; border: 1px solid var(--line); background: #272b23; overflow-wrap: anywhere; }
 .library-list h3 { font-size: 1.25rem; }
 .library-actions button:disabled { opacity: .63; cursor: default; }

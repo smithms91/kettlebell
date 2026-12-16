@@ -4,7 +4,7 @@ import "../workout/workout.css";
 
 export const metadata: Metadata = {
   title: "My Workouts",
-  description: "Save and reopen your private kettlebell workouts.",
+  description: "Save workouts, keep favorites, and start a favorite again.",
 };
 
 export default async function MyWorkoutsPage({ searchParams }: { searchParams: Promise<{ from?: string; auth?: string }> }) {
@@ -15,7 +15,7 @@ export default async function MyWorkoutsPage({ searchParams }: { searchParams: P
         <div>
           <p className="eyebrow micro">Personal library</p>
           <h1>My Workouts<span className="accent">.</span></h1>
-          <p>Save workouts to your account and open them again whenever you’re signed in.</p>
+          <p>Save workouts to your account, favorite the ones you repeat, and start a favorite again in one tap.</p>
         </div>
       </header>
       <WorkoutLibrary fromBuilder={from === "builder"} authNotice={auth === "failed" ? "Sign-in didn’t finish. Nothing was saved to your account."

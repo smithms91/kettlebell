@@ -10,21 +10,23 @@ export const metadata: Metadata = {
 
 };
 
-export default async function RunWorkoutPage() {
+export default async function RunWorkoutPage({ searchParams }: { searchParams: Promise<{ repeat?: string }> }) {
   await connection();
+  const { repeat } = await searchParams;
   const exercises = (await getExerciseSource().list()).map(({ id, name }) => ({ id, name }));
+  const repeating = repeat === "saved";
 
   return (
     <div className="container interior-page workout-page player-page">
       <header className="page-intro workout-intro">
         <div>
-          <p className="eyebrow micro">Guest training / 02</p>
+          <p className="eyebrow micro">{repeating ? "Favorite" : "Guest training / 02"}</p>
           <h1>Workout timer<span className="accent">.</span></h1>
           <p>Your clock won’t start until you’re ready.</p>
         </div>
-        <span className="workout-mode-tag micro"><Timer size={18} aria-hidden="true" /> Custom session</span>
+        <span className="workout-mode-tag micro"><Timer size={18} aria-hidden="true" /> {repeating ? "Start again" : "Custom session"}</span>
       </header>
-      <CustomWorkoutPlayer exercises={exercises} />
+      <CustomWorkoutPlayer exercises={exercises} repeatSaved={repeating} />
     </div>
   );
 }
