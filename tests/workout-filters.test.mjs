@@ -71,6 +71,29 @@ test("workout links keep the search", () => {
   assert.equal(readCommunityWorkout({ workoutId: "not-an-id", publicId: "abc123def456" }), undefined);
   assert.deepEqual(readProfileWorkouts([
     { workoutId: "83fae452-cc92-467c-8a56-20481a113c3a", name: "  Leg day  ", email: "hidden@example.com" },
+    {
+      workoutId: "83fae452-cc92-467c-8a56-20481a113c3a",
+      name: "Swing minutes",
+      mode: "emom",
+      exerciseIds: [31],
+      targets: ["15 reps"],
+      ownerId: "hidden",
+    },
     { workoutId: "not-an-id", name: "Skip" },
-  ]), [{ workoutId: "83fae452-cc92-467c-8a56-20481a113c3a", name: "Leg day" }]);
+  ]), [
+    {
+      workoutId: "83fae452-cc92-467c-8a56-20481a113c3a",
+      name: "Leg day",
+      formatLabel: null,
+      exerciseIds: [],
+      targets: [],
+    },
+    {
+      workoutId: "83fae452-cc92-467c-8a56-20481a113c3a",
+      name: "Swing minutes",
+      formatLabel: "EMOM",
+      exerciseIds: [31],
+      targets: ["15 reps"],
+    },
+  ]);
 });
