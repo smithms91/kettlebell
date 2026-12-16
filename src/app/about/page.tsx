@@ -3,7 +3,7 @@ import { SiteInfoPage } from "@/components/site-info-page";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "What Iron & Intent is building for kettlebell training.",
+  description: "What KettleClub is building for kettlebell training.",
 };
 
 export default function AboutPage() {
@@ -11,7 +11,7 @@ export default function AboutPage() {
     <SiteInfoPage
       eyebrow="Company"
       title="About"
-      lead="Iron & Intent is a guest-first kettlebell library for finding movements and running focused sessions."
+      lead="KettleClub is a guest-first kettlebell library for finding movements and running focused sessions."
     >
       <section>
         <h2>The idea</h2>

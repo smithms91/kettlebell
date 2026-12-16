@@ -1,6 +1,6 @@
-# Iron & Intent
+# KettleClub
 
-Guest-first kettlebell workout app built with Next.js App Router and TypeScript. Iron & Intent is a working name.
+Guest-first kettlebell workout app built with Next.js App Router and TypeScript.
 
 ## Run locally
 

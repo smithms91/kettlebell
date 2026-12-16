@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Shared workout",
-  description: "A private Iron & Intent link to one workout. This is not a public profile.",
+  description: "A private KettleClub link to one workout. This is not a public profile.",
   robots: { index: false, follow: false },
 };
 

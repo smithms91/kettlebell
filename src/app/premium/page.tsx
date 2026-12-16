@@ -6,7 +6,7 @@ import { PremiumPreviewSwitch } from "@/components/premium-preview-switch";
 
 export const metadata: Metadata = {
   title: "Premium",
-  description: `Premium removes the ${freeSavedWorkoutLimit}-workout save cap. The rest of Iron & Intent stays free. Upgrade uses Stripe Checkout.`,
+  description: `Premium removes the ${freeSavedWorkoutLimit}-workout save cap. The rest of KettleClub stays free. Upgrade uses Stripe Checkout.`,
 };
 
 const checkoutNote = {

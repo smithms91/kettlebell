@@ -8,7 +8,7 @@ import "@fontsource-variable/oswald";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Iron & Intent — Kettlebell Training", template: "%s | Iron & Intent" },
+  title: { default: "KettleClub — Kettlebell Training", template: "%s | KettleClub" },
   description: "Straightforward kettlebell sessions you can browse and follow at your own pace.",
 };
 

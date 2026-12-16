@@ -22,7 +22,7 @@ export default async function HomePage() {
           </div>
           <div className="hero-visual" aria-hidden="true">
             <Image className="hero-image" src="/iron-bell.svg" alt="" fill preload sizes="(max-width: 720px) 100vw, 55vw" />
-            <span className="visual-top micro"><span>IRON &amp; INTENT</span><span>FIG. 01</span></span>
+            <span className="visual-top micro"><span>KettleClub</span><span>FIG. 01</span></span>
             <span className="visual-bottom micro"><span>Kettlebell / Cast iron</span><span>01 — 01</span></span>
           </div>
         </div>

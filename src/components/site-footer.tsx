@@ -44,7 +44,7 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="container footer-legal">
-        <p>© {year} Iron &amp; Intent. All rights reserved.</p>
+        <p>© {year} KettleClub. All rights reserved.</p>
         <Link href="/privacy">Privacy Policy</Link>
       </div>
     </footer>

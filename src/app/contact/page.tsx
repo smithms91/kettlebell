@@ -3,7 +3,7 @@ import { SiteInfoPage } from "@/components/site-info-page";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "How to reach the Iron & Intent team.",
+  description: "How to reach the KettleClub team.",
 };
 
 export default function ContactPage() {

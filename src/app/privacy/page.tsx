@@ -3,7 +3,7 @@ import { SiteInfoPage } from "@/components/site-info-page";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How Iron & Intent handles browsing, local drafts, and future account data.",
+  description: "How KettleClub handles browsing, local drafts, and future account data.",
 };
 
 export default function PrivacyPage() {
@@ -27,7 +27,7 @@ export default function PrivacyPage() {
       </section>
       <section>
         <h2>Contact</h2>
-        <p>Questions about this policy can go to the Contact page. Iron &amp; Intent is a working name for this kettlebell training library.</p>
+        <p>Questions about this policy can go to the Contact page. KettleClub is this kettlebell training library.</p>
       </section>
     </SiteInfoPage>
   );
