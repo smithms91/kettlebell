@@ -7,10 +7,10 @@ import {
   maxFavorites, parseFavoriteRequest, parseFavoriteRow, premadeDetail, toWorkoutFavorite, type FavoriteRow,
   type WorkoutFavorite,
 } from "@/workout/favorites";
-import { isWorkoutId, toSavedWorkout, type SavedWorkout } from "@/workout/saved-workout";
+import { isWorkoutId, savedWorkoutColumns, toSavedWorkout, type SavedWorkout } from "@/workout/saved-workout";
 
 const columns = "id,kind,saved_workout_id,premade_slug,created_at";
-const workoutColumns = "id,name,exercise_ids,exercise_targets,timer_mode,duration_seconds,work_seconds,rest_seconds,rounds,emom_pace,created_at,is_public";
+const workoutColumns = savedWorkoutColumns;
 const endedSessions = new Set(["session_not_found", "refresh_token_not_found", "refresh_token_already_used", "bad_jwt"]);
 
 type AccountClient = ReturnType<typeof accountClient>["supabase"];

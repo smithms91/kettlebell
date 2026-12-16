@@ -11,7 +11,7 @@ import { updateDraft, useWorkoutDraft } from "@/workout/draft-store";
 import { parseFavorite, parseFavoriteList, type WorkoutFavorite } from "@/workout/favorites";
 import { modeLabels } from "@/workout/mode-labels";
 import { quickRepeatFromSaved, writeQuickRepeat } from "@/workout/quick-repeat";
-import { maxSavedNameLength, parseSavedDraft, type SavedWorkout } from "@/workout/saved-workout";
+import { maxSavedDescriptionLength, maxSavedNameLength, parseSavedDescription, parseSavedDraft, type SavedWorkout } from "@/workout/saved-workout";
 import { formatRemaining } from "@/workout/timer";
 import { ShareLinkButton } from "@/components/share-link-button";
 import { UpgradePrompt } from "@/components/upgrade-prompt";
@@ -73,6 +73,7 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
   const { draft, storage } = useWorkoutDraft();
   const [library, setLibrary] = useState<Library>();
   const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
   const [visibility, setVisibility] = useState<"private" | "public">("private");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -119,18 +120,23 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const workout = parseSavedDraft(draft);
+    const savedDescription = parseSavedDescription(description);
     if (busyRef.current || !workout || !name.trim()) return;
+    if (savedDescription === undefined) {
+      setError("Keep the description to one short sentence, or leave it blank.");
+      return;
+    }
     busyRef.current = true;
     setBusy(true);
     setError("");
     setMessage("");
     try {
-      const signature = JSON.stringify({ name: name.trim(), draft: workout });
+      const signature = JSON.stringify({ name: name.trim(), description: savedDescription, draft: workout });
       pending.current = pendingSave(signature, pending.current);
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: pending.current.id, name: name.trim(), draft: workout, visibility }),
+        body: JSON.stringify({ id: pending.current.id, name: name.trim(), description: savedDescription, draft: workout, visibility }),
       });
       const result = await response.json();
       if (!response.ok) {
@@ -159,6 +165,7 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
           : current.savedCount + 1 < current.savedLimit),
       } : current);
       setName("");
+      setDescription("");
       setVisibility("private");
       setMessage(saved.isPublic
         ? `Saved ${saved.name}. It’s public on the workouts page.`
@@ -359,13 +366,16 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
       </div>
       {fromBuilder && <section className="workout-panel library-panel">
         <h2>Save workout</h2>
-        <p>Name this workout, then choose private or public. Private stays in My Workouts. Public appears on the workouts page with your display name, or your sign-in name if you haven’t set one.</p>
+        <p>Name this workout, add an optional short description, then choose private or public. Private stays in My Workouts. Public appears on the workouts page with your display name, or your sign-in name if you haven’t set one. Leave the description blank to show only the exercises.</p>
         {storage === "loading" ? <p role="status">Loading workout…</p>
           : !library.canSave ? <SaveCapPanel limit={library.freeSavedLimit} />
           : parseSavedDraft(draft) ? (
           <form className="library-actions library-save" onSubmit={save}>
             <label>Workout name<input required maxLength={maxSavedNameLength} value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Lower body A" /></label>
-            <label>Who can see it
+            <label className="library-description">Description
+              <input maxLength={maxSavedDescriptionLength} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Optional. One short sentence." autoComplete="off" />
+            </label>
+            <label className="library-visibility">Who can see it
               <select value={visibility} onChange={(event) => setVisibility(event.target.value === "public" ? "public" : "private")}>
                 <option value="private">Private</option>
                 <option value="public">Public</option>
@@ -393,7 +403,11 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
         {!library.canSave && !fromBuilder && <SaveCapPanel limit={library.freeSavedLimit} />}
         {library.workouts.length ? <ul className="library-list" role="list">
           {library.workouts.map((workout) => <li key={workout.id}>
-            <div><h3>{workout.name}</h3><p>{workout.isPublic ? "Public" : "Private"} · {describe(workout)}</p></div>
+            <div>
+              <h3>{workout.name}</h3>
+              <p>{workout.isPublic ? "Public" : "Private"} · {describe(workout)}</p>
+              {workout.description && <p>{workout.description}</p>}
+            </div>
             <div className="library-actions">
               <button type="button" className="workout-control" aria-pressed={!!favoriteFor(workout)} aria-label={favoriteFor(workout) ? `Remove ${workout.name} from favorites` : `Favorite ${workout.name}`} disabled={busy || !favorites} onClick={() => void toggleFavorite(workout)}>
                 {favoriteFor(workout) ? "Favorited" : "Favorite"}

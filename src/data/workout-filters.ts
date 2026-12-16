@@ -163,6 +163,11 @@ export function premadeHit(workout: Workout): WorkoutHit {
     body: facets.body,
     goals: facets.goals,
     sports: facets.sports,
+    formatLabel: workout.format,
+    movements: workout.movements.map((movement) => ({
+      name: movement.exercise.name,
+      target: movement.target,
+    })),
     search: normalize([
       workout.title, workout.summary, workout.focus, workout.level, workout.format,
       facets.aliases, movementText, "pre-made", "premade",
@@ -197,11 +202,12 @@ export function memberHit(workout: CommunityWorkout, catalog: ReadonlyMap<number
     target: workout.targets[index]?.trim() ?? "",
   }));
   const minutes = Math.max(1, Math.round(workout.durationSeconds / 60));
+  const description = typeof workout.description === "string" ? workout.description.trim() : "";
   return {
     key: `${workout.publicId}-${workout.workoutId}`,
     href: `/workouts/member/${workout.publicId}/${workout.workoutId}`,
     title: workout.name,
-    summary: movements.map((movement) => movement.target ? `${movement.name} ${movement.target}` : movement.name).join(", "),
+    summary: description,
     minutes,
     levelLabel: "",
     formatLabel: memberFormat(workout),
@@ -214,7 +220,7 @@ export function memberHit(workout: CommunityWorkout, catalog: ReadonlyMap<number
     authorName: workout.author ?? "Athlete",
     authorHref: profilePath(workout.publicId),
     search: normalize([
-      workout.name, workout.author ?? "", "user created", "member",
+      workout.name, description, workout.author ?? "", "user created", "member",
       ...names,
       ...matches.flatMap((exercise) => exercise.aliases ?? []),
       ...body.flatMap((tag) => [bodyLabels[tag], focusAliases[tag]]),

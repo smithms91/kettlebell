@@ -111,7 +111,12 @@ export function parseFavorite(value: unknown): WorkoutFavorite | undefined {
   const id = value.id.toLowerCase();
   if (value.kind === "saved") {
     if (!isRecord(value.workout)) return;
-    const fields = parseWorkoutRequest({ id: value.workout.id, name: value.workout.name, draft: value.workout.draft });
+    const fields = parseWorkoutRequest({
+      id: value.workout.id,
+      name: value.workout.name,
+      description: value.workout.description,
+      draft: value.workout.draft,
+    });
     const workoutCreatedAt = favoriteCreatedAt(value.workout.createdAt);
     if (!fields || !workoutCreatedAt) return;
     return {

@@ -9,9 +9,9 @@ import { accountClient, accountJson } from "@/auth/server";
 import { readBillingConfig } from "@/billing/config";
 import { canSaveAnotherWorkout, freeSavedWorkoutLimit, savedWorkoutLimit, type AccountPlan } from "@/billing/plan";
 import { isPlanPreviewAdmin, resolveAccountPlanWithPreview } from "@/billing/preview";
-import { isWorkoutId, parseWorkoutRequest, toSavedWorkout, type SavedWorkout } from "@/workout/saved-workout";
+import { isWorkoutId, parseSavedDescription, parseWorkoutRequest, savedWorkoutColumns, toSavedWorkout, type SavedWorkout } from "@/workout/saved-workout";
 
-const columns = "id,name,exercise_ids,exercise_targets,timer_mode,duration_seconds,work_seconds,rest_seconds,rounds,emom_pace,created_at,is_public";
+const columns = savedWorkoutColumns;
 
 const endedSessions = new Set(["session_not_found", "refresh_token_not_found", "refresh_token_already_used", "bad_jwt"]);
 
@@ -109,9 +109,12 @@ async function handle(request: NextRequest) {
   const visibility = payload && typeof payload === "object" && (payload as { visibility?: unknown }).visibility === "public"
     ? "public"
     : "private";
+  if (payload && typeof payload === "object" && parseSavedDescription((payload as { description?: unknown }).description) === undefined) {
+    return json({ error: "Keep the description to one short sentence, or leave it blank." }, 400);
+  }
   const workout = parseWorkoutRequest(payload);
   if (!workout) return json({ error: "Enter a workout name and make sure your timer and exercise order are valid." }, 400);
-  const { id, name, draft } = workout;
+  const { id, name, description, draft } = workout;
 
   async function alignVisibility(saved: SavedWorkout) {
     const owner = user;
@@ -131,7 +134,7 @@ async function handle(request: NextRequest) {
   }
 
   function sameWorkout(saved: SavedWorkout | undefined): saved is SavedWorkout {
-    return !!saved && saved.name === name && JSON.stringify(saved.draft) === JSON.stringify(draft);
+    return !!saved && saved.name === name && saved.description === description && JSON.stringify(saved.draft) === JSON.stringify(draft);
   }
 
   const { count, error: countError } = await supabase.from("saved_workouts").select("id", { count: "exact", head: true })
@@ -163,6 +166,7 @@ async function handle(request: NextRequest) {
   const { data, error } = await supabase.from("saved_workouts").insert({
     id,
     name,
+    description,
     exercise_ids: draft.exerciseIds,
     exercise_targets: draft.targets,
     timer_mode: draft.mode,

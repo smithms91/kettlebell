@@ -4,12 +4,16 @@ import {
 import { intervalSchedule, isIntervalSettings } from "./intervals.ts";
 
 export const maxSavedNameLength = 80;
+export const maxSavedDescriptionLength = 160;
 export const maxSavedExerciseCount = 256;
+export const savedWorkoutColumns = "id,name,description,exercise_ids,exercise_targets,timer_mode,duration_seconds,work_seconds,rest_seconds,rounds,emom_pace,created_at,is_public";
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const descriptionControls = /[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/;
 
 export type SavedWorkout = {
   id: string;
   name: string;
+  description: string;
   draft: WorkoutDraft;
   createdAt: string;
   isPublic: boolean;
@@ -47,12 +51,23 @@ export function parseSavedDraft(value: unknown): WorkoutDraft | undefined {
   };
 }
 
+/** Blank is allowed. A missing value stays blank. Anything else invalid is undefined. */
+export function parseSavedDescription(value: unknown): string | undefined {
+  if (value == null) return "";
+  if (typeof value !== "string") return;
+  const description = value.trim().replace(/\s+/g, " ");
+  if (!description) return "";
+  if ([...description].length > maxSavedDescriptionLength || descriptionControls.test(description)) return;
+  return description;
+}
+
 export function parseWorkoutRequest(value: unknown) {
   if (!isRecord(value) || !isWorkoutId(value.id) || typeof value.name !== "string") return;
   const name = value.name.trim();
+  const description = parseSavedDescription(value.description);
   const draft = parseSavedDraft(value.draft);
-  if (!name || name.length > maxSavedNameLength || /[\u0000-\u001f\u007f]/.test(name) || !draft) return;
-  return { id: value.id.toLowerCase(), name, draft };
+  if (description === undefined || !name || name.length > maxSavedNameLength || /[\u0000-\u001f\u007f]/.test(name) || !draft) return;
+  return { id: value.id.toLowerCase(), name, description, draft };
 }
 
 export function toSavedWorkout(row: unknown): SavedWorkout | undefined {
@@ -73,6 +88,8 @@ export function toSavedWorkout(row: unknown): SavedWorkout | undefined {
         : alignTargets(exerciseIds, undefined),
     },
   });
-  return fields && { ...fields, createdAt: row.created_at, isPublic: row.is_public === true };
+  const description = parseSavedDescription(row.description);
+  if (!fields || description === undefined) return;
+  return { ...fields, description, createdAt: row.created_at, isPublic: row.is_public === true };
 }
 

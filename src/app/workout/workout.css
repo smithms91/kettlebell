@@ -181,7 +181,8 @@
 .library-save { align-items: end; }
 .library-save label { display: grid; gap: .3rem; flex: 1 1 12rem; font-size: .85rem; color: var(--muted); }
 .library-save input, .library-save select { min-width: 0; width: 100%; min-height: 3.25rem; padding: .55rem; color: var(--text); background: #1a1d17; border: 1px solid #5e654f; font: inherit; }
-.library-save label:last-of-type { flex-basis: 11rem; }
+.library-save .library-description { flex-basis: 100%; }
+.library-save .library-visibility { flex-basis: 11rem; }
 #favorites { scroll-margin-top: 5.5rem; }
 .library-list { display: grid; gap: .6rem; padding: 0; margin: .9rem 0 0; list-style: none; }
 .library-list .button { min-height: 2.5rem; padding: .35rem .75rem; font-size: .82rem; }

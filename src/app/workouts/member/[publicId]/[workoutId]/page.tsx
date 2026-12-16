@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : undefined;
   return {
     title: workout?.name ?? "Workout",
-    description: workout?.author ? `${workout.name} by ${workout.author}.` : "A public kettlebell workout.",
+    description: workout?.description || (workout?.author ? `${workout.name} by ${workout.author}.` : "A public kettlebell workout."),
   };
 }
 
@@ -76,6 +76,7 @@ export default async function MemberWorkoutPage({ params }: Props) {
         <p className="eyebrow micro">User created</p>
         <h1>{workout.name}<span className="accent">.</span></h1>
         <p>Saved by <Link href={profilePath(workout.publicId)}>{author}</Link>.</p>
+        {workout.description && <p>{workout.description}</p>}
       </header>
       <StartSharedWorkout name={workout.name} sequence={sequence} plan={plan} draft={draft} repeatActions={false}>
         <section className="member-exercises" aria-labelledby="member-movements">

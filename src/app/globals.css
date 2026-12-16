@@ -399,7 +399,7 @@ svg { flex-shrink: 0; }
 }
 .card-art svg { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; opacity: .63; }
 .card-index { font: 620 3.3rem/1.15 var(--font-display); letter-spacing: -.045em; }
-.card-content { padding: .95rem 1rem 1.2rem; }
+.card-content { min-width: 0; padding: .95rem 1rem 1.2rem; }
 .card-content .card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; color: var(--muted); font-size: .78rem; font-weight: 650; }
 .card-meta span { margin-inline: .12rem; color: var(--subtle); }
 .card-content h3 { margin-block: .45rem; font-size: clamp(1.4rem, 2.4vw, 1.9rem); }
@@ -409,7 +409,15 @@ svg { flex-shrink: 0; }
 .card-content > p:last-child { color: var(--muted); font-size: .92rem; line-height: 1.5; }
 .card-content .card-author { position: relative; z-index: 1; color: var(--accent); text-decoration: underline; text-underline-offset: .16em; }
 .card-description p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.45; }
+.card-description .card-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.card-description .card-summary:not(:first-child) { margin-top: .35rem; }
 .card-description .card-format { margin-top: .28rem; color: var(--text); }
+.card-description p.card-more { margin-top: .35rem; color: var(--subtle); font-size: .82rem; font-weight: 650; }
 .card-movements {
   margin: .45rem 0 0;
   padding: 0 0 0 1.15rem;
@@ -418,7 +426,7 @@ svg { flex-shrink: 0; }
   font-size: .9rem;
   line-height: 1.45;
 }
-.card-movements li { display: list-item; margin: 0; padding: .08rem 0; }
+.card-movements li { display: list-item; min-width: 0; margin: 0; padding: .08rem 0; overflow-wrap: anywhere; }
 .card-movements li::marker { color: var(--subtle); }
 
 .interior-page { padding-top: clamp(2.5rem, 6vw, 5rem); }

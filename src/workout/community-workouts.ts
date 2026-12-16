@@ -1,5 +1,5 @@
 import { isPublicId } from "../auth/public-id.ts";
-import { isWorkoutId, parseSavedDraft } from "./saved-workout.ts";
+import { isWorkoutId, parseSavedDescription, parseSavedDraft } from "./saved-workout.ts";
 import type { WorkoutDraft } from "./draft";
 
 export type CommunityWorkout = {
@@ -7,6 +7,7 @@ export type CommunityWorkout = {
   publicId: string;
   author: string | null;
   name: string;
+  description: string;
   exerciseIds: number[];
   targets: string[];
   mode: WorkoutDraft["mode"];
@@ -62,6 +63,7 @@ export function readCommunityWorkout(value: unknown): CommunityWorkout | undefin
     publicId: value.publicId,
     author,
     name,
+    description: parseSavedDescription(value.description) ?? "",
     exerciseIds: [...draft.exerciseIds],
     targets: [...draft.targets],
     mode: draft.mode,

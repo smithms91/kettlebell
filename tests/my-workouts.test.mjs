@@ -5,7 +5,7 @@ import { maxDisplayNameLength, parseDisplayName } from "../src/auth/display-name
 import { browserOrigin, isSameOrigin, libraryPath, readAccountConfig } from "../src/auth/config.ts";
 import { canSaveAnotherWorkout, freeSavedWorkoutLimit, resolveAccountPlan, savedWorkoutLimit } from "../src/billing/plan.ts";
 import { defaultDraft } from "../src/workout/draft.ts";
-import { parseSavedDraft, parseWorkoutRequest, toSavedWorkout } from "../src/workout/saved-workout.ts";
+import { maxSavedDescriptionLength, parseSavedDraft, parseWorkoutRequest, toSavedWorkout } from "../src/workout/saved-workout.ts";
 
 const id = "820987e4-f48c-4a85-bb9b-0f3777140001";
 const env = { WORKOUT_AUTH_URL: "https://supabase.example", WORKOUT_AUTH_ORIGIN: "https://app.example",
@@ -102,7 +102,7 @@ test("a named save keeps ordered IDs and all timer settings", () => {
     durationSeconds: 90,
   };
   const parsed = parseWorkoutRequest({ id, name: "  Long Rest  ", draft });
-  assert.deepEqual(parsed, { id, name: "Long Rest", draft });
+  assert.deepEqual(parsed, { id, name: "Long Rest", description: "", draft });
   const created_at = "2026-12-06T02:00:00Z";
   assert.deepEqual(toSavedWorkout({
     id, name: "Long Rest", exercise_ids: [44, 5], exercise_targets: ["", ""], timer_mode: "intervals",
@@ -132,5 +132,17 @@ test("save validation rejects invalid snapshots and supports timer-only workouts
   assert.equal(parseSavedDraft({ ...withTargets, targets: [] }), undefined);
   for (const name of ["", "a".repeat(81), "bad\u0000name"]) assert.equal(parseWorkoutRequest({ id, name, draft: countdown }), undefined);
   assert.equal(parseWorkoutRequest({ id: "bad", name: "Test", draft: countdown }), undefined);
+  assert.equal(parseWorkoutRequest({ id, name: "Test", description: "  Slow and steady. ", draft: countdown })?.description, "Slow and steady.");
+  assert.equal(parseWorkoutRequest({ id, name: "Test", description: " \n ", draft: countdown })?.description, "");
+  assert.equal(parseWorkoutRequest({ id, name: "Test", description: "a".repeat(maxSavedDescriptionLength), draft: countdown })?.description.length, maxSavedDescriptionLength);
+  assert.equal(parseWorkoutRequest({ id, name: "Test", description: "a".repeat(maxSavedDescriptionLength + 1), draft: countdown }), undefined);
+  assert.equal(parseWorkoutRequest({ id, name: "Test", description: "bad\u0000text", draft: countdown }), undefined);
+  assert.equal(maxSavedDescriptionLength, 160);
+  const created_at = "2026-12-06T02:00:00Z";
+  assert.equal(toSavedWorkout({
+    id, name: "Described", exercise_ids: [], exercise_targets: [], timer_mode: "countdown",
+    duration_seconds: 1, work_seconds: 30, rest_seconds: 30, rounds: 1, emom_pace: "reps", created_at,
+    description: "  Hinge, then pull. ",
+  })?.description, "Hinge, then pull.");
 });
 

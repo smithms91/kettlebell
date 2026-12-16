@@ -2,6 +2,7 @@ import { ArrowUpRight, Clock3 } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { WorkoutSummary } from "@/data/workout-types";
+import { capCardMovements } from "@/workout/card-movements";
 
 const artwork = {
   "Full body": {
@@ -38,6 +39,8 @@ export function WorkoutCard({ workout, index, href, levelLabel, authorName, auth
 }) {
   const art = artwork[workout.focus];
   const level = levelLabel === "" ? undefined : (levelLabel ?? workout.level);
+  const summary = workout.summary.trim();
+  const capped = movements ? capCardMovements(movements) : undefined;
   return (
     <article className={`workout-card ${art.className}`}>
       <div className="card-art">
@@ -53,21 +56,25 @@ export function WorkoutCard({ workout, index, href, levelLabel, authorName, auth
           {level && <><span aria-hidden="true">/</span> {level}</>}
         </p>
         <h3><Link href={href ?? `/workouts/${workout.slug}`}>{workout.title}<ArrowUpRight size={20} aria-hidden="true" /></Link></h3>
-        {movements ? (
+        {capped ? (
           <div className="card-description">
             {authorName && authorHref && <p>By <Link href={authorHref} className="card-author">{authorName}</Link></p>}
+            {summary && <p className="card-summary">{summary}</p>}
             {formatLabel && <p className="card-format">{formatLabel}</p>}
-            {movements.length > 0 && (
+            {capped.shown.length > 0 && (
               <ul className="card-movements">
-                {movements.map((movement, movementIndex) => (
+                {capped.shown.map((movement, movementIndex) => (
                   <li key={`${movement.name}-${movementIndex}`}>
                     {movement.name}{movement.target ? ` · ${movement.target}` : ""}
                   </li>
                 ))}
               </ul>
             )}
+            {capped.hiddenCount > 0 && (
+              <p className="card-more">and {capped.hiddenCount} more {capped.hiddenCount === 1 ? "exercise" : "exercises"}</p>
+            )}
           </div>
-        ) : <p>{workout.summary}</p>}
+        ) : summary ? <p>{summary}</p> : null}
       </div>
     </article>
   );
