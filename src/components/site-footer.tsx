@@ -12,6 +12,7 @@ const company = [
   ["/about", "About"],
   ["/contact", "Contact"],
   ["/privacy", "Privacy Policy"],
+  ["/terms", "Terms"],
 ] as const;
 
 export function SiteFooter() {
@@ -45,7 +46,10 @@ export function SiteFooter() {
       </div>
       <div className="container footer-legal">
         <p>© {year} KettleClub. All rights reserved.</p>
-        <Link href="/privacy">Privacy Policy</Link>
+        <nav className="footer-legal-links" aria-label="Legal">
+          <Link href="/privacy">Privacy Policy</Link>
+          <Link href="/terms">Terms</Link>
+        </nav>
       </div>
     </footer>
   );

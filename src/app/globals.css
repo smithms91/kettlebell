@@ -282,6 +282,7 @@ svg { flex-shrink: 0; }
   font-size: .84rem;
 }
 .footer-legal a { color: var(--muted); font-weight: 650; }
+.footer-legal-links { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; }
 .info-page { padding-top: clamp(2rem, 5vw, 3.5rem); padding-bottom: 2rem; }
 .info-page .page-intro { max-width: 40rem; margin-bottom: 1.75rem; }
 .info-hero {
@@ -303,6 +304,8 @@ svg { flex-shrink: 0; }
 .info-copy section { padding: 1rem 0; border-top: 1px solid var(--line); }
 .info-copy h2 { margin-bottom: .45rem; font-size: clamp(1.35rem, 2.4vw, 1.8rem); }
 .info-copy p { color: var(--muted); }
+.info-copy a { color: var(--text); font-weight: 650; text-decoration: underline; text-underline-offset: .18em; }
+.info-copy a:hover { color: var(--accent); }
 .account-panel {
   max-width: 36rem;
   padding: clamp(1rem, 2.5vw, 1.5rem);
