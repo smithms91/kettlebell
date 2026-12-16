@@ -34,21 +34,32 @@ test("stills attach only to exercises that have a photo", () => {
     ["renegade-row", "/exercises/renegade-row.jpg"],
     ["upright-row", "/exercises/upright-row.jpg"],
     ["biceps-curl", "/exercises/biceps-curl.jpg"],
+    ["turkish-get-up", "/exercises/turkish-get-up.jpg"],
     ["windmill", "/exercises/windmill.jpg"],
     ["russian-twist", "/exercises/russian-twist.jpg"],
+    ["halo", "/exercises/halo.jpg"],
     ["sit-up", "/exercises/sit-up.jpg"],
+    ["dead-bug", "/exercises/dead-bug.jpg"],
     ["plank-pull-through", "/exercises/plank-pull-through.jpg"],
     ["suitcase-carry", "/exercises/suitcase-carry.jpg"],
     ["double-front-rack-carry", "/exercises/double-front-rack-carry.jpg"],
     ["overhead-carry", "/exercises/overhead-carry.jpg"],
     ["two-hand-swing", "/exercises/two-hand-swing.jpg"],
+    ["single-arm-swing", "/exercises/single-arm-swing.jpg"],
+    ["alternating-swing", "/exercises/alternating-swing.jpg"],
+    ["clean", "/exercises/clean.jpg"],
+    ["single-arm-snatch", "/exercises/single-arm-snatch.jpg"],
+    ["clean-and-press", "/exercises/clean-and-press.jpg"],
+    ["double-kb-clean", "/exercises/double-kb-clean.jpg"],
+    ["thruster", "/exercises/thruster.jpg"],
+    ["high-pull", "/exercises/high-pull.jpg"],
+    ["burpee-to-deadlift", "/exercises/burpee-to-deadlift.jpg"],
   ]);
 });
 
 test("an unfamiliar slug can still match the reserved source id", () => {
   assert.equal(exerciseStill({ id: 4, slug: "deadlift" })?.src, "/exercises/kettlebell-deadlift.jpg");
-  assert.equal(exerciseStill({ id: 99, slug: "halo" }), undefined);
-  assert.equal(exerciseStill({ id: 21, slug: "turkish-get-up" }), undefined);
-  assert.equal(exerciseStill({ id: 24, slug: "halo" }), undefined);
-  assert.equal(exerciseStill({ id: 26, slug: "dead-bug" }), undefined);
+  assert.equal(exerciseStill({ id: 99, slug: "figure-eight" }), undefined);
+  assert.equal(exerciseStill({ id: 41, slug: "lateral-lunge" }), undefined);
+  assert.equal(exerciseStill({ id: 46, slug: "around-the-body-pass" }), undefined);
 });
