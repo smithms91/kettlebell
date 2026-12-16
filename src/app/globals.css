@@ -436,6 +436,10 @@ svg { flex-shrink: 0; }
 .detail-intro { margin-bottom: 1.8rem; }
 .detail-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 2.6rem; border: 1px solid var(--line); background: var(--panel); }
 .detail-stats > div { min-width: 0; padding: .8rem 1.1rem; }
+.detail-stats > div:has(> .profile-stat) { padding: 0; }
+.profile-stat { display: block; height: 100%; padding: .8rem 1.1rem; color: inherit; text-decoration: none; }
+.profile-stat:hover dt, .profile-stat:focus-visible dt { color: var(--accent); }
+.profile-stat dd { text-decoration: underline; text-underline-offset: .14em; }
 .detail-stats > div + div { border-left: 1px solid var(--line); }
 .detail-stats dt { display: flex; align-items: center; gap: .35rem; color: var(--muted); font-size: .8rem; }
 .detail-stats dt svg { color: var(--accent); }
@@ -465,6 +469,11 @@ svg { flex-shrink: 0; }
 .profile-share-button { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
 .profile-share-button:hover { border-color: var(--accent); color: var(--accent); }
 .profile-share-note { position: absolute; z-index: 1; top: calc(100% + .35rem); right: 0; margin: 0; white-space: nowrap; color: var(--text); font-size: .82rem; }
+.profile-people { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+.profile-person { display: flex; align-items: center; gap: .75rem; min-width: 0; padding: .65rem .8rem; border: 1px solid var(--line); background: var(--panel); color: inherit; text-decoration: none; }
+.profile-person:hover .profile-person-name, .profile-person:focus-visible .profile-person-name { color: var(--accent); }
+.profile-person .profile-avatar, .profile-person .profile-avatar-fallback { width: 2.75rem; height: 2.75rem; font-size: 1.05rem; }
+.profile-person-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; font-size: 1.05rem; }
 .profile-recent-section { margin-top: 1.6rem; }
 .profile-recent-section h2 { margin-bottom: .8rem; font-size: 1.6rem; }
 .profile-recent { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
@@ -620,6 +629,7 @@ svg { flex-shrink: 0; }
   .guide-actions { order: 3; margin-top: 0; }
   .detail-stats { margin-bottom: 1.55rem; }
   .detail-stats > div { padding: .55rem .45rem; }
+  .profile-stat { padding: .55rem .45rem; }
   .premium-cta { margin-top: 3.2rem; }
   .site-footer { margin-top: 1.8rem; }
   .footer-shell { padding-block: 1.6rem 1.1rem; }

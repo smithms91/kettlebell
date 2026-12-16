@@ -13,3 +13,11 @@ export function newPublicId() {
 export function profilePath(publicId: string) {
   return `/profile/${publicId}`;
 }
+
+export function profileFollowersPath(publicId: string) {
+  return `/profile/${publicId}/followers`;
+}
+
+export function profileFollowingPath(publicId: string) {
+  return `/profile/${publicId}/following`;
+}

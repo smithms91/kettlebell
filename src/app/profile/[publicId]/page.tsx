@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadProfileWorkouts } from "@/auth/load-community-workouts";
 import { getExerciseSource } from "@/data/exercises";
-import { profilePath } from "@/auth/public-id";
+import { profileFollowersPath, profileFollowingPath, profilePath } from "@/auth/public-id";
 import { ProfileFollow, ProfileHeading, ProfileShare } from "@/components/profile-follow";
 import { ProfileMembership } from "@/components/profile-membership";
 import { loadPublicProfile } from "@/auth/load-public-profile";
@@ -65,15 +65,19 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
       <ProfileFollow publicId={profile.publicId} />
       <dl className="detail-stats">
         <div>
-          <dt>Followers</dt>
-          <dd>{profile.followers.toLocaleString("en-US")}</dd>
+          <Link className="profile-stat" href={profileFollowersPath(profile.publicId)}>
+            <dt>Followers</dt>
+            <dd>{profile.followers.toLocaleString("en-US")}</dd>
+          </Link>
         </div>
         <div>
-          <dt>Following</dt>
-          <dd>{profile.following.toLocaleString("en-US")}</dd>
+          <Link className="profile-stat" href={profileFollowingPath(profile.publicId)}>
+            <dt>Following</dt>
+            <dd>{profile.following.toLocaleString("en-US")}</dd>
+          </Link>
         </div>
         <div>
-          <dt>Completed</dt>
+          <dt>Workouts</dt>
           <dd>{profile.completed.toLocaleString("en-US")}</dd>
         </div>
       </dl>

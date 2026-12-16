@@ -31,6 +31,30 @@ function httpsAvatar(value: unknown) {
   return url?.protocol === "https:" && !url.username && !url.password ? url.href : null;
 }
 
+export type PublicPerson = {
+  publicId: string;
+  displayName: string | null;
+  avatarUrl: string | null;
+};
+
+/** People on a public followers or following list. Account ids and emails are not part of this payload. */
+export function readProfilePeople(value: unknown): PublicPerson[] {
+  if (!Array.isArray(value)) return [];
+  const people: PublicPerson[] = [];
+  for (const item of value) {
+    if (!record(item) || !isPublicId(item.publicId)) continue;
+    const rawName = typeof item.displayName === "string" ? item.displayName.trim() : "";
+    if (rawName.length > 80 || /[\u0000-\u001f\u007f]/.test(rawName)) continue;
+    people.push({
+      publicId: item.publicId,
+      displayName: rawName || null,
+      avatarUrl: httpsAvatar(item.avatarUrl),
+    });
+    if (people.length === 200) break;
+  }
+  return people;
+}
+
 /** Keeps only the public profile fields. Saved workouts and drafts are not part of this payload. */
 export function readPublicProfile(value: unknown): PublicProfile | undefined {
   if (!record(value)) return;

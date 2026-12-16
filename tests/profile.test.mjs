@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isPublicId, newPublicId, profilePath } from "../src/auth/public-id.ts";
+import { isPublicId, newPublicId, profileFollowersPath, profileFollowingPath, profilePath } from "../src/auth/public-id.ts";
 import { parseSessionLog } from "../src/workout/history.ts";
 import { formatProfileDuration, tallySession } from "../src/workout/profile-totals.ts";
-import { readPublicProfile } from "../src/workout/public-profile.ts";
+import { readProfilePeople, readPublicProfile } from "../src/workout/public-profile.ts";
 
 const clientId = "820987e4-f48c-4a85-bb9b-0f3777140001";
 
@@ -14,6 +14,8 @@ test("public profile links use a 12 character id", () => {
   const id = newPublicId();
   assert.equal(isPublicId(id), true);
   assert.equal(profilePath(id), `/profile/${id}`);
+  assert.equal(profileFollowersPath(id), `/profile/${id}/followers`);
+  assert.equal(profileFollowingPath(id), `/profile/${id}/following`);
 });
 
 test("completed workout totals count reps and skip volume without weight", () => {
@@ -65,6 +67,12 @@ test("a public profile payload leaves out private account fields", () => {
   assert.equal("owner_id" in profile, false);
   assert.equal(readPublicProfile({ publicId: "not-a-profile" }), undefined);
   assert.equal(readPublicProfile({ ...profile, avatarUrl: "http://example.com/a.png" }).avatarUrl, null);
+  const people = readProfilePeople([
+    { publicId: "abc123def456", displayName: " Mira Hale ", avatarUrl: "https://example.com/a.png", email: "hidden@example.com" },
+    { publicId: "not-an-id", displayName: "Skip" },
+  ]);
+  assert.deepEqual(people, [{ publicId: "abc123def456", displayName: "Mira Hale", avatarUrl: "https://example.com/a.png" }]);
+  assert.equal("email" in people[0], false);
 });
 
 test("session logs keep targets aligned with the exercises", () => {
