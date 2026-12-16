@@ -406,23 +406,15 @@ svg { flex-shrink: 0; }
 .card-description p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.45; }
 .card-description .card-format { margin-top: .28rem; color: var(--text); }
 .card-movements {
-  display: grid;
-  gap: .28rem .9rem;
-  margin: .5rem 0 0;
-  padding: 0;
-  list-style: none;
+  margin: .45rem 0 0;
+  padding: 0 0 0 1.15rem;
+  list-style: disc;
   color: var(--muted);
-  font-size: .88rem;
-  line-height: 1.35;
+  font-size: .9rem;
+  line-height: 1.45;
 }
-.card-movements li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem .45rem; min-width: 0; }
-.card-movements li span:first-child { overflow-wrap: anywhere; }
-.card-movement-target { color: var(--text); }
-.card-movements-split {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(var(--movement-rows), auto);
-  grid-auto-flow: column;
-}
+.card-movements li { display: list-item; margin: 0; padding: .08rem 0; }
+.card-movements li::marker { color: var(--subtle); }
 
 .interior-page { padding-top: clamp(2.5rem, 6vw, 5rem); }
 .page-intro { max-width: 47rem; margin-bottom: 2.4rem; }
@@ -482,10 +474,9 @@ svg { flex-shrink: 0; }
 .profile-workout-name { font-weight: 680; }
 .profile-workout:hover .profile-workout-name, .profile-workout:focus-visible .profile-workout-name { color: var(--accent); }
 .profile-workout-format { color: var(--muted); font-size: .82rem; }
-.profile-workout-moves { display: grid; gap: .18rem .85rem; margin: .15rem 0 0; padding: 0; list-style: none; color: var(--muted); font-size: .9rem; line-height: 1.35; }
-.profile-workout-moves-split { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--movement-rows), auto); grid-auto-flow: column; }
-.profile-recent .profile-workout-moves li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem .45rem; margin: 0; padding: 0; border: 0; background: transparent; }
-.profile-recent .profile-workout-moves li span:last-child:not(:only-child) { color: var(--text); }
+.profile-workout-moves { margin: .2rem 0 0; padding: 0 0 0 1.15rem; list-style: disc; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+.profile-recent .profile-workout-moves li { display: list-item; width: auto; margin: 0; padding: .08rem 0; border: 0; background: transparent; color: var(--muted); font-size: .9rem; }
+.profile-recent .profile-workout-moves li::marker { color: var(--subtle); }
 .profile-recent time, .profile-recent li span:nth-child(2) { color: var(--muted); }
 .sample-start { display: grid; gap: .75rem; margin-bottom: 2rem; }
 .sample-start-actions { display: flex; flex-wrap: wrap; align-items: start; gap: .75rem 1rem; }

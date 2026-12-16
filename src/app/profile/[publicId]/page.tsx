@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { loadProfileWorkouts } from "@/auth/load-community-workouts";
 import { getExerciseSource } from "@/data/exercises";
 import { profilePath } from "@/auth/public-id";
-import type { CSSProperties } from "react";
 import { ProfileFollow, ProfileHeading, ProfileShare } from "@/components/profile-follow";
 import { ProfileMembership } from "@/components/profile-membership";
 import { loadPublicProfile } from "@/auth/load-public-profile";
@@ -94,30 +93,23 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
         <h2 id="public-workouts">Public workouts</h2>
         {publicWorkouts.length ? (
           <ul className="profile-recent">
-            {publicWorkouts.map((workout) => {
-              const split = workout.exerciseIds.length > 10;
-              const movementStyle = split
-                ? { "--movement-rows": String(Math.ceil(workout.exerciseIds.length / 2)) } as CSSProperties
-                : undefined;
-              return (
-                <li key={workout.workoutId}>
-                  <Link className="profile-workout" href={`/workouts/member/${profile.publicId}/${workout.workoutId}`}>
-                    <span className="profile-workout-name">{workout.name}</span>
-                    {workout.formatLabel && <span className="profile-workout-format">{workout.formatLabel}</span>}
-                    {workout.exerciseIds.length > 0 && (
-                      <ul className={split ? "profile-workout-moves profile-workout-moves-split" : "profile-workout-moves"} style={movementStyle}>
-                        {workout.exerciseIds.map((id, index) => (
-                          <li key={`${id}-${index}`}>
-                            <span>{exerciseNames.get(id) ?? "Movement"}</span>
-                            {workout.targets[index] && <span>{workout.targets[index]}</span>}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </Link>
-                </li>
-              );
-            })}
+            {publicWorkouts.map((workout) => (
+              <li key={workout.workoutId}>
+                <Link className="profile-workout" href={`/workouts/member/${profile.publicId}/${workout.workoutId}`}>
+                  <span className="profile-workout-name">{workout.name}</span>
+                  {workout.formatLabel && <span className="profile-workout-format">{workout.formatLabel}</span>}
+                  {workout.exerciseIds.length > 0 && (
+                    <ul className="profile-workout-moves">
+                      {workout.exerciseIds.map((id, index) => (
+                        <li key={`${id}-${index}`}>
+                          {exerciseNames.get(id) ?? "Movement"}{workout.targets[index] ? ` · ${workout.targets[index]}` : ""}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </Link>
+              </li>
+            ))}
           </ul>
         ) : <p>No public workouts yet.</p>}
       </section>

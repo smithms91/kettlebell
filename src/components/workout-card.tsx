@@ -1,6 +1,6 @@
 import { ArrowUpRight, Clock3 } from "lucide-react";
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { WorkoutSummary } from "@/data/workout-types";
 
 const artwork = {
@@ -38,10 +38,6 @@ export function WorkoutCard({ workout, index, href, levelLabel, authorName, auth
 }) {
   const art = artwork[workout.focus];
   const level = levelLabel === "" ? undefined : (levelLabel ?? workout.level);
-  const split = (movements?.length ?? 0) > 10;
-  const movementStyle = split
-    ? { "--movement-rows": String(Math.ceil((movements?.length ?? 0) / 2)) } as CSSProperties
-    : undefined;
   return (
     <article className={`workout-card ${art.className}`}>
       <div className="card-art">
@@ -62,11 +58,10 @@ export function WorkoutCard({ workout, index, href, levelLabel, authorName, auth
             {authorName && authorHref && <p>By <Link href={authorHref} className="card-author">{authorName}</Link></p>}
             {formatLabel && <p className="card-format">{formatLabel}</p>}
             {movements.length > 0 && (
-              <ul className={split ? "card-movements card-movements-split" : "card-movements"} style={movementStyle}>
+              <ul className="card-movements">
                 {movements.map((movement, movementIndex) => (
                   <li key={`${movement.name}-${movementIndex}`}>
-                    <span>{movement.name}</span>
-                    {movement.target && <span className="card-movement-target">{movement.target}</span>}
+                    {movement.name}{movement.target ? ` · ${movement.target}` : ""}
                   </li>
                 ))}
               </ul>
