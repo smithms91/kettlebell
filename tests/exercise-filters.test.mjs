@@ -24,7 +24,11 @@ test("near-duplicate candidates retain distinct IDs and do not receive invented 
   const nearDuplicates = exercises.filter(({ id }) => id === 5 || id === 44);
   assert.deepEqual(nearDuplicates.map(({ slug }) => slug), ["single-leg-romanian-deadlift", "single-leg-deadlift"]);
   assert.ok(nearDuplicates.every(({ cues, source }) => !cues && !source.keep && !source.notes));
-  assert.equal(exercises.filter(({ cues }) => cues).length, 12);
+  assert.equal(exercises.filter(({ cues }) => cues).length, 13);
+  assert.equal(
+    exercises.find(({ id }) => id === 26)?.cues,
+    "One leg goes down and the arms go overhead, then back up is 1 rep. Swap legs on the next reps. The still shows both hands on the bell and both feet up.",
+  );
   assert.deepEqual(exercises[4].source.activityTags, ["Golf", "hockey", "figure skating", "skiing", "running"]);
   assert.ok(matches({ query: "figure skating" }).includes("single-leg-romanian-deadlift"));
 });

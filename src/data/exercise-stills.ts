@@ -30,7 +30,7 @@ const stills = [
   { id: 23, slug: "russian-twist", src: "/exercises/russian-twist.jpg", alt: "Seated twist with a kettlebell held at the hip" },
   { id: 24, slug: "halo", src: "/exercises/halo.jpg", alt: "Halo with the kettlebell behind the head" },
   { id: 25, slug: "sit-up", src: "/exercises/sit-up.jpg", alt: "Sit-up with a kettlebell held at the chest" },
-  { id: 26, slug: "dead-bug", src: "/exercises/dead-bug.jpg", alt: "Dead bug with one arm holding a kettlebell up and the opposite leg raised" },
+  { id: 26, slug: "dead-bug", src: "/exercises/dead-bug.jpg", alt: "Dead bug curled up with both hands on one kettlebell over the chest and both feet up" },
   { id: 27, slug: "plank-pull-through", src: "/exercises/plank-pull-through.jpg", alt: "Plank while dragging a kettlebell under the chest" },
   { id: 28, slug: "suitcase-carry", src: "/exercises/suitcase-carry.jpg", alt: "Walking with one kettlebell at the side" },
   { id: 29, slug: "double-front-rack-carry", src: "/exercises/double-front-rack-carry.jpg", alt: "Walking with a kettlebell racked at each shoulder" },

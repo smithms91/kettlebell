@@ -75,7 +75,7 @@ const exercises = {
   deadBug: {
     slug: "dead-bug",
     name: "Dead bug",
-    cues: "Lie on your back with the bell pressed lightly above your chest or held by the horns. Extend opposite arm and leg while keeping your low back gently pressed into the floor, then switch sides.",
+    cues: "One leg goes down and the arms go overhead, then back up is 1 rep. Swap legs on the next reps. The still shows both hands on the bell and both feet up.",
     primaryMuscles: ["Deep core", "Abdominals"],
     secondaryMuscles: ["Hip flexors", "Shoulders"],
   },

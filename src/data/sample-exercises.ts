@@ -102,6 +102,15 @@ export const sampleExercises = {
     id: 41,
     cues: "Hold one bell at your chest and step to one side. Bend the knee on the stepping leg and send that hip back. Keep the other leg long, then push through the stepping foot to return.",
   },
+  deadBug: {
+    slug: "dead-bug",
+    name: "Dead Bug",
+    aliases: [],
+    summary: "One leg goes down and the arms go overhead, then back up is 1 rep. Swap legs on the next reps. The still shows both hands on the bell and both feet up.",
+    pattern: "brace", bodyFocus: ["core"],
+    id: 26,
+    cues: "One leg goes down and the arms go overhead, then back up is 1 rep. Swap legs on the next reps. The still shows both hands on the bell and both feet up.",
+  },
   farmer: {
     slug: "farmers-carry",
     name: "Farmer’s carry",
