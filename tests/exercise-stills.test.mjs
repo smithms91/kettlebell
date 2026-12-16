@@ -7,7 +7,7 @@ import { sampleExercises } from "../src/data/sample-exercises.ts";
 
 const fixtures = new Map(Object.values(sampleExercises).map((exercise) => [exercise.id, exercise]));
 
-test("stills attach only to the first sixteen catalog exercises", () => {
+test("stills attach only to exercises that have a photo", () => {
   const attached = exerciseReviewRows.flatMap((row) => {
     const info = candidateInfo(row, fixtures.get(row.id));
     const still = exerciseStill(info);
@@ -30,10 +30,25 @@ test("stills attach only to the first sixteen catalog exercises", () => {
     ["single-arm-floor-press", "/exercises/single-arm-floor-press.jpg"],
     ["bent-over-row", "/exercises/bent-over-row.jpg"],
     ["single-arm-row", "/exercises/single-arm-row.jpg"],
+    ["gorilla-row", "/exercises/gorilla-row.jpg"],
+    ["renegade-row", "/exercises/renegade-row.jpg"],
+    ["upright-row", "/exercises/upright-row.jpg"],
+    ["biceps-curl", "/exercises/biceps-curl.jpg"],
+    ["windmill", "/exercises/windmill.jpg"],
+    ["russian-twist", "/exercises/russian-twist.jpg"],
+    ["sit-up", "/exercises/sit-up.jpg"],
+    ["plank-pull-through", "/exercises/plank-pull-through.jpg"],
+    ["suitcase-carry", "/exercises/suitcase-carry.jpg"],
+    ["double-front-rack-carry", "/exercises/double-front-rack-carry.jpg"],
+    ["overhead-carry", "/exercises/overhead-carry.jpg"],
+    ["two-hand-swing", "/exercises/two-hand-swing.jpg"],
   ]);
 });
 
 test("an unfamiliar slug can still match the reserved source id", () => {
   assert.equal(exerciseStill({ id: 4, slug: "deadlift" })?.src, "/exercises/kettlebell-deadlift.jpg");
-  assert.equal(exerciseStill({ id: 99, slug: "two-hand-swing" }), undefined);
+  assert.equal(exerciseStill({ id: 99, slug: "halo" }), undefined);
+  assert.equal(exerciseStill({ id: 21, slug: "turkish-get-up" }), undefined);
+  assert.equal(exerciseStill({ id: 24, slug: "halo" }), undefined);
+  assert.equal(exerciseStill({ id: 26, slug: "dead-bug" }), undefined);
 });

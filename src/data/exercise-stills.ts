@@ -21,6 +21,18 @@ const stills = [
   { id: 14, slug: "single-arm-floor-press", src: "/exercises/single-arm-floor-press.jpg", alt: "One kettlebell pressed up from the floor" },
   { id: 15, slug: "bent-over-row", src: "/exercises/bent-over-row.jpg", alt: "Bent-over row with a kettlebell in each hand" },
   { id: 16, slug: "single-arm-row", src: "/exercises/single-arm-row.jpg", alt: "Single-arm row with the free hand braced on the front leg" },
+  { id: 17, slug: "gorilla-row", src: "/exercises/gorilla-row.jpg", alt: "Gorilla row with one kettlebell on the floor and the other pulled up" },
+  { id: 18, slug: "renegade-row", src: "/exercises/renegade-row.jpg", alt: "Plank row with one kettlebell lifted and the other hand on a kettlebell" },
+  { id: 19, slug: "upright-row", src: "/exercises/upright-row.jpg", alt: "Upright row with the kettlebell pulled to the upper chest" },
+  { id: 20, slug: "biceps-curl", src: "/exercises/biceps-curl.jpg", alt: "Curl with a kettlebell in each hand at shoulder height" },
+  { id: 22, slug: "windmill", src: "/exercises/windmill.jpg", alt: "Windmill with one kettlebell overhead and the other hand at the ankle" },
+  { id: 23, slug: "russian-twist", src: "/exercises/russian-twist.jpg", alt: "Seated twist with a kettlebell held at the hip" },
+  { id: 25, slug: "sit-up", src: "/exercises/sit-up.jpg", alt: "Sit-up with a kettlebell held at the chest" },
+  { id: 27, slug: "plank-pull-through", src: "/exercises/plank-pull-through.jpg", alt: "Plank while dragging a kettlebell under the chest" },
+  { id: 28, slug: "suitcase-carry", src: "/exercises/suitcase-carry.jpg", alt: "Walking with one kettlebell at the side" },
+  { id: 29, slug: "double-front-rack-carry", src: "/exercises/double-front-rack-carry.jpg", alt: "Walking with a kettlebell racked at each shoulder" },
+  { id: 30, slug: "overhead-carry", src: "/exercises/overhead-carry.jpg", alt: "Walking with one kettlebell locked overhead" },
+  { id: 31, slug: "two-hand-swing", src: "/exercises/two-hand-swing.jpg", alt: "Two-hand swing with the kettlebell floating at chest height" },
 ] as const satisfies readonly { id: number; slug: string; src: string; alt: string }[];
 
 const bySlug = new Map<string, ExerciseStill>(stills.map(({ slug, src, alt }) => [slug, { src, alt }]));
