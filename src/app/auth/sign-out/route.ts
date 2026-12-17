@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { browserOrigin, isSameOrigin, pageAfterSignOut, readAccountConfig, safeReturnPath } from "@/auth/config";
+import { browserOrigin, isSameOrigin, pageAfterSignOut, readAccountConfig } from "@/auth/config";
 import { accountClient, accountJson } from "@/auth/server";
 
 export async function POST(request: NextRequest) {
