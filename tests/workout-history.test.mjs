@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseSessionLog, toHistorySession } from "../src/workout/history.ts";
+import { parseSessionLog, readPendingSession, toHistorySession, withResumeSession } from "../src/workout/history.ts";
 
 const clientId = "820987e4-f48c-4a85-bb9b-0f3777140001";
 
@@ -52,4 +52,15 @@ test("history rejects public visibility tricks and invalid timers", () => {
   }));
   assert.equal(stopwatch.mode, "stopwatch");
   assert.equal(stopwatch.exerciseIds.length, 0);
+});
+
+test("a pending session round-trips only as a real history log", () => {
+  const parsed = parseSessionLog(log());
+  assert.deepEqual(readPendingSession(JSON.stringify(parsed)), parsed);
+  assert.equal(readPendingSession("{\"clientId\":\"nope\"}"), undefined);
+  assert.equal(readPendingSession("not json"), undefined);
+  assert.equal(readPendingSession(null), undefined);
+  assert.equal(withResumeSession("/workout/run/the-foundation", false), "/workout/run/the-foundation");
+  assert.equal(withResumeSession("/workout/run/the-foundation", true), "/workout/run/the-foundation?resumeSession=1");
+  assert.equal(withResumeSession("/workout/run/the-foundation?repeat=saved", true), "/workout/run/the-foundation?repeat=saved&resumeSession=1");
 });

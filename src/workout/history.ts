@@ -1,6 +1,10 @@
+import { safeReturnPath } from "../auth/config.ts";
 import { normalizeTarget } from "./draft.ts";
 import { defaultIntervals } from "./intervals.ts";
 import { isWorkoutId } from "./saved-workout.ts";
+
+export const pendingSessionStorageKey = "kettlebell-pending-session";
+export const resumeSessionParam = "resumeSession";
 
 export const maxHistoryNameLength = 80;
 export const maxExerciseNameLength = 120;
@@ -163,6 +167,25 @@ export function parseSessionLog(value: unknown): SessionLog | undefined {
     outcome,
     elapsedSeconds,
   };
+}
+
+export function readPendingSession(raw: string | null): SessionLog | undefined {
+  if (!raw) return;
+  try {
+    return parseSessionLog(JSON.parse(raw));
+  } catch {
+    return;
+  }
+}
+
+/** Keep the current page after sign-in when a finished session is waiting on this tab. */
+export function withResumeSession(path: string, pending: boolean) {
+  if (!pending) return path;
+  const url = URL.parse(path, "http://local.invalid");
+  if (!url) return path;
+  url.searchParams.set(resumeSessionParam, "1");
+  const next = `${url.pathname}${url.search}`;
+  return safeReturnPath(next) ?? path;
 }
 
 export function toHistorySession(row: unknown): HistorySession | undefined {

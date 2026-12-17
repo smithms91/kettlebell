@@ -5,6 +5,14 @@ import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { safeReturnPath } from "@/auth/config";
 import { ProviderButtons } from "@/components/sign-in-panel";
+import { pendingSessionStorageKey, withResumeSession } from "@/workout/history";
+
+export const openSignInEvent = "kettlebell-open-sign-in";
+export const signedInEvent = "kettlebell-signed-in";
+
+export function requestSignIn() {
+  window.dispatchEvent(new Event(openSignInEvent));
+}
 
 export function SignInModal({ open, failed, onClose }: { open: boolean; failed?: boolean; onClose: () => void }) {
   const titleId = useId();
@@ -72,7 +80,10 @@ export function SignInModal({ open, failed, onClose }: { open: boolean; failed?:
         </p>
         <p className="sign-in-dialog-copy">Signing in saves workouts to your account.</p>
         {failed && <p className="workout-error" role="alert">Sign-in didn’t finish. Please try again.</p>}
-        <form className="sign-in-actions" action="/auth/start" method="post">
+        <form className="sign-in-actions" action="/auth/start" method="post" onSubmit={(event) => {
+          const input = event.currentTarget.querySelector('input[name="next"]');
+          if (input instanceof HTMLInputElement) input.value = currentReturnPath();
+        }}>
           <ProviderButtons providers={["google"]} next={next} />
         </form>
       </div>
@@ -87,5 +98,12 @@ function currentReturnPath() {
   params.delete("signin");
   params.delete("auth");
   const search = params.toString();
-  return safeReturnPath(`${window.location.pathname}${search ? `?${search}` : ""}`) ?? "/";
+  const path = safeReturnPath(`${window.location.pathname}${search ? `?${search}` : ""}`) ?? "/";
+  let pending = false;
+  try {
+    pending = sessionStorage.getItem(pendingSessionStorageKey) !== null;
+  } catch {
+    pending = false;
+  }
+  return withResumeSession(path, pending);
 }

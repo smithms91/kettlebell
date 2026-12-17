@@ -168,8 +168,16 @@
 .upgrade-dialog-actions .button,
 .upgrade-dialog-actions .workout-control { cursor: pointer; }
 .timer-history-note { margin-top: .65rem; color: var(--muted); font-size: .9rem; }
-.timer-history-note a { color: var(--accent); text-underline-offset: .2em; }
-.timer-history-note a:hover { text-decoration: underline; }
+.timer-history-note a,
+.timer-history-note button { color: var(--accent); text-underline-offset: .2em; }
+.timer-history-note button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.timer-history-note :is(a, button):hover { text-decoration: underline; }
 @media (max-width: 420px) {
   .upgrade-dialog-actions { flex-direction: column; align-items: stretch; }
   .upgrade-dialog-actions .button,

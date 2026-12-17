@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { displayNameChanged } from "@/auth/display-name";
 import { isPublicId, profilePath } from "@/auth/public-id";
-import { SignInModal } from "@/components/sign-in-modal";
+import { openSignInEvent, signedInEvent, SignInModal } from "@/components/sign-in-modal";
 
 type HeaderAccount =
   | { status: "loading" | "guest" | "unavailable" }
@@ -30,6 +30,19 @@ export function SiteAccount({ navOpen = false, onAccountOpen }: {
     window.addEventListener(displayNameChanged, onNameChange);
     return () => window.removeEventListener(displayNameChanged, onNameChange);
   }, []);
+
+  useEffect(() => {
+    function openSignIn() {
+      setSignInFailed(false);
+      setSignInOpen(true);
+    }
+    window.addEventListener(openSignInEvent, openSignIn);
+    return () => window.removeEventListener(openSignInEvent, openSignIn);
+  }, []);
+
+  useEffect(() => {
+    if (account.status === "signed-in") window.dispatchEvent(new Event(signedInEvent));
+  }, [account.status]);
 
   useEffect(() => {
     const controller = new AbortController();

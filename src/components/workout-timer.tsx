@@ -10,7 +10,10 @@ import {
   elapsedAt, emomPosition, formatElapsed, formatRemaining, manualPosition, minuteMs, readyTimer, settleTimer,
   timedNeighbors, type TimerAction,
 } from "@/workout/timer";
-import { parseSessionLog, type SessionContext } from "@/workout/history";
+import { requestSignIn, signedInEvent } from "@/components/sign-in-modal";
+import {
+  parseSessionLog, pendingSessionStorageKey, readPendingSession, resumeSessionParam, type SessionContext, type SessionLog,
+} from "@/workout/history";
 import { nextCue, playTimerCue, readTimerSound, writeTimerSound, type CueWatch } from "@/workout/timer-sound";
 import { MovementLoop } from "./movement-loop";
 
@@ -47,6 +50,9 @@ export function WorkoutTimer({ sequence, plan, backLink, session }: {
   const sessionRef = useRef(session);
   const elapsedRef = useRef(0);
   const historyClient = useRef<string | undefined>(undefined);
+  const pendingLog = useRef<SessionLog | undefined>(undefined);
+  const resumedLog = useRef<SessionLog | null>(null);
+  const sawComplete = useRef(false);
   const [historyNote, setHistoryNote] = useState<"hidden" | "saving" | "saved" | "sign-in" | "unavailable">("hidden");
   const [sound, setSound] = useState(false);
   const heard = useRef<CueWatch | null>(null);
@@ -96,26 +102,28 @@ export function WorkoutTimer({ sequence, plan, backLink, session }: {
   const finished = clock.phase === "complete";
   const ended = clock.phase === "ended";
 
-  useEffect(() => {
-    if (!finished && !ended) {
-      if (historyClient.current) setHistoryNote("hidden");
-      historyClient.current = undefined;
-      return;
+  useLayoutEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    let raw: string | null = null;
+    try {
+      raw = sessionStorage.getItem(pendingSessionStorageKey);
+      if (params.get(resumeSessionParam) !== "1") sessionStorage.removeItem(pendingSessionStorageKey);
+    } catch {
+      raw = null;
     }
-    const current = sessionRef.current;
-    if (!current) return;
-    historyClient.current ??= crypto.randomUUID();
-    const elapsedSeconds = Math.min(86_400, Math.max(0, Math.round(elapsedRef.current / 1000)));
-    const body = parseSessionLog({
-      ...current,
-      clientId: historyClient.current,
-      outcome: finished ? "completed" : "ended",
-      elapsedSeconds,
+    if (params.get(resumeSessionParam) !== "1") return;
+    const log = readPendingSession(raw);
+    if (!log) return;
+    resumedLog.current = log;
+    pendingLog.current = log;
+    historyClient.current = log.clientId;
+    setClock({
+      clock: { phase: log.outcome === "completed" ? "complete" : "ended", elapsedMs: log.elapsedSeconds * 1000 },
+      now: performance.now(),
     });
-    if (!body) {
-      setHistoryNote("unavailable");
-      return;
-    }
+  }, []);
+
+  const saveLog = useCallback((body: SessionLog) => {
     let cancelled = false;
     setHistoryNote("saving");
     fetch("/api/workout-history", {
@@ -125,18 +133,69 @@ export function WorkoutTimer({ sequence, plan, backLink, session }: {
     }).then(async (response) => {
       if (cancelled) return;
       if (response.status === 401) {
+        pendingLog.current = body;
+        try { sessionStorage.setItem(pendingSessionStorageKey, JSON.stringify(body)); } catch { /* keep the in-memory log */ }
         setHistoryNote("sign-in");
         return;
       }
       if (response.ok) {
+        pendingLog.current = undefined;
+        try { sessionStorage.removeItem(pendingSessionStorageKey); } catch { /* already saved */ }
+        const params = new URLSearchParams(window.location.search);
+        if (params.get(resumeSessionParam) === "1") {
+          params.delete(resumeSessionParam);
+          const search = params.toString();
+          window.history.replaceState(null, "", `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`);
+        }
         setHistoryNote("saved");
         return;
       }
-      const body = await response.json().catch(() => undefined);
-      setHistoryNote(response.status === 503 && body?.enabled === false ? "hidden" : "unavailable");
+      const payload = await response.json().catch(() => undefined);
+      setHistoryNote(response.status === 503 && payload?.enabled === false ? "hidden" : "unavailable");
     }).catch(() => { if (!cancelled) setHistoryNote("unavailable"); });
     return () => { cancelled = true; };
-  }, [finished, ended]);
+  }, []);
+
+  useEffect(() => {
+    if (!finished && !ended) {
+      if (sawComplete.current) {
+        pendingLog.current = undefined;
+        historyClient.current = undefined;
+        try { sessionStorage.removeItem(pendingSessionStorageKey); } catch { /* session left the page state */ }
+        setHistoryNote("hidden");
+      }
+      return;
+    }
+    sawComplete.current = true;
+    const restored = resumedLog.current;
+    resumedLog.current = null;
+    const current = sessionRef.current;
+    if (!restored && !current) return;
+    historyClient.current ??= restored?.clientId ?? crypto.randomUUID();
+    const elapsedSeconds = restored?.elapsedSeconds
+      ?? Math.min(86_400, Math.max(0, Math.round(elapsedRef.current / 1000)));
+    const body = restored ?? parseSessionLog({
+      ...current,
+      clientId: historyClient.current,
+      outcome: finished ? "completed" : "ended",
+      elapsedSeconds,
+    });
+    if (!body) {
+      setHistoryNote("unavailable");
+      return;
+    }
+    return saveLog(body);
+  }, [finished, ended, saveLog]);
+
+  useEffect(() => {
+    function onSignedIn() {
+      const body = pendingLog.current;
+      if (!body || !sawComplete.current) return;
+      saveLog(body);
+    }
+    window.addEventListener(signedInEvent, onSignedIn);
+    return () => window.removeEventListener(signedInEvent, onSignedIn);
+  }, [saveLog]);
 
   const cueWatch: CueWatch = {
     running,
@@ -320,7 +379,7 @@ export function WorkoutTimer({ sequence, plan, backLink, session }: {
               : stopwatch
                 ? `Stopped after ${formatElapsed(elapsedMs)}.`
                 : "The timer stopped early."} You can restart from the beginning.</p>
-            <HistoryNote note={historyNote} />
+            <HistoryNote note={historyNote} onSignIn={() => { setFocused(false); requestSignIn(); }} />
           </div>
         ) : intervalExercise && interval ? (
           <div className="timer-exercise">
@@ -415,6 +474,7 @@ export function WorkoutTimer({ sequence, plan, backLink, session }: {
           position={workRest && interval ? `Round ${interval.round} of ${plan.schedule.rounds}` : positionLabel}
           result={finished || ended ? { finished, actualMs } : undefined}
           historyNote={historyNote}
+          onSignIn={() => { setFocused(false); requestSignIn(); }}
           sound={sound}
           onToggleSound={toggleSound}
           onClose={() => setFocused(false)}
@@ -458,13 +518,16 @@ export function WorkoutTimer({ sequence, plan, backLink, session }: {
   );
 }
 
-function HistoryNote({ note }: { note: "hidden" | "saving" | "saved" | "sign-in" | "unavailable" }) {
+function HistoryNote({ note, onSignIn }: {
+  note: "hidden" | "saving" | "saved" | "sign-in" | "unavailable";
+  onSignIn: () => void;
+}) {
   if (note === "hidden") return null;
   return (
     <p className="timer-history-note" role="status">
       {note === "saving" ? "Saving to your history…"
         : note === "saved" ? <>Saved to your <Link href="/history">history</Link>.</>
-          : note === "sign-in" ? <>Sign in to keep this session in your <Link href="/history">history</Link>.</>
+          : note === "sign-in" ? <><button type="button" onClick={onSignIn}>Sign in</button> to keep this session in your <Link href="/history">history</Link>.</>
             : "This session stayed on this device. History couldn’t be saved."}
     </p>
   );
@@ -479,11 +542,12 @@ function SoundButton({ sound, onToggle }: { sound: boolean; onToggle: () => void
   );
 }
 
-function FocusView({ label, position, result, historyNote, sound, onToggleSound, onClose, onRestart, children }: {
+function FocusView({ label, position, result, historyNote, onSignIn, sound, onToggleSound, onClose, onRestart, children }: {
   label: string;
   position: string;
   result?: { finished: boolean; actualMs: number };
   historyNote: "hidden" | "saving" | "saved" | "sign-in" | "unavailable";
+  onSignIn: () => void;
   sound: boolean;
   onToggleSound: () => void;
   onClose: () => void;
@@ -532,7 +596,7 @@ function FocusView({ label, position, result, historyNote, sound, onToggleSound,
             <h2>{result.finished ? "Session complete." : "Session ended."}</h2>
             <span className="timer-digits">{formatElapsed(result.actualMs)}</span>
             <span className="micro">Elapsed time</span>
-            <HistoryNote note={historyNote} />
+            <HistoryNote note={historyNote} onSignIn={onSignIn} />
           </div>
           <div className="focus-controls">
             <div className="focus-actions">
