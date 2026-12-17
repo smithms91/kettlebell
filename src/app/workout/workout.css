@@ -198,8 +198,18 @@
 .library-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .45rem .8rem; padding: .65rem; border: 1px solid var(--line); background: #272b23; overflow-wrap: anywhere; }
 .library-list h3 { font-size: 1.25rem; }
 .library-actions button:disabled { opacity: .63; cursor: default; }
-.share-link { display: grid; justify-items: start; gap: .35rem; min-width: 0; }
-.share-link p { margin: 0; overflow-wrap: anywhere; }
+.share-link { position: relative; display: inline-grid; justify-items: start; }
+.share-link-note {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + .35rem);
+  left: 0;
+  margin: 0;
+  white-space: nowrap;
+  color: var(--text);
+  font-size: .82rem;
+}
+.share-link-note.workout-error { white-space: normal; width: max-content; max-width: 16rem; }
 .account-card { display: grid; gap: .9rem; }
 .account-card-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .85rem 1.2rem; }
 .account-card-bar > form,

@@ -31,7 +31,7 @@ export function ShareLinkButton({ kind, id, name, disabled }: { kind: ShareKind;
         await navigator.clipboard.writeText(url);
         copied = true;
       } catch { /* Show the link when the browser blocks the clipboard. */ }
-      setNotice(copied ? `Copied a private link to ${name}.` : url);
+      setNotice(copied ? "Copied" : url);
     } catch {
       setFailed(true);
       setNotice("Couldn’t create a share link. Please try again.");
@@ -45,7 +45,7 @@ export function ShareLinkButton({ kind, id, name, disabled }: { kind: ShareKind;
       <button type="button" className="workout-control" aria-label={`Copy a private link to ${name}`} disabled={disabled || busy} onClick={() => void share()}>
         Copy link
       </button>
-      {notice && <p className={failed ? "workout-error" : "draft-notice"} role={failed ? "alert" : "status"}>{notice}</p>}
+      {notice && <p className={failed ? "share-link-note workout-error" : "share-link-note"} role={failed ? "alert" : "status"}>{notice}</p>}
     </div>
   );
 }
