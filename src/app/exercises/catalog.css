@@ -41,10 +41,10 @@
 .search-submit:hover { background: #f5fa98; }
 .catalog-controls {
   position: sticky;
-  top: var(--site-header-height, 4.65rem);
+  top: calc(var(--site-header-height, 4.65rem) + 1rem);
   z-index: 2;
   align-self: start;
-  max-height: calc(100dvh - var(--site-header-height, 4.65rem) - .75rem);
+  max-height: calc(100dvh - var(--site-header-height, 4.65rem) - 1.75rem);
   overflow: auto;
   padding: .8rem;
   border: 1px solid var(--line);
@@ -185,6 +185,7 @@
     max-height: calc(100dvh - var(--site-header-height, 4.65rem));
     overflow: auto;
     margin-bottom: 1rem;
+    padding-top: 1rem;
     background: var(--background);
   }
   .catalog-search { margin-bottom: .75rem; }
