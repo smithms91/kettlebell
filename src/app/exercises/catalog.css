@@ -183,10 +183,12 @@
     top: var(--site-header-height, 4.65rem);
     z-index: 2;
     max-height: calc(100dvh - var(--site-header-height, 4.65rem));
-    overflow: auto;
-    margin-bottom: 1rem;
+    overflow: visible;
+    margin-bottom: .75rem;
     padding-top: 1rem;
+    padding-bottom: .75rem;
     background: var(--background);
+    box-shadow: 0 .45rem .7rem -.35rem #00000080;
   }
   .catalog-search { margin-bottom: .75rem; }
   .catalog-controls {
