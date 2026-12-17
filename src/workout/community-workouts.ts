@@ -1,6 +1,9 @@
 import { isPublicId } from "../auth/public-id.ts";
 import { isWorkoutId, parseSavedDescription, parseSavedDraft } from "./saved-workout.ts";
 import type { WorkoutDraft } from "./draft";
+import { intervalSchedule } from "./intervals.ts";
+import { modeLabels } from "./mode-labels.ts";
+import { formatRemaining } from "./timer.ts";
 
 export type CommunityWorkout = {
   workoutId: string;
@@ -148,6 +151,36 @@ export function readProfileWorkouts(value: unknown): ProfileWorkoutLink[] {
     if (links.length === 24) break;
   }
   return links;
+}
+
+function clockLabel(seconds: number, about: boolean) {
+  if (seconds > 0 && seconds % 60 === 0) {
+    const minutes = seconds / 60;
+    return about ? `About ${minutes} min` : `${minutes} min`;
+  }
+  return formatRemaining(seconds * 1000);
+}
+
+/** Time, equipment, and format for the same bar the pre-made workout page uses. */
+export function communityWorkoutFacts(workout: CommunityWorkout) {
+  const equipment = "One kettlebell" as const;
+  if (workout.mode === "emom") {
+    return { time: clockLabel(workout.durationSeconds, false), equipment, format: modeLabels.emom };
+  }
+  if (workout.mode === "countdown") {
+    return { time: clockLabel(workout.durationSeconds, true), equipment, format: modeLabels.forTime };
+  }
+  const rounds = workout.rounds;
+  const schedule = intervalSchedule(
+    { workSeconds: workout.workSeconds, restSeconds: workout.restSeconds, rounds },
+    workout.exerciseIds.length,
+  );
+  const seconds = schedule ? Math.round(schedule.durationMs / 1000) : 0;
+  return {
+    time: seconds > 0 ? clockLabel(seconds, true) : "—",
+    equipment,
+    format: `${modeLabels.workRest} · ${workout.workSeconds}s on / ${workout.restSeconds}s off · ${rounds} ${rounds === 1 ? "round" : "rounds"}`,
+  };
 }
 
 export function draftFromCommunity(workout: CommunityWorkout): WorkoutDraft {

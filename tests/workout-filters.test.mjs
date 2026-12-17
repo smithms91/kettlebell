@@ -3,7 +3,7 @@ import test from "node:test";
 import { sampleWorkouts } from "../src/data/sample-workouts.ts";
 import { filterWorkouts, memberHit, premadeHit, readWorkoutView } from "../src/data/workout-filters.ts";
 import { capCardMovements, cardMovementLimit } from "../src/workout/card-movements.ts";
-import { readCommunityWorkout, readProfileWorkouts } from "../src/workout/community-workouts.ts";
+import { communityWorkoutFacts, readCommunityWorkout, readProfileWorkouts } from "../src/workout/community-workouts.ts";
 
 const empty = { query: "", source: [], body: [], goal: [], sport: [] };
 const premade = sampleWorkouts.map(premadeHit);
@@ -124,4 +124,33 @@ test("workout links keep the search", () => {
       targets: ["15 reps"],
     },
   ]);
+});
+
+test("a user-created workout reports time, equipment, and format for the detail bar", () => {
+  const base = {
+    workoutId: "83fae452-cc92-467c-8a56-20481a113c3a",
+    publicId: "abc123def456",
+    author: "Alex",
+    name: "Leg day",
+    description: "",
+    exerciseIds: [4, 5],
+    targets: ["8 reps", "6 reps"],
+    durationSeconds: 600,
+    workSeconds: 40,
+    restSeconds: 20,
+    rounds: 3,
+    emomPace: "reps",
+  };
+  assert.deepEqual(communityWorkoutFacts({ ...base, mode: "countdown" }), {
+    time: "About 10 min",
+    equipment: "One kettlebell",
+    format: "For time",
+  });
+  assert.deepEqual(communityWorkoutFacts({ ...base, mode: "emom", durationSeconds: 12 * 60 }), {
+    time: "12 min",
+    equipment: "One kettlebell",
+    format: "EMOM",
+  });
+  assert.equal(communityWorkoutFacts({ ...base, mode: "intervals" }).format, "Work/rest · 40s on / 20s off · 3 rounds");
+  assert.equal(communityWorkoutFacts({ ...base, mode: "countdown", durationSeconds: 90 }).time, "01:30");
 });
