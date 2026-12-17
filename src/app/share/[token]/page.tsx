@@ -3,12 +3,14 @@ import "../../exercises/catalog.css";
 import "../../workout/workout.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Clock3, Dumbbell, ListOrdered } from "lucide-react";
 import { readAccountConfig } from "@/auth/config";
 import { ExerciseArt } from "@/components/exercise-art";
 import { hasMovementPreview, MovementLoop } from "@/components/movement-loop";
 import { StartSharedWorkout } from "@/components/start-shared-workout";
 import { getExerciseSource } from "@/data/exercises";
 import type { MovementPattern } from "@/data/exercise-types";
+import { communityWorkoutFacts } from "@/workout/community-workouts";
 import { showExerciseTargets } from "@/workout/draft";
 import { modeLabels } from "@/workout/mode-labels";
 import { planForSavedWorkout, planForSharedSession } from "@/workout/share-run";
@@ -29,8 +31,9 @@ type SharedMovement = {
   name: string;
   target?: string;
   pattern?: MovementPattern;
-  summary?: string;
   cues?: string;
+  primaryMuscles: string[];
+  secondaryMuscles: string[];
 };
 
 async function loadShare(token: string): Promise<SharedItem | undefined> {
@@ -78,27 +81,28 @@ async function movementDetails(item: SharedItem): Promise<SharedMovement[]> {
   return Promise.all(seeds.map(async (seed) => {
     let cues: string | undefined;
     let pattern = seed.summary?.pattern;
-    let summary = seed.summary?.summary;
     let name = seed.summary?.name ?? seed.name;
+    let primaryMuscles: string[] = [];
+    let secondaryMuscles: string[] = [];
     if (seed.summary) {
       try {
         const exercise = await source.find(seed.summary.slug);
         if (exercise) {
           name = exercise.name;
           pattern = exercise.pattern;
-          summary = exercise.summary;
           cues = exercise.cues;
+          primaryMuscles = [...exercise.primaryMuscles];
+          secondaryMuscles = [...exercise.secondaryMuscles];
         }
       } catch { /* A missing cue should not hide the rest of the workout. */ }
     }
-    return { key: seed.key, id: seed.id, name, target: seed.target, pattern, summary, cues };
+    return { key: seed.key, id: seed.id, name, target: seed.target, pattern, cues, primaryMuscles, secondaryMuscles };
   }));
 }
 
 function sessionGuide(item: SharedItem) {
   if (item.kind === "history_session") {
-    const outcome = item.outcome === "completed" ? "a finished session" : "a session that ended early";
-    return `This link shows ${outcome}. Read how to do each exercise, then start the same timer. You don't need an account.`;
+    return "Read how to do each exercise, then start the same timer. You don't need an account.";
   }
   const { draft } = item;
   if (draft.mode === "intervals") {
@@ -113,17 +117,47 @@ function sessionGuide(item: SharedItem) {
   return `Work at your own pace for ${formatRemaining(draft.durationSeconds * 1000)}. Rest when you need to, then keep going. You don't need an account.`;
 }
 
-function clockLine(item: SharedItem) {
+function shareFacts(item: SharedItem) {
   if (item.kind === "saved_workout") {
     const { draft } = item;
-    if (draft.mode === "intervals") {
-      return `${modeLabels.workRest} · ${draft.intervals.workSeconds}s on / ${draft.intervals.restSeconds}s off · ${draft.intervals.rounds} rounds`;
-    }
-    return `${draft.mode === "emom" ? modeLabels.emom : modeLabels.forTime} · ${formatRemaining(draft.durationSeconds * 1000)}`;
+    return communityWorkoutFacts({
+      workoutId: "00000000-0000-4000-8000-000000000000",
+      publicId: "shareworkout",
+      author: null,
+      name: item.name,
+      description: "",
+      mode: draft.mode,
+      durationSeconds: draft.durationSeconds,
+      exerciseIds: [...draft.exerciseIds],
+      targets: [...draft.targets],
+      workSeconds: draft.intervals.workSeconds,
+      restSeconds: draft.intervals.restSeconds,
+      rounds: draft.intervals.rounds,
+      emomPace: draft.emomPace,
+    });
   }
-  const mode = item.mode === "emom" ? modeLabels.emom : item.mode === "intervals" ? modeLabels.workRest : modeLabels.forTime;
-  const outcome = item.outcome === "completed" ? "Complete" : "Ended early";
-  return `${outcome} · ${mode} · ${formatElapsed(item.elapsedSeconds * 1000)}`;
+  if (item.mode === "stopwatch") {
+    return {
+      time: formatElapsed(item.elapsedSeconds * 1000),
+      equipment: "One kettlebell" as const,
+      format: item.rounds > 1 ? `${item.rounds} rounds` : modeLabels.forTime,
+    };
+  }
+  return communityWorkoutFacts({
+    workoutId: "00000000-0000-4000-8000-000000000000",
+    publicId: "shareworkout",
+    author: null,
+    name: item.name,
+    description: "",
+    mode: item.mode,
+    durationSeconds: item.durationSeconds,
+    exerciseIds: item.exerciseNames.map((_, index) => index + 1),
+    targets: item.exerciseNames.map(() => ""),
+    workSeconds: item.workSeconds,
+    restSeconds: item.restSeconds,
+    rounds: item.rounds,
+    emomPace: "reps",
+  });
 }
 
 function SharePreview({ id, pattern }: { id?: number; pattern?: MovementPattern }) {
@@ -149,36 +183,72 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
   const plan = item.kind === "saved_workout"
     ? planForSavedWorkout(item.draft, sequence.length)
     : planForSharedSession(item, sequence.length);
+  const facts = shareFacts(item);
+  const intro = item.kind === "history_session"
+    ? item.outcome === "completed" ? "This is a finished session." : "This session ended early."
+    : undefined;
 
   return (
-    <div className="container interior-page">
-      <header className="page-intro">
+    <div className="container interior-page detail-page">
+      <header className="page-intro detail-intro">
         <p className="eyebrow micro">{item.kind === "saved_workout" ? "Shared workout" : "Shared session"}</p>
         <h1>{item.name}<span className="accent">.</span></h1>
-        <p>{clockLine(item)}</p>
+        {intro && <p>{intro}</p>}
       </header>
-      <p className="share-format">{sessionGuide(item)}</p>
-      <StartSharedWorkout name={item.name} sequence={sequence} plan={plan} draft={item.kind === "saved_workout" ? item.draft : undefined}>
-        {movements.length ? (
-          <ol id="exercises" className="share-movements">
-            {movements.map((movement, index) => (
-              <li key={movement.key} className="share-movement">
-                <SharePreview id={movement.id} pattern={movement.pattern} />
-                <div>
-                  <p className="micro">Exercise {String(index + 1).padStart(2, "0")}</p>
-                  <h2>{movement.name}</h2>
-                  {movement.target && <p className="exercise-target">{movement.target}</p>}
-                  {movement.summary && <p className="share-summary">{movement.summary}</p>}
-                  <p className="share-how">
-                    <span className="micro">How to do it</span>
-                    {movement.cues ?? "Move with control, and stop if a joint feels sharp or pinched."}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        ) : <p id="exercises">Timer only. Press Start workout when you are ready.</p>}
-      </StartSharedWorkout>
+      <dl className="detail-stats workout-facts">
+        <div>
+          <dt><Clock3 size={16} aria-hidden="true" /> Time</dt>
+          <dd>{facts.time}</dd>
+        </div>
+        <div>
+          <dt><Dumbbell size={16} aria-hidden="true" /> Equipment</dt>
+          <dd>{facts.equipment}</dd>
+        </div>
+        <div>
+          <dt><ListOrdered size={16} aria-hidden="true" /> Format</dt>
+          <dd>{facts.format}</dd>
+        </div>
+      </dl>
+      <StartSharedWorkout name={item.name} sequence={sequence} plan={plan} draft={item.kind === "saved_workout" ? item.draft : undefined} />
+
+      <div className="detail-layout">
+        <div className="guide-column">
+          <section className="workout-guide" aria-labelledby="guide-title">
+            <p className="eyebrow micro">Session guide</p>
+            <h2 id="guide-title">How to train</h2>
+            <p>{sessionGuide(item)}</p>
+          </section>
+        </div>
+        <section className="movement-column" aria-labelledby="movement-title">
+          <div className="index-bar">
+            <h2 className="micro" id="movement-title">Exercise order</h2>
+            <span className="micro">{movements.length} {movements.length === 1 ? "movement" : "movements"}</span>
+          </div>
+          {movements.length ? (
+            <ol className="exercise-list" role="list">
+              {movements.map((movement, index) => (
+                <li key={movement.key} className="exercise-card share-exercise">
+                  <SharePreview id={movement.id} pattern={movement.pattern} />
+                  <div className="share-exercise-copy">
+                    <div className="exercise-top">
+                      <span className="exercise-index micro" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                      <div>
+                        <h3>{movement.name}</h3>
+                        {showTargets && movement.target && <p className="exercise-target">{movement.target}</p>}
+                      </div>
+                    </div>
+                    <p>{movement.cues ?? "Move with control, and stop if a joint feels sharp or pinched."}</p>
+                    <dl className="muscle-list">
+                      <div><dt>Primary</dt><dd>{movement.primaryMuscles.join(", ") || "Not recorded"}</dd></div>
+                      <div><dt>Secondary</dt><dd>{movement.secondaryMuscles.join(", ") || "Not recorded"}</dd></div>
+                    </dl>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          ) : <p>Timer only. Press Start workout when you are ready.</p>}
+        </section>
+      </div>
     </div>
   );
 }

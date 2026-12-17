@@ -1,7 +1,7 @@
 "use client";
 
 import { Play } from "lucide-react";
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
 import { WorkoutTimer, type TimerPlan } from "@/components/workout-timer";
 import type { WorkoutDraft } from "@/workout/draft";
 import { OpenSharedWorkout } from "./open-shared-workout";
@@ -13,15 +13,11 @@ export function StartSharedWorkout({
   sequence,
   plan,
   draft,
-  repeatActions = true,
-  children,
 }: {
   name: string;
   sequence: readonly Movement[];
   plan: TimerPlan | undefined;
   draft?: WorkoutDraft;
-  repeatActions?: boolean;
-  children: ReactNode;
 }) {
   const [started, setStarted] = useState(false);
   const timer = useRef<HTMLDivElement>(null);
@@ -33,20 +29,15 @@ export function StartSharedWorkout({
 
   return (
     <>
-      <div className="share-actions">
-        {plan && <button type="button" className="button button-primary" onClick={start}><Play size={18} aria-hidden="true" /> Start workout</button>}
-        {draft && <OpenSharedWorkout name={name} draft={draft} />}
+      <div className="sample-start">
+        <div className="sample-start-actions">
+          {plan && <button type="button" className="button button-primary" onClick={start}><Play size={18} aria-hidden="true" /> Start workout</button>}
+          {draft && <OpenSharedWorkout name={name} draft={draft} />}
+        </div>
       </div>
       {started && plan && (
         <div ref={timer} className="share-player">
-          <WorkoutTimer sequence={sequence} plan={plan} backLink={{ href: "#exercises", label: "Exercise guide" }} />
-        </div>
-      )}
-      {children}
-      {repeatActions && (
-        <div className="share-actions share-actions-end">
-          {plan && <button type="button" className="button button-primary" onClick={start}><Play size={18} aria-hidden="true" /> Start workout</button>}
-          {draft && <OpenSharedWorkout name={name} draft={draft} />}
+          <WorkoutTimer sequence={sequence} plan={plan} backLink={{ href: "#movement-title", label: "Exercise guide" }} />
         </div>
       )}
     </>
