@@ -36,13 +36,17 @@ test("a shared payload is one item and drops the owner", () => {
     rest_seconds: 60,
     rounds: 3,
     emom_pace: "reps",
+    id: "83FAE452-CC92-467C-8A56-20481A113C3A",
     exercise_ids: [5],
     exercise_targets: ["10 reps"],
   });
   assert.equal(saved?.kind, "saved_workout");
   assert.equal(saved?.name, "Long Rest");
   assert.equal("owner_id" in (saved ?? {}), false);
-  if (saved?.kind === "saved_workout") assert.deepEqual(saved.draft.exerciseIds, [5]);
+  if (saved?.kind === "saved_workout") {
+    assert.equal(saved.id, "83fae452-cc92-467c-8a56-20481a113c3a");
+    assert.deepEqual(saved.draft.exerciseIds, [5]);
+  }
 
   const session = parseSharedItem({
     kind: "history_session",

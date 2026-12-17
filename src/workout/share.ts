@@ -12,6 +12,8 @@ export type ShareRequest =
 export type SharedWorkout = {
   kind: "saved_workout";
   name: string;
+  /** Present when the share payload includes the saved workout id, so the owner can favorite it. */
+  id?: string;
   draft: SavedWorkout["draft"];
 };
 
@@ -70,7 +72,10 @@ export function parseSharedItem(value: unknown): SharedItem | undefined {
       emomPace: value.emom_pace === "full_minute" ? "fullMinute" : value.emom_pace,
       targets: Array.isArray(value.exercise_targets) ? value.exercise_targets : [],
     });
-    return draft ? { kind: "saved_workout", name, draft } : undefined;
+    const id = typeof value.id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.id)
+      ? value.id.toLowerCase()
+      : undefined;
+    return draft ? { kind: "saved_workout", name, draft, ...(id ? { id } : {}) } : undefined;
   }
   if (value.kind !== "history_session") return;
   const mode = value.timer_mode === "emom" || value.timer_mode === "countdown" || value.timer_mode === "intervals" || value.timer_mode === "stopwatch"

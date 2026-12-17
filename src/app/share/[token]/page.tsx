@@ -3,9 +3,12 @@ import "../../exercises/catalog.css";
 import "../../workout/workout.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Clock3, Dumbbell, ListOrdered } from "lucide-react";
+import { ArrowRight, Clock3, Dumbbell, ListOrdered } from "lucide-react";
+import Link from "next/link";
 import { readAccountConfig } from "@/auth/config";
+import { EditCommunityWorkout } from "@/components/edit-community-workout";
 import { ExerciseArt } from "@/components/exercise-art";
+import { FavoriteSaved } from "@/components/favorite-saved";
 import { hasMovementPreview, MovementLoop } from "@/components/movement-loop";
 import { StartSharedWorkout } from "@/components/start-shared-workout";
 import { getExerciseSource } from "@/data/exercises";
@@ -209,7 +212,13 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
           <dd>{facts.format}</dd>
         </div>
       </dl>
-      <StartSharedWorkout name={item.name} sequence={sequence} plan={plan} draft={item.kind === "saved_workout" ? item.draft : undefined} />
+      <StartSharedWorkout
+        sequence={sequence}
+        plan={plan}
+        favorite={item.kind === "saved_workout" ? (
+          <FavoriteSaved workoutId={item.id} title={item.name} activeLabel="Unfavorite" guestAction="modal" />
+        ) : undefined}
+      />
 
       <div className="detail-layout">
         <div className="guide-column">
@@ -218,6 +227,14 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
             <h2 id="guide-title">How to train</h2>
             <p>{sessionGuide(item)}</p>
           </section>
+          <div className="guide-actions">
+            {item.kind === "saved_workout" && (
+              <div className="sample-edit-end">
+                <EditCommunityWorkout name={item.name} draft={item.draft} />
+              </div>
+            )}
+            <Link className="secondary-link detail-end" href="/workouts">Browse more workouts <ArrowRight size={18} aria-hidden="true" /></Link>
+          </div>
         </div>
         <section className="movement-column" aria-labelledby="movement-title">
           <div className="index-bar">
