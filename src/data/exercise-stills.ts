@@ -45,6 +45,18 @@ const stills = [
   { id: 38, slug: "thruster", src: "/exercises/thruster.jpg", alt: "Thruster finished with a kettlebell locked overhead in each hand" },
   { id: 39, slug: "high-pull", src: "/exercises/high-pull.jpg", alt: "High pull with the elbow up and the kettlebell at the chin" },
   { id: 40, slug: "burpee-to-deadlift", src: "/exercises/burpee-to-deadlift.jpg", alt: "Burpee to deadlift with both hands on a kettlebell at the floor" },
+  { id: 41, slug: "lateral-lunge", src: "/exercises/lateral-lunge.jpg", alt: "Side lunge with one knee bent, the other leg straight, and a kettlebell at the chest" },
+  { id: 42, slug: "cossack-squat", src: "/exercises/cossack-squat.jpg", alt: "Deep side squat with one leg straight and a kettlebell at the chest" },
+  { id: 43, slug: "lateral-step-up", src: "/exercises/lateral-step-up.jpg", alt: "Side step onto a box with a kettlebell at the chest" },
+  { id: 44, slug: "single-leg-deadlift", src: "/exercises/single-leg-deadlift.jpg", alt: "Single-leg hinge with the free leg back and the kettlebell by the standing foot" },
+  { id: 45, slug: "rotational-deadlift", src: "/exercises/rotational-deadlift.jpg", alt: "Hinge with the torso turned and the kettlebell outside one foot" },
+  { id: 46, slug: "around-the-body-pass", src: "/exercises/around-the-body-pass.jpg", alt: "Kettlebell passing behind the low back" },
+  { id: 47, slug: "figure-eight", src: "/exercises/figure-eight.jpg", alt: "Kettlebell passing between the legs" },
+  { id: 48, slug: "lunge-with-rotation", src: "/exercises/lunge-with-rotation.jpg", alt: "Lunge with the chest turned and a kettlebell at the chest" },
+  { id: 49, slug: "single-arm-front-rack-reverse-lunge", src: "/exercises/single-arm-front-rack-reverse-lunge.jpg", alt: "Reverse lunge with one kettlebell racked at the shoulder" },
+  { id: 50, slug: "split-stance-row", src: "/exercises/split-stance-row.jpg", alt: "Split stance with the kettlebell pulled up to the hip" },
+  { id: 51, slug: "farmers-carry", src: "/exercises/farmers-carry.jpg", alt: "Walking with a kettlebell in each hand" },
+  { id: 52, slug: "bottoms-up-press", src: "/exercises/bottoms-up-press.jpg", alt: "Bottoms-up hold with the kettlebell balanced on the fist" },
 ] as const satisfies readonly { id: number; slug: string; src: string; alt: string }[];
 
 const bySlug = new Map<string, ExerciseStill>(stills.map(({ slug, src, alt }) => [slug, { src, alt }]));

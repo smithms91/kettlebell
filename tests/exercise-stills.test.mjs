@@ -54,12 +54,24 @@ test("stills attach only to exercises that have a photo", () => {
     ["thruster", "/exercises/thruster.jpg"],
     ["high-pull", "/exercises/high-pull.jpg"],
     ["burpee-to-deadlift", "/exercises/burpee-to-deadlift.jpg"],
+    ["lateral-lunge", "/exercises/lateral-lunge.jpg"],
+    ["cossack-squat", "/exercises/cossack-squat.jpg"],
+    ["lateral-step-up", "/exercises/lateral-step-up.jpg"],
+    ["single-leg-deadlift", "/exercises/single-leg-deadlift.jpg"],
+    ["rotational-deadlift", "/exercises/rotational-deadlift.jpg"],
+    ["around-the-body-pass", "/exercises/around-the-body-pass.jpg"],
+    ["figure-eight", "/exercises/figure-eight.jpg"],
+    ["lunge-with-rotation", "/exercises/lunge-with-rotation.jpg"],
+    ["single-arm-front-rack-reverse-lunge", "/exercises/single-arm-front-rack-reverse-lunge.jpg"],
+    ["split-stance-row", "/exercises/split-stance-row.jpg"],
+    ["farmers-carry", "/exercises/farmers-carry.jpg"],
+    ["bottoms-up-press", "/exercises/bottoms-up-press.jpg"],
   ]);
 });
 
 test("an unfamiliar slug can still match the reserved source id", () => {
   assert.equal(exerciseStill({ id: 4, slug: "deadlift" })?.src, "/exercises/kettlebell-deadlift.jpg");
-  assert.equal(exerciseStill({ id: 99, slug: "figure-eight" }), undefined);
-  assert.equal(exerciseStill({ id: 41, slug: "lateral-lunge" }), undefined);
-  assert.equal(exerciseStill({ id: 46, slug: "around-the-body-pass" }), undefined);
+  assert.equal(exerciseStill({ id: 99, slug: "bottoms-up-carry" }), undefined);
+  assert.equal(exerciseStill({ id: 53, slug: "bottoms-up-carry" }), undefined);
+  assert.equal(exerciseStill({ id: 57, slug: "calf-raise" }), undefined);
 });
