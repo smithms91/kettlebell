@@ -23,10 +23,11 @@ const intervalFields = [
   { field: "rounds", label: "Rounds", min: 1, max: maxIntervalRounds },
 ] as const;
 
-export function WorkoutBuilder({ exercises, fixtureMode, accountAvailable }: {
+export function WorkoutBuilder({ exercises, fixtureMode, accountAvailable, editingId }: {
   exercises: readonly ExerciseSummary[];
   fixtureMode: boolean;
   accountAvailable: boolean;
+  editingId?: string;
 }) {
   const { draft, storage } = useWorkoutDraft();
   const [query, setQuery] = useState("");
@@ -339,8 +340,8 @@ export function WorkoutBuilder({ exercises, fixtureMode, accountAvailable }: {
           <div className="builder-actions">
             {canRun ? <Link className="button button-primary" href="/workout/run">{launchLabel} <ArrowRight size={19} aria-hidden="true" /></Link>
               : <button className="button button-primary workout-launch-disabled" type="button" disabled>{launchLabel} <ArrowRight size={19} aria-hidden="true" /></button>}
-            {accountAvailable && canRun && storage === "saved" && <Link className="secondary-link" href="/my-workouts?from=builder">
-              <Bookmark size={17} aria-hidden="true" /> Save workout
+            {accountAvailable && canRun && storage === "saved" && <Link className="secondary-link" href={editingId ? `/my-workouts?from=builder&edit=${encodeURIComponent(editingId)}` : "/my-workouts?from=builder"}>
+              <Bookmark size={17} aria-hidden="true" /> {editingId ? "Save changes" : "Save workout"}
             </Link>}
           </div>
         </section>

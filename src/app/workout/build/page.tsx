@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { readAccountConfig } from "@/auth/config";
 import { WorkoutBuilder } from "@/components/workout-builder";
 import { getExerciseSource } from "@/data/exercises";
+import { isWorkoutId } from "@/workout/saved-workout";
 
 export const metadata: Metadata = {
   title: "Build a workout",
@@ -12,11 +13,13 @@ export const metadata: Metadata = {
 
 };
 
-type Props = { searchParams: Promise<{ from?: string }> };
+type Props = { searchParams: Promise<{ from?: string; edit?: string }> };
 
 export default async function BuildWorkoutPage({ searchParams }: Props) {
   await connection();
-  const fromSample = (await searchParams).from === "sample";
+  const params = await searchParams;
+  const fromSample = params.from === "sample";
+  const editingId = isWorkoutId(params.edit) ? params.edit.toLowerCase() : undefined;
   const exerciseSource = getExerciseSource();
   const exercises = await exerciseSource.list();
   let accountAvailable = false;
@@ -28,7 +31,9 @@ export default async function BuildWorkoutPage({ searchParams }: Props) {
         <div>
           <p className="eyebrow micro">Guest training / 01</p>
           <h1>Build a workout<span className="accent">.</span></h1>
-          <p>{fromSample
+          <p>{editingId
+            ? "You’re editing a saved workout. Change the name, exercises, reps, or timer, then save changes to update that same workout."
+            : fromSample
             ? "This draft started from a ready-made session. Change targets, reorder movements, switch timer formats, then open the timer."
             : "Pick your exercises and set the order. Use EMOM, move at your own pace with For time, or set your own Work/rest intervals."}</p>
         </div>
@@ -38,7 +43,7 @@ export default async function BuildWorkoutPage({ searchParams }: Props) {
           <Link className="secondary-link" href="/my-workouts">My Workouts</Link>
         </div>
       </header>
-      <WorkoutBuilder exercises={exercises} fixtureMode={exerciseSource.mode === "fixtures"} accountAvailable={accountAvailable} />
+      <WorkoutBuilder exercises={exercises} fixtureMode={exerciseSource.mode === "fixtures"} accountAvailable={accountAvailable} editingId={editingId} />
     </div>
   );
 }

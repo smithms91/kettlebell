@@ -69,7 +69,7 @@ function SaveCapPanel({ limit }: { limit: number }) {
   );
 }
 
-export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boolean; authNotice?: string }) {
+export function WorkoutLibrary({ fromBuilder, editingId, authNotice }: { fromBuilder: boolean; editingId?: string; authNotice?: string }) {
   const router = useRouter();
   const { draft, storage } = useWorkoutDraft();
   const [library, setLibrary] = useState<Library>();
@@ -84,9 +84,16 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [favorites, setFavorites] = useState<WorkoutFavorite[]>();
   const [favoritesError, setFavoritesError] = useState(false);
+  const [updatedHref, setUpdatedHref] = useState("");
   const busyRef = useRef(false);
   const pending = useRef<Pending>(undefined);
   const prompted = useRef(false);
+  const filledEdit = useRef<string | undefined>(undefined);
+  const editing = library?.enabled && library.signedIn && editingId
+    ? library.workouts.find((workout) => workout.id === editingId)
+    : undefined;
+  const builderHref = editingId ? `/workout/build?edit=${encodeURIComponent(editingId)}` : "/workout/build";
+  const returnAfterSignIn = editingId ? `/my-workouts?from=builder&edit=${encodeURIComponent(editingId)}` : undefined;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -113,10 +120,18 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
   }, [reload]);
 
   useEffect(() => {
-    if (prompted.current || !fromBuilder || !library?.enabled || !library.signedIn || library.canSave) return;
+    if (prompted.current || !fromBuilder || editing || !library?.enabled || !library.signedIn || library.canSave) return;
     prompted.current = true;
     setUpgradeOpen(true);
-  }, [fromBuilder, library]);
+  }, [fromBuilder, library, editing]);
+
+  useEffect(() => {
+    if (!editing || filledEdit.current === editing.id) return;
+    filledEdit.current = editing.id;
+    setName(editing.name);
+    setDescription(editing.description);
+    setVisibility(editing.isPublic ? "public" : "private");
+  }, [editing]);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -131,13 +146,14 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
     setBusy(true);
     setError("");
     setMessage("");
+    setUpdatedHref("");
     try {
-      const signature = JSON.stringify({ name: name.trim(), description: savedDescription, draft: workout });
-      pending.current = pendingSave(signature, pending.current);
+      const signature = JSON.stringify({ name: name.trim(), description: savedDescription, draft: workout, editingId: editing?.id });
+      const requestId = editing?.id ?? (pending.current = pendingSave(signature, pending.current)).id;
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: pending.current.id, name: name.trim(), description: savedDescription, draft: workout, visibility }),
+        body: JSON.stringify({ id: requestId, name: name.trim(), description: savedDescription, draft: workout, visibility }),
       });
       const result = await response.json();
       if (!response.ok) {
@@ -157,20 +173,29 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
         return;
       }
       const saved = result.workout as SavedWorkout;
+      const revised = !!editing && editing.id === saved.id;
       setLibrary((current) => current?.enabled && current.signedIn ? {
         ...current,
-        workouts: [saved, ...current.workouts.filter((value) => value.id !== saved.id)],
+        workouts: current.workouts.some((value) => value.id === saved.id)
+          ? current.workouts.map((value) => value.id === saved.id ? saved : value)
+          : [saved, ...current.workouts],
         savedCount: current.workouts.some((value) => value.id === saved.id) ? current.savedCount : current.savedCount + 1,
         canSave: current.savedLimit === null || (current.workouts.some((value) => value.id === saved.id)
           ? current.canSave
           : current.savedCount + 1 < current.savedLimit),
       } : current);
-      setName("");
-      setDescription("");
-      setVisibility("private");
-      setMessage(saved.isPublic
-        ? `Saved ${saved.name}. It’s public on the workouts page.`
-        : `Saved ${saved.name}. Only you can see it.`);
+      if (!revised) {
+        setName("");
+        setDescription("");
+        setVisibility("private");
+      }
+      const publicId = library?.enabled && library.signedIn ? library.account.publicId : undefined;
+      setUpdatedHref(revised && saved.isPublic && publicId ? `/workouts/member/${publicId}/${saved.id}` : "");
+      setMessage(revised
+        ? `Updated ${saved.name}. The list shows this version.`
+        : saved.isPublic
+          ? `Saved ${saved.name}. It’s public on the workouts page.`
+          : `Saved ${saved.name}. Only you can see it.`);
       pending.current = undefined;
       try { sessionStorage.removeItem(pendingKey); } catch {}
     } catch {
@@ -330,7 +355,7 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
     if (JSON.stringify(draft) !== JSON.stringify(defaultDraft) && JSON.stringify(draft) !== JSON.stringify(workout.draft)
       && !window.confirm("Load this workout into the builder? It will replace the workout currently in the builder.")) return;
     updateDraft(() => workout.draft);
-    router.push("/workout/build");
+    router.push(`/workout/build?edit=${encodeURIComponent(workout.id)}`);
   }
 
   if (loadError) return <section className="workout-panel library-panel">
@@ -349,6 +374,7 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
     <LibrarySignIn
       providers={library.providers}
       from={fromBuilder ? "builder" : "library"}
+      next={returnAfterSignIn}
       disabled={fromBuilder && storage !== "saved"}
       notice={authNotice}
       extra={fromBuilder && storage !== "saved" && storage !== "loading" ? "This tab couldn’t keep your workout. Go back to the builder to keep training without signing in." : undefined}
@@ -358,13 +384,15 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
     <div className="library-layout">
       {authNotice && <p className="workout-error" role="alert">{authNotice}</p>}
       <div className="library-actions">
-        <Link href="/workout/build" className="secondary-link">Back to builder</Link>
+        <Link href={builderHref} className="secondary-link">Back to builder</Link>
       </div>
       {fromBuilder && <section className="workout-panel library-panel">
-        <h2>Save workout</h2>
-        <p>Name this workout, add an optional short description, then choose private or public. Private stays in My Workouts. Public appears on the workouts page with your display name, or your sign-in name if you haven’t set one. Leave the description blank to show only the exercises.</p>
+        <h2>{editing ? "Save changes" : "Save workout"}</h2>
+        <p>{editing
+          ? `This updates ${editing.name}: the name, exercises, reps, and timer stay on that same workout.`
+          : "Name this workout, add an optional short description, then choose private or public. Private stays in My Workouts. Public appears on the workouts page with your display name, or your sign-in name if you haven’t set one. Leave the description blank to show only the exercises."}</p>
         {storage === "loading" ? <p role="status">Loading workout…</p>
-          : !library.canSave ? <SaveCapPanel limit={library.freeSavedLimit} />
+          : !library.canSave && !editing ? <SaveCapPanel limit={library.freeSavedLimit} />
           : parseSavedDraft(draft) ? (
           <form className="library-actions library-save" onSubmit={save}>
             <label>Workout name<input required maxLength={maxSavedNameLength} value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Lower body A" /></label>
@@ -377,11 +405,11 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
                 <option value="public">Public</option>
               </select>
             </label>
-            <button type="submit" className="button button-primary" disabled={busy || !name.trim()}>Save workout</button>
+            <button type="submit" className="button button-primary" disabled={busy || !name.trim()}>{editing ? "Save changes" : "Save workout"}</button>
           </form>
         ) : <p>Set up a valid workout in the builder before saving.</p>}
       </section>}
-      {message && <p role="status" className="draft-notice">{message}</p>}
+      {message && <p role="status" className="draft-notice">{message}{updatedHref && <> <Link href={updatedHref}>View workout</Link></>}</p>}
       {error && <p role="alert" className="workout-error">{error}</p>}
       {favoritesError ? <section className="workout-panel library-panel" aria-labelledby="favorites">
         <h2 id="favorites">Favorites</h2>
@@ -411,7 +439,7 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
               <button type="button" className="workout-control" disabled={busy} onClick={() => void setSharing(workout, workout.isPublic ? "private" : "public")}>
                 {workout.isPublic ? "Make private" : "Make public"}
               </button>
-              <button type="button" className="workout-control" aria-label={`Open ${workout.name} in builder`} disabled={storage === "loading" || busy} onClick={() => open(workout)}>Open in builder</button>
+              <button type="button" className="workout-control" aria-label={`Edit ${workout.name}`} disabled={storage === "loading" || busy} onClick={() => open(workout)}>Edit workout</button>
               <ShareLinkButton kind="saved_workout" id={workout.id} name={workout.name} disabled={busy} />
               <button type="button" className="workout-control" aria-label={`Delete ${workout.name}`} disabled={busy} onClick={() => void remove(workout)}>Delete</button>
             </div>

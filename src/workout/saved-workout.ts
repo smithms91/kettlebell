@@ -61,6 +61,29 @@ export function parseSavedDescription(value: unknown): string | undefined {
   return description;
 }
 
+/** A workout the owner already has is revised in place, even when the free plan is full. */
+export function savedWorkoutWriteMode(ownsWorkout: boolean, canSaveAnother: boolean) {
+  if (ownsWorkout) return "update" as const;
+  if (!canSaveAnother) return "limit" as const;
+  return "create" as const;
+}
+
+export function savedWorkoutRecord(name: string, description: string, draft: WorkoutDraft, isPublic: boolean) {
+  return {
+    name,
+    description,
+    exercise_ids: draft.exerciseIds,
+    exercise_targets: draft.targets,
+    timer_mode: draft.mode,
+    duration_seconds: draft.durationSeconds,
+    work_seconds: draft.intervals.workSeconds,
+    rest_seconds: draft.intervals.restSeconds,
+    rounds: draft.intervals.rounds,
+    emom_pace: draft.emomPace === "fullMinute" ? "full_minute" : "reps" as const,
+    is_public: isPublic,
+  };
+}
+
 export function parseWorkoutRequest(value: unknown) {
   if (!isRecord(value) || !isWorkoutId(value.id) || typeof value.name !== "string") return;
   const name = value.name.trim();

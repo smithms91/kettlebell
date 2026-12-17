@@ -230,7 +230,7 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
           <div className="guide-actions">
             {item.kind === "saved_workout" && (
               <div className="sample-edit-end">
-                <EditCommunityWorkout name={item.name} draft={item.draft} />
+                <EditCommunityWorkout name={item.name} draft={item.draft} workoutId={item.id} />
               </div>
             )}
             <Link className="secondary-link detail-end" href="/workouts">Browse more workouts <ArrowRight size={18} aria-hidden="true" /></Link>

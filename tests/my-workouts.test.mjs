@@ -5,7 +5,7 @@ import { maxDisplayNameLength, parseDisplayName } from "../src/auth/display-name
 import { authReturnPath, browserOrigin, isSameOrigin, libraryPath, pageAfterSignOut, readAccountConfig, safeReturnPath } from "../src/auth/config.ts";
 import { canSaveAnotherWorkout, freeSavedWorkoutLimit, resolveAccountPlan, savedWorkoutLimit } from "../src/billing/plan.ts";
 import { defaultDraft } from "../src/workout/draft.ts";
-import { maxSavedDescriptionLength, parseSavedDraft, parseWorkoutRequest, toSavedWorkout } from "../src/workout/saved-workout.ts";
+import { maxSavedDescriptionLength, parseSavedDraft, parseWorkoutRequest, savedWorkoutRecord, savedWorkoutWriteMode, toSavedWorkout } from "../src/workout/saved-workout.ts";
 
 const id = "820987e4-f48c-4a85-bb9b-0f3777140001";
 const env = { WORKOUT_AUTH_URL: "https://supabase.example", WORKOUT_AUTH_ORIGIN: "https://app.example",
@@ -126,6 +126,33 @@ test("a named save keeps ordered IDs and all timer settings", () => {
     duration_seconds: 90, work_seconds: 30, rest_seconds: 60, rounds: 3, emom_pace: "reps", created_at,
     is_public: true,
   })?.isPublic, true);
+});
+
+test("saving an existing workout revises that row, including when the free plan is full", () => {
+  assert.equal(savedWorkoutWriteMode(true, false), "update");
+  assert.equal(savedWorkoutWriteMode(true, true), "update");
+  assert.equal(savedWorkoutWriteMode(false, false), "limit");
+  assert.equal(savedWorkoutWriteMode(false, true), "create");
+  const draft = {
+    ...defaultDraft,
+    mode: "countdown",
+    exerciseIds: [44, 5],
+    targets: ["10", "12"],
+    durationSeconds: 75,
+  };
+  assert.deepEqual(savedWorkoutRecord("Private A revised", "", draft, false), {
+    name: "Private A revised",
+    description: "",
+    exercise_ids: [44, 5],
+    exercise_targets: ["10", "12"],
+    timer_mode: "countdown",
+    duration_seconds: 75,
+    work_seconds: draft.intervals.workSeconds,
+    rest_seconds: draft.intervals.restSeconds,
+    rounds: draft.intervals.rounds,
+    emom_pace: "reps",
+    is_public: false,
+  });
 });
 
 test("save validation rejects invalid snapshots and supports timer-only workouts", () => {

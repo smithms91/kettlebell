@@ -9,7 +9,7 @@ import { accountClient, accountJson } from "@/auth/server";
 import { readBillingConfig } from "@/billing/config";
 import { canSaveAnotherWorkout, freeSavedWorkoutLimit, savedWorkoutLimit, type AccountPlan } from "@/billing/plan";
 import { isPlanPreviewAdmin, resolveAccountPlanWithPreview } from "@/billing/preview";
-import { isWorkoutId, parseSavedDescription, parseWorkoutRequest, savedWorkoutColumns, toSavedWorkout, type SavedWorkout } from "@/workout/saved-workout";
+import { isWorkoutId, parseSavedDescription, parseWorkoutRequest, savedWorkoutColumns, savedWorkoutRecord, savedWorkoutWriteMode, toSavedWorkout, type SavedWorkout } from "@/workout/saved-workout";
 
 const columns = savedWorkoutColumns;
 
@@ -115,46 +115,42 @@ async function handle(request: NextRequest) {
   const workout = parseWorkoutRequest(payload);
   if (!workout) return json({ error: "Enter a workout name and make sure your timer and exercise order are valid." }, 400);
   const { id, name, description, draft } = workout;
+  const record = savedWorkoutRecord(name, description, draft, visibility === "public");
 
-  async function alignVisibility(saved: SavedWorkout) {
+  async function updateOwned() {
     const owner = user;
-    if (!owner) return;
-    if (saved.isPublic === (visibility === "public")) return saved;
+    if (!owner) return json({ error: "Please sign in again before changing your workouts." }, 401);
     if (visibility === "public") {
       const profile = await ensurePublicProfile(supabase, owner);
-      if (!("publicId" in profile)) return;
+      if (!("publicId" in profile)) return json({ error: "Couldn’t publish this workout. Please try again." }, 503);
     }
     const { data, error } = await supabase.from("saved_workouts")
-      .update({ is_public: visibility === "public" })
+      .update(record)
       .eq("owner_id", owner.id)
-      .eq("id", saved.id)
+      .eq("id", id)
       .select(columns)
       .maybeSingle();
-    return error ? undefined : toSavedWorkout(data);
+    const saved = toSavedWorkout(data);
+    if (error || !saved) return json({ error: "Couldn’t update that workout. Please try again." }, error ? 503 : 404);
+    return json({ workout: saved });
   }
 
-  function sameWorkout(saved: SavedWorkout | undefined): saved is SavedWorkout {
-    return !!saved && saved.name === name && saved.description === description && JSON.stringify(saved.draft) === JSON.stringify(draft);
-  }
+  const { data: existingRow, error: existingError } = await supabase.from("saved_workouts").select("id")
+    .eq("owner_id", user.id).eq("id", id).maybeSingle();
+  if (existingError) return json({ error: "Couldn’t confirm the save. Please retry." }, 503);
 
   const { count, error: countError } = await supabase.from("saved_workouts").select("id", { count: "exact", head: true })
     .eq("owner_id", user.id);
-  if (countError || count === null) return json({ error: "Couldn’t check your saved workouts. Please try again." }, 503);
-
-  if (!canSaveAnotherWorkout(plan, count)) {
-    // Idempotent retries for an already-saved request ID should still succeed.
-    const { data: row, error: lookupError } = await supabase.from("saved_workouts").select(columns)
-      .eq("owner_id", user.id).eq("id", id).maybeSingle();
-    if (lookupError) return json({ error: "Couldn’t confirm the save. Please retry." }, 503);
-    const existing = toSavedWorkout(row);
-    if (sameWorkout(existing)) {
-      const saved = await alignVisibility(existing);
-      return saved ? json({ workout: saved }) : json({ error: "Couldn’t update that workout. Please try again." }, 503);
-    }
+  if ((countError || count === null) && !existingRow) {
+    return json({ error: "Couldn’t check your saved workouts. Please try again." }, 503);
+  }
+  const mode = savedWorkoutWriteMode(!!existingRow, count !== null && canSaveAnotherWorkout(plan, count));
+  if (mode === "update") return updateOwned();
+  if (mode === "limit") {
     return json({
       error: `Free accounts can save up to ${freeSavedWorkoutLimit} workouts. Delete one to save another, or upgrade to Premium.`,
       code: "saved_workout_limit",
-      ...planPayload(plan, count),
+      ...planPayload(plan, count ?? 0),
     }, 403);
   }
 
@@ -165,31 +161,9 @@ async function handle(request: NextRequest) {
 
   const { data, error } = await supabase.from("saved_workouts").insert({
     id,
-    name,
-    description,
-    exercise_ids: draft.exerciseIds,
-    exercise_targets: draft.targets,
-    timer_mode: draft.mode,
-    duration_seconds: draft.durationSeconds,
-    work_seconds: draft.intervals.workSeconds,
-    rest_seconds: draft.intervals.restSeconds,
-    rounds: draft.intervals.rounds,
-    emom_pace: draft.emomPace === "fullMinute" ? "full_minute" : "reps",
-    is_public: visibility === "public",
+    ...record,
   }).select(columns).single();
-  if (error?.code === "23505") {
-    // A client can retry the same save after a missing response, without creating
-    // another row or overwriting the workout under that request ID.
-    const { data: row, error: lookupError } = await supabase.from("saved_workouts").select(columns)
-      .eq("owner_id", user.id).eq("id", id).maybeSingle();
-    if (lookupError) return json({ error: "Couldn’t confirm the save. Please retry." }, 503);
-    const existing = toSavedWorkout(row);
-    if (sameWorkout(existing)) {
-      const saved = await alignVisibility(existing);
-      return saved ? json({ workout: saved }) : json({ error: "Couldn’t update that workout. Please try again." }, 503);
-    }
-    return json({ error: "That save could not be matched. Change the name or edit the workout and try again." }, 409);
-  }
+  if (error?.code === "23505") return updateOwned();
   const saved = toSavedWorkout(data);
   return error || !saved ? json({ error: "Couldn’t save your workout. Nothing was saved to your account." }, 503)
     : json({ workout: saved }, 201);

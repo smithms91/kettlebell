@@ -7,12 +7,14 @@ import { ProviderButtons } from "@/components/sign-in-panel";
 export function LibrarySignIn({
   providers,
   from,
+  next,
   disabled,
   notice,
   extra,
 }: {
   providers: WorkoutProvider[];
   from: string;
+  next?: string;
   disabled?: boolean;
   notice?: string;
   extra?: string;
@@ -25,7 +27,7 @@ export function LibrarySignIn({
       <p>Your saved workouts and favorites stay with your account. You can still train without signing in.</p>
       {extra && <p className="workout-error">{extra}</p>}
       <form className="sign-in-actions" action="/auth/start" method="post">
-        <ProviderButtons providers={providers} from={from} disabled={disabled} />
+        <ProviderButtons providers={providers} from={from} next={next} disabled={disabled} />
       </form>
       <Link href="/workout/build" className="secondary-link">Back to builder</Link>
     </section>

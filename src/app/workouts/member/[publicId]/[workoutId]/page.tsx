@@ -106,7 +106,7 @@ export default async function MemberWorkoutPage({ params }: Props) {
           </section>
           <div className="guide-actions">
             <div className="sample-edit-end">
-              <EditCommunityWorkout name={workout.name} draft={draft} />
+              <EditCommunityWorkout name={workout.name} draft={draft} workoutId={workout.workoutId} />
             </div>
           </div>
         </div>

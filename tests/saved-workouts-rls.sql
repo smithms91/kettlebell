@@ -45,6 +45,25 @@ begin
     raise exception 'Invalid EMOM must be rejected at the DB';
   exception when check_violation then null;
   end;
+  update public.saved_workouts
+  set name = 'Private A revised',
+      exercise_targets = '{"10","12"}',
+      timer_mode = 'countdown',
+      duration_seconds = 75
+  where id = '820987e4-f48c-4a85-bb9b-0f3777140001';
+  if not exists (
+    select 1 from public.saved_workouts
+    where id = '820987e4-f48c-4a85-bb9b-0f3777140001'
+      and name = 'Private A revised'
+      and exercise_targets = '{"10","12"}'
+      and timer_mode = 'countdown'
+      and duration_seconds = 75
+  ) then
+    raise exception 'Owner must be able to revise a saved workout in place';
+  end if;
+  if (select count(*) from public.saved_workouts where id = '820987e4-f48c-4a85-bb9b-0f3777140001') <> 1 then
+    raise exception 'Revising a workout must not create another row';
+  end if;
 end
 $$;
 
@@ -58,6 +77,9 @@ begin
   delete from public.saved_workouts where id = '820987e4-f48c-4a85-bb9b-0f3777140001';
   get diagnostics affected = row_count;
   if affected <> 0 then raise exception 'Another account must not delete the save'; end if;
+  update public.saved_workouts set name = 'Hijack' where id = '820987e4-f48c-4a85-bb9b-0f3777140001';
+  get diagnostics affected = row_count;
+  if affected <> 0 then raise exception 'Another account must not revise the save'; end if;
 end
 $$;
 insert into public.saved_workouts (id,name,exercise_ids,exercise_targets,timer_mode,duration_seconds,work_seconds,rest_seconds,rounds,emom_pace)

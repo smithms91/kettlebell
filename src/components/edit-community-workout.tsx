@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { WorkoutDraft } from "@/workout/draft";
 import { updateDraft } from "@/workout/draft-store";
 
-export function EditCommunityWorkout({ name, draft }: { name: string; draft: WorkoutDraft }) {
+export function EditCommunityWorkout({ name, draft, workoutId }: { name: string; draft: WorkoutDraft; workoutId?: string }) {
   const router = useRouter();
 
   return (
@@ -16,7 +16,7 @@ export function EditCommunityWorkout({ name, draft }: { name: string; draft: Wor
         onClick={() => {
           if (!window.confirm(`Open “${name}” in the builder? It replaces the workout in this browser.`)) return;
           updateDraft(() => draft);
-          router.push("/workout/build");
+          router.push(workoutId ? `/workout/build?edit=${encodeURIComponent(workoutId)}` : "/workout/build");
         }}
       >
         <Pencil size={16} aria-hidden="true" /> Edit workout
