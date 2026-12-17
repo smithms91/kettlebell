@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { toAccountProfile } from "../src/auth/account.ts";
 import { maxDisplayNameLength, parseDisplayName } from "../src/auth/display-name.ts";
-import { authReturnPath, browserOrigin, isSameOrigin, libraryPath, readAccountConfig, safeReturnPath } from "../src/auth/config.ts";
+import { authReturnPath, browserOrigin, isSameOrigin, libraryPath, pageAfterSignOut, readAccountConfig, safeReturnPath } from "../src/auth/config.ts";
 import { canSaveAnotherWorkout, freeSavedWorkoutLimit, resolveAccountPlan, savedWorkoutLimit } from "../src/billing/plan.ts";
 import { defaultDraft } from "../src/workout/draft.ts";
 import { maxSavedDescriptionLength, parseSavedDraft, parseWorkoutRequest, toSavedWorkout } from "../src/workout/saved-workout.ts";
@@ -34,6 +34,11 @@ test("auth is opt-in and accepts only configured providers, publishable keys, an
   assert.equal(safeReturnPath("/login?next=/"), undefined);
   assert.equal(authReturnPath("/exercises"), "/exercises");
   assert.equal(authReturnPath("builder"), "/my-workouts?from=builder");
+  assert.equal(pageAfterSignOut("/exercises"), "/exercises");
+  assert.equal(pageAfterSignOut("/exercises?q=swing"), "/exercises?q=swing");
+  assert.equal(pageAfterSignOut("/my-workouts"), "/workouts");
+  assert.equal(pageAfterSignOut("/my-workouts?from=builder"), "/workouts");
+  assert.equal(pageAfterSignOut("https://elsewhere.test/exercises"), "/workouts");
 });
 
 test("loopback previews treat localhost and 127.0.0.1 as the same app origin", () => {

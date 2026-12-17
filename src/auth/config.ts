@@ -53,6 +53,15 @@ export function authReturnPath(value: unknown) {
   return safeReturnPath(value) ?? libraryPath(value);
 }
 
+/** Stay on the current page after sign-out. My Workouts has no guest library, so leave it for the workouts list. */
+export function pageAfterSignOut(value: unknown) {
+  const path = safeReturnPath(value);
+  if (!path) return "/workouts";
+  const url = new URL(path, "http://local.invalid");
+  if (url.pathname === "/my-workouts" || url.pathname.startsWith("/my-workouts/")) return "/workouts";
+  return path;
+}
+
 export function isSameOrigin(origin: string | null, config: AccountConfig) {
   if (!origin) return false;
   if (origin === config.origin) return true;

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 import type { AccountProfile } from "@/auth/account";
+import { rememberSignOutPage } from "@/auth/remember-sign-out";
 import { displayNameChanged, maxDisplayNameLength, parseDisplayName } from "@/auth/display-name";
 import type { WorkoutProvider } from "@/auth/config";
 import { formatChargeAmount, type BillingCharge, type BillingChargeStatus } from "@/billing/charges";
@@ -133,7 +134,8 @@ function AccountCard({ account, premium, onAccount }: {
             <p className="account-email">{account.email}</p>
           </div>
         </div>
-        <form action="/auth/sign-out" method="post">
+        <form action="/auth/sign-out" method="post" onSubmit={rememberSignOutPage}>
+          <input type="hidden" name="next" value="" />
           <button type="submit" className="workout-control">Sign out</button>
         </form>
       </div>

@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { type FormEvent, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { displayNameChanged } from "@/auth/display-name";
+import { rememberSignOutPage } from "@/auth/remember-sign-out";
 import { isPublicId, profilePath } from "@/auth/public-id";
 import { openSignInEvent, signedInEvent, SignInModal } from "@/components/sign-in-modal";
 import { clearPendingFavorite } from "@/workout/pending-favorite";
@@ -160,7 +161,8 @@ export function SiteAccount({ navOpen = false, onAccountOpen }: {
             <Link role="menuitem" href="/my-workouts#favorites" onClick={() => setOpen(false)}>Favorites</Link>
             {account.publicId && <Link role="menuitem" href={profilePath(account.publicId)} aria-current={pathname === profilePath(account.publicId) ? "page" : pathname.startsWith(`${profilePath(account.publicId)}/`) ? "location" : undefined} onClick={() => setOpen(false)}>Profile</Link>}
             <Link role="menuitem" href="/history" aria-current={pathname === "/history" ? "page" : pathname.startsWith("/history/") ? "location" : undefined} onClick={() => setOpen(false)}>History</Link>
-            <form action="/auth/sign-out" method="post">
+            <form action="/auth/sign-out" method="post" onSubmit={rememberSignOutPage}>
+              <input type="hidden" name="next" value="" />
               <button role="menuitem" type="submit">Log out</button>
             </form>
           </div>
