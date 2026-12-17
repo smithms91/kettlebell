@@ -14,7 +14,7 @@ import { quickRepeatFromSaved, writeQuickRepeat } from "@/workout/quick-repeat";
 import { maxSavedDescriptionLength, maxSavedNameLength, parseSavedDescription, parseSavedDraft, type SavedWorkout } from "@/workout/saved-workout";
 import { formatRemaining } from "@/workout/timer";
 import { ShareLinkButton } from "@/components/share-link-button";
-import { SignInPanel } from "@/components/sign-in-panel";
+import { LibrarySignIn } from "@/components/sign-in-choices";
 import { UpgradePrompt } from "@/components/upgrade-prompt";
 import { WorkoutFavorites } from "@/components/workout-favorites";
 
@@ -346,7 +346,7 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
     <Link href="/workout/build" className="button button-primary">Back to builder</Link>
   </section>;
   if (!library.signedIn) return (
-    <SignInPanel
+    <LibrarySignIn
       providers={library.providers}
       from={fromBuilder ? "builder" : "library"}
       disabled={fromBuilder && storage !== "saved"}

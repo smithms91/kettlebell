@@ -1,24 +1,4 @@
-"use client";
-
-import Link from "next/link";
-import { useEffect } from "react";
 import type { WorkoutProvider } from "@/auth/config";
-
-export const signInPanelId = "sign-in";
-export const showSignInEvent = "kettleclub-show-sign-in";
-
-export function requestSignInPanel() {
-  function show() {
-    window.dispatchEvent(new Event(showSignInEvent));
-    return document.getElementById(signInPanelId) !== null;
-  }
-  if (show()) return;
-  let tries = 0;
-  const timer = window.setInterval(() => {
-    tries += 1;
-    if (show() || tries > 25) window.clearInterval(timer);
-  }, 120);
-}
 
 function GoogleMark() {
   return (
@@ -39,59 +19,33 @@ function GitHubMark() {
   );
 }
 
-export function SignInPanel({
+export function ProviderButtons({
   providers,
+  next,
   from,
   disabled,
-  notice,
-  extra,
 }: {
   providers: WorkoutProvider[];
-  from: string;
+  next?: string;
+  from?: string;
   disabled?: boolean;
-  notice?: string;
-  extra?: string;
 }) {
-  useEffect(() => {
-    function show() {
-      const panel = document.getElementById(signInPanelId);
-      if (!panel) return;
-      panel.scrollIntoView({ behavior: "smooth", block: "center" });
-      panel.classList.remove("sign-in-panel-shown");
-      void panel.offsetWidth;
-      panel.classList.add("sign-in-panel-shown");
-      const control = panel.querySelector<HTMLElement>("button:not(:disabled)") ?? panel;
-      control.focus({ preventScroll: true });
-    }
-    if (window.location.hash === `#${signInPanelId}`) show();
-    window.addEventListener(showSignInEvent, show);
-    return () => window.removeEventListener(showSignInEvent, show);
-  }, []);
-
   const ordered = [...providers].sort((a, b) => Number(a !== "google") - Number(b !== "google"));
-
   return (
-    <section id={signInPanelId} className="workout-panel library-panel sign-in-panel" tabIndex={-1} aria-labelledby="sign-in-title">
-      {notice && <p className="workout-error" role="alert">{notice}</p>}
-      <p className="eyebrow micro">Account</p>
-      <h2 id="sign-in-title">Sign in to save workouts</h2>
-      <p>Your saved workouts and favorites stay with your account. You can still train without signing in.</p>
-      {extra && <p className="workout-error">{extra}</p>}
-      <form className="sign-in-actions" action="/auth/start" method="post">
-        <input type="hidden" name="from" value={from} />
-        {ordered.map((provider) => provider === "google" ? (
-          <button key={provider} type="submit" className="google-sign-in" name="provider" value="google" disabled={disabled}>
-            <GoogleMark />
-            Sign in with Google
-          </button>
-        ) : (
-          <button key={provider} type="submit" className="github-sign-in" name="provider" value="github" disabled={disabled}>
-            <GitHubMark />
-            Sign in with GitHub
-          </button>
-        ))}
-      </form>
-      <Link href="/workout/build" className="secondary-link">Back to builder</Link>
-    </section>
+    <>
+      {next && <input type="hidden" name="next" value={next} />}
+      {from && <input type="hidden" name="from" value={from} />}
+      {ordered.map((provider) => provider === "google" ? (
+        <button key={provider} type="submit" className="google-sign-in" name="provider" value="google" disabled={disabled}>
+          <GoogleMark />
+          Sign in with Google
+        </button>
+      ) : (
+        <button key={provider} type="submit" className="github-sign-in" name="provider" value="github" disabled={disabled}>
+          <GitHubMark />
+          Sign in with GitHub
+        </button>
+      ))}
+    </>
   );
 }

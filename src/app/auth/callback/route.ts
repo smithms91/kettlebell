@@ -1,6 +1,20 @@
 import type { NextRequest } from "next/server";
-import { browserOrigin, libraryPath, readAccountConfig, returnCookie } from "@/auth/config";
+import { authReturnPath, browserOrigin, readAccountConfig, returnCookie, safeReturnPath } from "@/auth/config";
 import { accountClient, accountJson } from "@/auth/server";
+
+function returnLocation(remembered: string | undefined, failed: boolean) {
+  const back = authReturnPath(remembered);
+  if (!failed) return back;
+  if (safeReturnPath(remembered)) {
+    const login = new URL("/login", "http://local.invalid");
+    login.searchParams.set("auth", "failed");
+    login.searchParams.set("next", back);
+    return `${login.pathname}${login.search}`;
+  }
+  const library = new URL(back, "http://local.invalid");
+  library.searchParams.set("auth", "failed");
+  return `${library.pathname}${library.search}`;
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -8,7 +22,7 @@ export async function GET(request: NextRequest) {
     if (!config) return accountJson({ error: "Sign-in is not available in this preview." }, 503);
     const { searchParams } = request.nextUrl;
     const appOrigin = browserOrigin(request.nextUrl.origin, config);
-    const target = new URL(libraryPath(request.cookies.get(returnCookie)?.value), appOrigin);
+    const remembered = request.cookies.get(returnCookie)?.value;
     const client = accountClient(request, config);
     const code = searchParams.get("code");
     let failed = true;
@@ -17,8 +31,7 @@ export async function GET(request: NextRequest) {
       failed = !!error;
     }
 
-    if (failed) target.searchParams.set("auth", "failed");
-    const response = client.redirect(target);
+    const response = client.redirect(new URL(returnLocation(remembered, failed), appOrigin));
     response.cookies.set(returnCookie, "", {
       httpOnly: true, secure: appOrigin.startsWith("https:"), sameSite: "lax", path: "/auth/callback", maxAge: 0,
     });

@@ -39,6 +39,20 @@ export function libraryPath(from: unknown) {
   return "/my-workouts";
 }
 
+/** Same-origin path to reopen after sign-in. Rejects off-site and login URLs. */
+export function safeReturnPath(value: unknown) {
+  if (typeof value !== "string" || value.length < 1 || value.length > 300) return;
+  if (!value.startsWith("/") || value.startsWith("//") || /[\u0000-\u001f\u007f\\]/.test(value)) return;
+  const url = URL.parse(value, "http://local.invalid");
+  if (!url || url.origin !== "http://local.invalid" || url.username || url.password || url.hash) return;
+  if (url.pathname === "/login" || url.pathname.startsWith("/login/") || url.pathname === "/auth" || url.pathname.startsWith("/auth/")) return;
+  return `${url.pathname}${url.search}`;
+}
+
+export function authReturnPath(value: unknown) {
+  return safeReturnPath(value) ?? libraryPath(value);
+}
+
 export function isSameOrigin(origin: string | null, config: AccountConfig) {
   if (!origin) return false;
   if (origin === config.origin) return true;
