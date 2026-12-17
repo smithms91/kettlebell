@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { WorkoutProvider } from "@/auth/config";
+import { ProviderButtons } from "@/components/sign-in-panel";
 import { ShareLinkButton } from "@/components/share-link-button";
 import { modeLabels } from "@/workout/mode-labels";
 import type { HistorySession, SessionMode } from "@/workout/history";
@@ -87,11 +88,8 @@ export function WorkoutHistory({ authNotice }: { authNotice?: string }) {
       {authNotice && <p className="workout-error" role="alert">{authNotice}</p>}
       <h2>Sign in to keep workout history</h2>
       <p>Finished and ended sessions stay private on your account. You can still train without signing in.</p>
-      <form className="library-actions" action="/auth/start" method="post">
-        <input type="hidden" name="from" value="history" />
-        {history.providers.map((provider) => <button key={provider} type="submit" className="button button-primary" name="provider" value={provider}>
-          Continue with {provider === "google" ? "Google" : "GitHub"}
-        </button>)}
+      <form className="sign-in-actions" action="/auth/start" method="post">
+        <ProviderButtons providers={history.providers} from="history" />
       </form>
       <Link href="/workout/build" className="secondary-link">Back to builder</Link>
     </section>

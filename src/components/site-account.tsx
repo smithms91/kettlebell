@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { displayNameChanged } from "@/auth/display-name";
-import { safeReturnPath } from "@/auth/config";
 import { isPublicId, profilePath } from "@/auth/public-id";
+import { SignInModal } from "@/components/sign-in-modal";
 
 type HeaderAccount =
   | { status: "loading" | "guest" | "unavailable" }
@@ -21,7 +21,9 @@ export function SiteAccount({ navOpen = false, onAccountOpen }: {
   const [open, setOpen] = useState(false);
   const [account, setAccount] = useState<HeaderAccount>({ status: "loading" });
   const [nameVersion, setNameVersion] = useState(0);
-  const [returnPath, setReturnPath] = useState(pathname === "/login" ? "/" : pathname);
+  const [signInOpen, setSignInOpen] = useState(false);
+  const [signInFailed, setSignInFailed] = useState(false);
+  const signInButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     function onNameChange() { setNameVersion((version) => version + 1); }
@@ -61,12 +63,21 @@ export function SiteAccount({ navOpen = false, onAccountOpen }: {
 
   useEffect(() => {
     setOpen(false);
-    const current = `${window.location.pathname}${window.location.search}`;
-    const next = window.location.pathname === "/login"
-      ? (safeReturnPath(new URLSearchParams(window.location.search).get("next")) ?? "/")
-      : (safeReturnPath(current) ?? "/");
-    setReturnPath(next);
   }, [pathname]);
+
+  useEffect(() => {
+    if (account.status === "loading") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("signin") !== "1") return;
+    const failed = params.get("auth") === "failed";
+    params.delete("signin");
+    params.delete("auth");
+    const search = params.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`);
+    if (account.status === "signed-in") return;
+    setSignInFailed(failed);
+    setSignInOpen(true);
+  }, [account.status, pathname]);
 
   useLayoutEffect(() => {
     if (navOpen) setOpen(false);
@@ -92,13 +103,17 @@ export function SiteAccount({ navOpen = false, onAccountOpen }: {
     const label = account.status === "loading" ? "…" : "Sign in";
     return (
       <div className="header-account-slot">
-        <Link
-          href={`/login?next=${encodeURIComponent(returnPath)}`}
+        <button
+          ref={signInButtonRef}
+          type="button"
           className="header-account header-account-signin header-account-desktop"
-          aria-current={pathname === "/login" ? "page" : undefined}
+          aria-haspopup="dialog"
+          aria-expanded={signInOpen}
+          onClick={() => { setSignInFailed(false); setSignInOpen(true); }}
         >
           {label}
-        </Link>
+        </button>
+        <SignInModal open={signInOpen} failed={signInFailed} onClose={() => { setSignInOpen(false); signInButtonRef.current?.focus(); }} />
       </div>
     );
   }

@@ -108,6 +108,7 @@ svg { flex-shrink: 0; }
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
+  cursor: pointer;
   min-height: 2.75rem;
   padding: .45rem .9rem;
   border: 1px solid #565b3d;
@@ -402,19 +403,61 @@ svg { flex-shrink: 0; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.35rem; margin-top: 1.9rem; }
 .button, .secondary-link { display: inline-flex; align-items: center; gap: .65rem; width: fit-content; font-size: .92rem; font-weight: 750; }
 .button { justify-content: center; min-height: 3.25rem; padding: .7rem 1rem; border: 1px solid transparent; }
-.login-page {
-  min-height: calc(100dvh - 14rem);
+.sign-in-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
   display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 1rem;
-  padding-block: 2.5rem;
+  place-items: center;
+  padding: 1.25rem;
+  background: #10110ecc;
+  animation: sign-in-backdrop-in .22s ease;
+}
+.sign-in-dialog {
+  position: relative;
+  width: min(100%, 24rem);
+  padding: 1.6rem 1.4rem 1.45rem;
+  border: 1px solid #565b3d;
+  background: #20231f;
+  color: var(--text);
+  box-shadow: 0 24px 60px #0c0d0acc;
+  animation: sign-in-dialog-in .32s cubic-bezier(.16, 1, .3, 1);
+}
+.sign-in-dialog-close {
+  position: absolute;
+  top: .7rem;
+  right: .7rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.sign-in-dialog-close:hover { color: var(--text); }
+.sign-in-dialog-brand {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin: 0 1.5rem .7rem 0;
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 650;
+  letter-spacing: .01em;
+  line-height: 1;
+}
+.sign-in-dialog-copy { margin: 0; color: var(--muted); font-size: .95rem; }
+.sign-in-dialog .workout-error { margin: .75rem 0 0; color: #ffbe9f; }
+.sign-in-dialog .sign-in-actions { margin-top: 1.15rem; }
+@keyframes sign-in-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sign-in-dialog-in { from { opacity: 0; transform: translateY(1.35rem); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .sign-in-backdrop, .sign-in-dialog { animation: none; }
 }
 .sign-in-actions { display: grid; justify-items: start; gap: .75rem; margin-top: 1.15rem; }
-.login-page .sign-in-actions { margin-top: 0; justify-items: center; }
-.login-page .workout-error { margin: 0; color: #ffbe9f; text-align: center; }
-.google-sign-in,
-.github-sign-in {
+.google-sign-in {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -436,16 +479,8 @@ svg { flex-shrink: 0; }
   color: #1f1f1f;
 }
 .google-sign-in:hover:not(:disabled) { background: #f8f9fa; box-shadow: 0 1px 2px #0000001a; }
-.github-sign-in {
-  border: 1px solid #24292f;
-  background: #24292f;
-  color: #fff;
-}
-.github-sign-in:hover:not(:disabled) { background: #32383f; }
-.google-sign-in:disabled,
-.github-sign-in:disabled { opacity: .63; cursor: default; }
-.google-sign-in:focus-visible,
-.github-sign-in:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.google-sign-in:disabled { opacity: .63; cursor: default; }
+.google-sign-in:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .sign-in-mark { width: 1.15rem; height: 1.15rem; flex: 0 0 auto; }
 .button-primary { background: var(--accent); color: var(--on-accent); }
 .button-primary:hover { background: #f5fa98; }

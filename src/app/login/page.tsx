@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { safeReturnPath } from "@/auth/config";
-import { LoginChoices } from "@/components/sign-in-choices";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -9,5 +9,8 @@ export const metadata: Metadata = {
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; auth?: string }> }) {
   const { next, auth } = await searchParams;
-  return <LoginChoices next={safeReturnPath(next) ?? "/"} failed={auth === "failed"} />;
+  const url = new URL(safeReturnPath(next) ?? "/", "http://local.invalid");
+  url.searchParams.set("signin", "1");
+  if (auth === "failed") url.searchParams.set("auth", "failed");
+  redirect(`${url.pathname}${url.search}`);
 }

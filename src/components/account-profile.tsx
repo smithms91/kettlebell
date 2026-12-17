@@ -9,6 +9,7 @@ import { displayNameChanged, maxDisplayNameLength, parseDisplayName } from "@/au
 import type { WorkoutProvider } from "@/auth/config";
 import { formatChargeAmount, type BillingCharge, type BillingChargeStatus } from "@/billing/charges";
 import { isPublicId, profilePath } from "@/auth/public-id";
+import { ProviderButtons } from "@/components/sign-in-panel";
 
 type Library =
   | { enabled: false }
@@ -289,9 +290,8 @@ export function AccountSettings({ authNotice }: { authNotice?: string }) {
       {authNotice && <p className="workout-error" role="alert">{authNotice}</p>}
       <h2>Sign in to open your profile</h2>
       <p>This page is private. Your public profile is a separate page.</p>
-      <form className="library-actions" action="/auth/start" method="post">
-        <input type="hidden" name="from" value="account" />
-        {library.providers.map((provider) => <button key={provider} type="submit" className="button button-primary" name="provider" value={provider}>Continue with {provider === "google" ? "Google" : "GitHub"}</button>)}
+      <form className="sign-in-actions" action="/auth/start" method="post">
+        <ProviderButtons providers={library.providers} from="account" />
       </form>
     </section>
   );
