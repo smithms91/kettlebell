@@ -186,15 +186,29 @@
     overflow: visible;
     margin-bottom: .75rem;
     padding-top: 1rem;
-    padding-bottom: .75rem;
+    padding-bottom: 12px;
     background: var(--background);
-    box-shadow: 0 .45rem .7rem -.35rem #00000080;
+  }
+  .catalog-tools::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 12px;
+    pointer-events: none;
+    background: var(--background);
+    box-shadow: 0 10px 16px rgb(0 0 0 / 45%);
   }
   .catalog-search { margin-bottom: .75rem; }
   .catalog-controls {
-    position: static;
+    position: relative;
+    top: auto;
+    z-index: 1;
     max-height: none;
     overflow: visible;
+    box-shadow: 0 8px 14px rgb(0 0 0 / 38%);
   }
   .workout-catalog .catalog-result-bar { flex-wrap: wrap; align-items: center; }
   .workout-catalog .catalog-result-meta { display: contents; }
