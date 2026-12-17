@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { requestSignIn } from "@/components/sign-in-modal";
 import { parseFavorite, parseFavoriteList, type SavedFavorite } from "@/workout/favorites";
+import { rememberPendingFavorite, resumePendingFavorite } from "@/workout/pending-favorite";
 
 const endpoint = "/api/favorites";
 
@@ -12,17 +12,7 @@ type State =
   | { status: "guest" }
   | { status: "ready"; favorite?: SavedFavorite };
 
-export function FavoriteSaved({
-  workoutId,
-  title,
-  activeLabel = "Favorited",
-  guestAction = "link",
-}: {
-  workoutId?: string;
-  title: string;
-  activeLabel?: string;
-  guestAction?: "link" | "modal";
-}) {
+export function FavoriteSaved({ workoutId, title }: { workoutId?: string; title: string }) {
   const [state, setState] = useState<State>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -41,9 +31,21 @@ export function FavoriteSaved({
         return;
       }
       const favorites = parseFavoriteList(body.favorites) ?? [];
-      const favorite = workoutId
+      let favorite = workoutId
         ? favorites.find((item) => item.kind === "saved" && item.workout.id === workoutId)
         : undefined;
+      if (workoutId) {
+        const resumed = await resumePendingFavorite(sessionStorage, { kind: "saved", workoutId }, controller.signal);
+        if (controller.signal.aborted) return;
+        if (resumed) {
+          const saved = parseFavorite(resumed.body?.favorite);
+          if (!resumed.ok || saved?.kind !== "saved" || saved.workout.id !== workoutId) {
+            setError(resumed.body?.error ?? "Couldn’t update that favorite. Please try again.");
+          } else {
+            favorite = saved;
+          }
+        }
+      }
       setState({ status: "ready", ...(favorite?.kind === "saved" ? { favorite } : {}) });
     }).catch(() => {
       if (!controller.signal.aborted) setState({ status: "hidden" });
@@ -92,10 +94,18 @@ export function FavoriteSaved({
 
   if (!state || state.status === "hidden") return null;
   if (state.status === "guest") {
-    if (guestAction === "modal") {
-      return <button type="button" className="button button-line" onClick={() => requestSignIn()}>Sign in to favorite</button>;
-    }
-    return <Link href="/my-workouts" className="button button-line">Sign in to favorite</Link>;
+    return (
+      <button
+        type="button"
+        className="button button-line"
+        onClick={() => {
+          if (workoutId) rememberPendingFavorite(sessionStorage, { kind: "saved", workoutId });
+          requestSignIn();
+        }}
+      >
+        Sign in to favorite
+      </button>
+    );
   }
 
   const pressed = !!state.favorite;
@@ -109,7 +119,7 @@ export function FavoriteSaved({
         disabled={busy}
         onClick={() => void toggle()}
       >
-        {pressed ? activeLabel : "Favorite"}
+        {pressed ? "Favorited" : "Favorite"}
       </button>
       {error && <p className="favorite-error" role="alert">{error}</p>}
     </div>

@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
+import { requestSignIn } from "@/components/sign-in-modal";
 import { parseFavorite, parseFavoriteList, type PremadeFavorite } from "@/workout/favorites";
+import { rememberPendingFavorite, resumePendingFavorite } from "@/workout/pending-favorite";
 
 const endpoint = "/api/favorites";
 
@@ -30,7 +31,17 @@ export function FavoritePremade({ slug, title }: { slug: string; title: string }
         return;
       }
       const favorites = parseFavoriteList(body.favorites) ?? [];
-      const favorite = favorites.find((item) => item.kind === "premade" && item.slug === slug);
+      let favorite = favorites.find((item) => item.kind === "premade" && item.slug === slug);
+      const resumed = await resumePendingFavorite(sessionStorage, { kind: "premade", slug }, controller.signal);
+      if (controller.signal.aborted) return;
+      if (resumed) {
+        const saved = parseFavorite(resumed.body?.favorite);
+        if (!resumed.ok || saved?.kind !== "premade" || saved.slug !== slug) {
+          setError(resumed.body?.error ?? "Couldn’t update that favorite. Please try again.");
+        } else {
+          favorite = saved;
+        }
+      }
       setState({ status: "ready", ...(favorite?.kind === "premade" ? { favorite } : {}) });
     }).catch(() => {
       if (!controller.signal.aborted) setState({ status: "hidden" });
@@ -74,7 +85,18 @@ export function FavoritePremade({ slug, title }: { slug: string; title: string }
 
   if (!state || state.status === "hidden") return null;
   if (state.status === "guest") {
-    return <Link href="/my-workouts" className="button button-line">Sign in to favorite</Link>;
+    return (
+      <button
+        type="button"
+        className="button button-line"
+        onClick={() => {
+          rememberPendingFavorite(sessionStorage, { kind: "premade", slug });
+          requestSignIn();
+        }}
+      >
+        Sign in to favorite
+      </button>
+    );
   }
 
   const pressed = !!state.favorite;

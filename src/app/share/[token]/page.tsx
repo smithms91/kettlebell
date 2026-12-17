@@ -216,7 +216,7 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
         sequence={sequence}
         plan={plan}
         favorite={item.kind === "saved_workout" ? (
-          <FavoriteSaved workoutId={item.id} title={item.name} activeLabel="Unfavorite" guestAction="modal" />
+          <FavoriteSaved workoutId={item.id} title={item.name} />
         ) : undefined}
       />
 

@@ -6,6 +6,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { displayNameChanged } from "@/auth/display-name";
 import { isPublicId, profilePath } from "@/auth/public-id";
 import { openSignInEvent, signedInEvent, SignInModal } from "@/components/sign-in-modal";
+import { clearPendingFavorite } from "@/workout/pending-favorite";
 
 type HeaderAccount =
   | { status: "loading" | "guest" | "unavailable" }
@@ -122,11 +123,11 @@ export function SiteAccount({ navOpen = false, onAccountOpen }: {
           className="header-account header-account-signin header-account-desktop"
           aria-haspopup="dialog"
           aria-expanded={signInOpen}
-          onClick={() => { setSignInFailed(false); setSignInOpen(true); }}
+          onClick={() => { clearPendingFavorite(sessionStorage); setSignInFailed(false); setSignInOpen(true); }}
         >
           {label}
         </button>
-        <SignInModal open={signInOpen} failed={signInFailed} onClose={() => { setSignInOpen(false); signInButtonRef.current?.focus(); }} />
+        <SignInModal open={signInOpen} failed={signInFailed} onClose={() => { clearPendingFavorite(sessionStorage); setSignInOpen(false); signInButtonRef.current?.focus(); }} />
       </div>
     );
   }
