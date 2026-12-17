@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { displayNameChanged } from "@/auth/display-name";
 import { isPublicId, profilePath } from "@/auth/public-id";
+import { requestSignInPanel, signInPanelId } from "@/components/sign-in-panel";
 
 type HeaderAccount =
   | { status: "loading" | "guest" | "unavailable" }
@@ -85,7 +86,16 @@ export function SiteAccount({ navOpen = false, onAccountOpen }: {
     const label = account.status === "loading" ? "…" : "Sign in";
     return (
       <div className="header-account-slot">
-        <Link href="/my-workouts" className="header-account header-account-signin header-account-desktop">
+        <Link
+          href={`/my-workouts#${signInPanelId}`}
+          className="header-account header-account-signin header-account-desktop"
+          aria-current={pathname === "/my-workouts" ? "page" : undefined}
+          onClick={(event) => {
+            if (pathname !== "/my-workouts") return;
+            event.preventDefault();
+            requestSignInPanel();
+          }}
+        >
           {label}
         </Link>
       </div>

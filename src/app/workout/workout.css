@@ -178,6 +178,49 @@
 .library-panel > p, .library-list p { color: var(--muted); font-size: .9rem; }
 .library-panel > :is(form, a, button) { margin-top: .8rem; }
 .library-panel > .secondary-link { margin-left: .55rem; }
+.sign-in-panel { scroll-margin-top: 5.5rem; }
+.sign-in-panel:focus { outline: none; }
+.sign-in-panel-shown { animation: sign-in-attention 1.15s ease; }
+@keyframes sign-in-attention {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent); }
+  100% { box-shadow: 0 0 0 12px transparent; }
+}
+.sign-in-actions { display: grid; justify-items: start; gap: .75rem; margin-top: 1.15rem; }
+.sign-in-panel > .secondary-link { display: inline-block; margin: 1.15rem 0 0; }
+.google-sign-in,
+.github-sign-in {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  width: min(100%, 18.5rem);
+  min-height: 2.5rem;
+  padding: 0 .75rem 0 .7rem;
+  border-radius: 4px;
+  font-family: Roboto, Arial, sans-serif;
+  font-size: .875rem;
+  font-weight: 500;
+  letter-spacing: .01em;
+  line-height: 1;
+  cursor: pointer;
+}
+.google-sign-in {
+  border: 1px solid #747775;
+  background: #fff;
+  color: #1f1f1f;
+}
+.google-sign-in:hover:not(:disabled) { background: #f8f9fa; box-shadow: 0 1px 2px #0000001a; }
+.github-sign-in {
+  border: 1px solid #24292f;
+  background: #24292f;
+  color: #fff;
+}
+.github-sign-in:hover:not(:disabled) { background: #32383f; }
+.google-sign-in:disabled,
+.github-sign-in:disabled { opacity: .63; cursor: default; }
+.google-sign-in:focus-visible,
+.github-sign-in:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.sign-in-mark { width: 1.15rem; height: 1.15rem; flex: 0 0 auto; }
 .library-save { align-items: end; }
 .library-save label { display: grid; gap: .3rem; flex: 1 1 12rem; font-size: .85rem; color: var(--muted); }
 .library-save input, .library-save select { min-width: 0; width: 100%; min-height: 3.25rem; padding: .55rem; color: var(--text); background: #1a1d17; border: 1px solid #5e654f; font: inherit; }

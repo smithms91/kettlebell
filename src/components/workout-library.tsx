@@ -14,6 +14,7 @@ import { quickRepeatFromSaved, writeQuickRepeat } from "@/workout/quick-repeat";
 import { maxSavedDescriptionLength, maxSavedNameLength, parseSavedDescription, parseSavedDraft, type SavedWorkout } from "@/workout/saved-workout";
 import { formatRemaining } from "@/workout/timer";
 import { ShareLinkButton } from "@/components/share-link-button";
+import { SignInPanel } from "@/components/sign-in-panel";
 import { UpgradePrompt } from "@/components/upgrade-prompt";
 import { WorkoutFavorites } from "@/components/workout-favorites";
 
@@ -345,18 +346,13 @@ export function WorkoutLibrary({ fromBuilder, authNotice }: { fromBuilder: boole
     <Link href="/workout/build" className="button button-primary">Back to builder</Link>
   </section>;
   if (!library.signedIn) return (
-    <section className="workout-panel library-panel">
-      {authNotice && <p className="workout-error" role="alert">{authNotice}</p>}
-      <h2>Sign in to save workouts</h2>
-      <p>Your saved workouts and favorites are private. You can still train without an account.</p>
-      {fromBuilder && storage !== "saved" && storage !== "loading" && <p className="workout-error">This tab couldn’t keep your workout. Go back to the builder to keep training without signing in.</p>}
-      <form className="library-actions" action="/auth/start" method="post">
-        <input type="hidden" name="from" value={fromBuilder ? "builder" : "library"} />
-        {library.providers.map((provider) => <button key={provider} type="submit" className="button button-primary" name="provider" value={provider}
-          disabled={fromBuilder && storage !== "saved"}>Continue with {provider === "google" ? "Google" : "GitHub"}</button>)}
-      </form>
-      <Link href="/workout/build" className="secondary-link">Back to builder</Link>
-    </section>
+    <SignInPanel
+      providers={library.providers}
+      from={fromBuilder ? "builder" : "library"}
+      disabled={fromBuilder && storage !== "saved"}
+      notice={authNotice}
+      extra={fromBuilder && storage !== "saved" && storage !== "loading" ? "This tab couldn’t keep your workout. Go back to the builder to keep training without signing in." : undefined}
+    />
   );
   return (
     <div className="library-layout">
