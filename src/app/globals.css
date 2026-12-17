@@ -292,7 +292,9 @@ svg { flex-shrink: 0; }
   gap: 1.5rem 2.75rem;
   margin-bottom: 1.75rem;
 }
+.info-hero-copy { min-width: 0; }
 .info-hero .page-intro { margin-bottom: 0; }
+.info-hero .info-copy { max-width: none; }
 .info-photo {
   width: 100%;
   height: clamp(16rem, 42vw, 32rem);
