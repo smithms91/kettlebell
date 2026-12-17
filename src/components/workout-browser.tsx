@@ -116,6 +116,7 @@ export function WorkoutBrowser({ workouts }: { workouts: readonly WorkoutHit[] }
       event.preventDefault();
       resultTitle.current?.focus();
     }}>
+      <div className="catalog-tools">
       <div className="catalog-search">
         <label htmlFor="workout-search" className="catalog-search-label">Search workouts</label>
         <div className="search-control">
@@ -133,7 +134,6 @@ export function WorkoutBrowser({ workouts }: { workouts: readonly WorkoutHit[] }
           <button type="submit" className="search-submit">Search</button>
         </div>
       </div>
-      <div className="catalog-layout">
         <section className="catalog-controls" aria-label="Filters" data-open={filtersOpen}>
           <div className="filter-heading">
             <h2 className="desktop-filter-title"><SlidersHorizontal size={17} aria-hidden="true" /> Filters</h2>
@@ -151,6 +151,8 @@ export function WorkoutBrowser({ workouts }: { workouts: readonly WorkoutHit[] }
             </Facet>
           </div>
         </section>
+      </div>
+      <div className="catalog-layout">
         <section className="catalog-results" aria-labelledby="workout-result-title">
           <div className="index-bar catalog-result-bar">
             <h2 id="workout-result-title" className="micro" ref={resultTitle} tabIndex={-1}>Workouts</h2>

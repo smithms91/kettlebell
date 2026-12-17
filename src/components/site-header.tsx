@@ -15,6 +15,18 @@ export function SiteHeader() {
   useEffect(() => { setOpen(false); }, [pathname]);
 
   useEffect(() => {
+    const header = document.querySelector(".site-header");
+    if (!(header instanceof HTMLElement)) return;
+    const sync = () => {
+      document.documentElement.style.setProperty("--site-header-height", `${header.offsetHeight}px`);
+    };
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     if (!open) return;
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") setOpen(false);
