@@ -185,21 +185,10 @@
     max-height: calc(100dvh - var(--site-header-height, 4.65rem));
     overflow: visible;
     margin-bottom: .75rem;
-    padding-top: 1rem;
-    padding-bottom: 12px;
-    background: var(--background);
-  }
-  .catalog-tools::after {
-    content: "";
-    position: absolute;
-    z-index: 1;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 12px;
-    pointer-events: none;
-    background: var(--background);
-    box-shadow: 0 10px 16px rgb(0 0 0 / 45%);
+    padding: 1rem .75rem 16px;
+    border: 1px solid var(--line);
+    background: #2a2e24;
+    box-shadow: 0 14px 22px rgb(0 0 0 / 62%);
   }
   .catalog-search { margin-bottom: .75rem; }
   .catalog-controls {
@@ -208,14 +197,16 @@
     z-index: 1;
     max-height: none;
     overflow: visible;
-    box-shadow: 0 8px 14px rgb(0 0 0 / 38%);
+    border: 0;
+    background: transparent;
+    box-shadow: none;
   }
   .workout-catalog .catalog-result-bar { flex-wrap: wrap; align-items: center; }
   .workout-catalog .catalog-result-meta { display: contents; }
   .workout-catalog .catalog-result-bar .page-size-control { margin-left: auto; }
   .workout-catalog .catalog-result-count { flex: 1 0 100%; }
   .catalog-intro { align-items: start; flex-direction: column; gap: .8rem; margin-bottom: 1.2rem; }
-  .catalog-controls { padding: .65rem .75rem; }
+  .catalog-controls { padding: 0; }
   .filter-heading { margin-bottom: 0; }
   .filter-heading .desktop-filter-title { display: none; }
   .mobile-filter-toggle { display: inline-flex; }
