@@ -69,6 +69,16 @@ const stills = [
   { id: 1002, slug: "goblet-good-morning", src: "/exercises/goblet-good-morning.jpg", alt: "Hip hinge with a kettlebell held at the chest" },
   { id: 1003, slug: "suitcase-deadlift", src: "/exercises/suitcase-deadlift.jpg", alt: "Hinge with one kettlebell on the floor beside the foot" },
   { id: 1004, slug: "sumo-deadlift", src: "/exercises/sumo-deadlift.jpg", alt: "Wide stance with both hands on a kettlebell between the feet" },
+  { id: 1005, slug: "staggered-stance-romanian-deadlift", src: "/exercises/staggered-stance-romanian-deadlift.jpg", alt: "Hinge with the back heel up and a kettlebell beside the front shin" },
+  { id: 1006, slug: "curtsy-lunge", src: "/exercises/curtsy-lunge.jpg", alt: "Curtsy lunge with the back foot crossed behind and a kettlebell at the chest" },
+  { id: 1008, slug: "half-kneeling-press", src: "/exercises/half-kneeling-press.jpg", alt: "Half-kneeling press with one knee down and a kettlebell locked overhead" },
+  { id: 1009, slug: "push-press", src: "/exercises/push-press.jpg", alt: "Push-press dip with two kettlebells racked at the shoulders" },
+  { id: 1010, slug: "see-saw-press", src: "/exercises/see-saw-press.jpg", alt: "See-saw press with one kettlebell overhead and the other at the shoulder" },
+  { id: 1011, slug: "kettlebell-push-up", src: "/exercises/kettlebell-push-up.jpg", alt: "Push-up with each hand on a kettlebell" },
+  { id: 1012, slug: "kettlebell-floor-fly", src: "/exercises/kettlebell-floor-fly.jpg", alt: "Floor fly with both arms open and a kettlebell in each hand" },
+  { id: 1013, slug: "z-press", src: "/exercises/z-press.jpg", alt: "Seated Z-press with the legs straight and two kettlebells overhead" },
+  { id: 1015, slug: "viking-press", src: "/exercises/viking-press.jpg", alt: "Viking press with both hands holding two kettlebells at one shoulder" },
+  { id: 1016, slug: "arm-bar", src: "/exercises/arm-bar.jpg", alt: "Arm bar lying on the side with one kettlebell locked overhead" },
 ] as const satisfies readonly { id: number; slug: string; src: string; alt: string }[];
 
 const bySlug = new Map<string, ExerciseStill>(stills.map(({ slug, src, alt }) => [slug, { src, alt }]));

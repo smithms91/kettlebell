@@ -78,9 +78,11 @@ test("stills attach only to exercises that have a photo", () => {
 
 test("an unfamiliar slug can still match the reserved source id", () => {
   assert.equal(exerciseStill({ id: 4, slug: "deadlift" })?.src, "/exercises/kettlebell-deadlift.jpg");
-  assert.equal(exerciseStill({ id: 99, slug: "staggered-stance-romanian-deadlift" }), undefined);
+  assert.equal(exerciseStill({ id: 99, slug: "half-get-up" }), undefined);
   assert.equal(exerciseStill({ id: 53, slug: "bottoms-up-carry" })?.src, "/exercises/bottoms-up-carry.jpg");
   assert.equal(exerciseStill({ id: 57, slug: "calf-raise" }), undefined);
-  assert.equal(exerciseStill({ id: 1000, slug: "double-front-squat" })?.src, "/exercises/double-front-squat.jpg");
-  assert.equal(exerciseStill({ id: 1004, slug: "sumo-deadlift" })?.src, "/exercises/sumo-deadlift.jpg");
+  assert.equal(exerciseStill({ id: 1005, slug: "staggered-stance-romanian-deadlift" })?.src, "/exercises/staggered-stance-romanian-deadlift.jpg");
+  assert.equal(exerciseStill({ id: 1007, slug: "heel-elevated-goblet-squat" }), undefined);
+  assert.equal(exerciseStill({ id: 1014, slug: "batwing-row" }), undefined);
+  assert.equal(exerciseStill({ id: 1016, slug: "arm-bar" })?.src, "/exercises/arm-bar.jpg");
 });
