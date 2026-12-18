@@ -57,6 +57,13 @@ const stills = [
   { id: 50, slug: "split-stance-row", src: "/exercises/split-stance-row.jpg", alt: "Split stance with the kettlebell pulled up to the hip" },
   { id: 51, slug: "farmers-carry", src: "/exercises/farmers-carry.jpg", alt: "Walking with a kettlebell in each hand" },
   { id: 52, slug: "bottoms-up-press", src: "/exercises/bottoms-up-press.jpg", alt: "Bottoms-up hold with the kettlebell balanced on the fist" },
+  { id: 53, slug: "bottoms-up-carry", src: "/exercises/bottoms-up-carry.jpg", alt: "Walking with one kettlebell balanced bottoms-up beside the head" },
+  { id: 54, slug: "pullover", src: "/exercises/pullover.jpg", alt: "Lying pullover with both arms reaching behind the head and the kettlebell near the floor" },
+  { id: 55, slug: "triceps-extension", src: "/exercises/triceps-extension.jpg", alt: "Standing triceps extension with the kettlebell behind the head" },
+  { id: 56, slug: "lateral-raise", src: "/exercises/lateral-raise.jpg", alt: "Lateral raise with the arms out at shoulder height and a kettlebell in each hand" },
+  { id: 58, slug: "glute-bridge", src: "/exercises/glute-bridge.jpg", alt: "Glute bridge with the hips up and a kettlebell resting on the hips" },
+  { id: 59, slug: "hip-thrust", src: "/exercises/hip-thrust.jpg", alt: "Hip thrust with the upper back on a bench and a kettlebell on the hips" },
+  { id: 60, slug: "single-leg-glute-bridge", src: "/exercises/single-leg-glute-bridge.jpg", alt: "Single-leg glute bridge with one leg up and a kettlebell on the hips" },
 ] as const satisfies readonly { id: number; slug: string; src: string; alt: string }[];
 
 const bySlug = new Map<string, ExerciseStill>(stills.map(({ slug, src, alt }) => [slug, { src, alt }]));

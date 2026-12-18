@@ -66,12 +66,19 @@ test("stills attach only to exercises that have a photo", () => {
     ["split-stance-row", "/exercises/split-stance-row.jpg"],
     ["farmers-carry", "/exercises/farmers-carry.jpg"],
     ["bottoms-up-press", "/exercises/bottoms-up-press.jpg"],
+    ["bottoms-up-carry", "/exercises/bottoms-up-carry.jpg"],
+    ["pullover", "/exercises/pullover.jpg"],
+    ["triceps-extension", "/exercises/triceps-extension.jpg"],
+    ["lateral-raise", "/exercises/lateral-raise.jpg"],
+    ["glute-bridge", "/exercises/glute-bridge.jpg"],
+    ["hip-thrust", "/exercises/hip-thrust.jpg"],
+    ["single-leg-glute-bridge", "/exercises/single-leg-glute-bridge.jpg"],
   ]);
 });
 
 test("an unfamiliar slug can still match the reserved source id", () => {
   assert.equal(exerciseStill({ id: 4, slug: "deadlift" })?.src, "/exercises/kettlebell-deadlift.jpg");
-  assert.equal(exerciseStill({ id: 99, slug: "bottoms-up-carry" }), undefined);
-  assert.equal(exerciseStill({ id: 53, slug: "bottoms-up-carry" }), undefined);
+  assert.equal(exerciseStill({ id: 99, slug: "calf-raise" }), undefined);
+  assert.equal(exerciseStill({ id: 53, slug: "bottoms-up-carry" })?.src, "/exercises/bottoms-up-carry.jpg");
   assert.equal(exerciseStill({ id: 57, slug: "calf-raise" }), undefined);
 });
