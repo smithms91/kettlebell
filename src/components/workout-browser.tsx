@@ -4,8 +4,8 @@ import { ChevronDown, ChevronLeft, ChevronRight, Search, SearchX, SlidersHorizon
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
-  bodyLabels, filterWorkouts, goalLabels, paginateExercises, readWorkoutView, sourceLabels, sportLabels, sportNote,
-  workoutHref, type WorkoutCatalogView, type WorkoutFilters, type WorkoutHit, type WorkoutSource,
+  bodyLabels, favoriteCountLabel, favoriteSortLabels, filterWorkouts, goalLabels, paginateExercises, readWorkoutView, sourceLabels, sportLabels, sportNote,
+  workoutHref, type FavoriteSort, type WorkoutCatalogView, type WorkoutFilters, type WorkoutHit, type WorkoutSource,
 } from "@/data/workout-filters";
 import { pageSizeOptions, type PageSize } from "@/data/exercise-filters";
 import type { BodyFocus, SportContext, TrainingGoal } from "@/data/exercise-types";
@@ -79,11 +79,11 @@ export function WorkoutBrowser({ workouts }: { workouts: readonly WorkoutHit[] }
     window.dispatchEvent(new Event(filtersChanged));
   }, [search]);
   const view = readWorkoutView(new URLSearchParams(searchSnapshot));
-  const { query, source, body, goal, sport, page, pageSize } = view;
-  const filters: WorkoutFilters = { query, source, body, goal, sport };
+  const { query, source, body, goal, sport, favorites, page, pageSize } = view;
+  const filters: WorkoutFilters = { query, source, body, goal, sport, favorites };
   const results = filterWorkouts(workouts, filters);
   const paged = paginateExercises(results, { page, pageSize });
-  const activeFacetCount = source.length + body.length + goal.length + sport.length;
+  const activeFacetCount = source.length + body.length + goal.length + sport.length + favorites.length;
   const [filtersOpen, setFiltersOpen] = useState(false);
   const searchInput = useRef<HTMLInputElement>(null);
   const resultTitle = useRef<HTMLHeadingElement>(null);
@@ -98,7 +98,7 @@ export function WorkoutBrowser({ workouts }: { workouts: readonly WorkoutHit[] }
   }
 
   function clear() {
-    update({ query: "", source: [], body: [], goal: [], sport: [], page: 1, pageSize });
+    update({ query: "", source: [], body: [], goal: [], sport: [], favorites: [], page: 1, pageSize });
     searchInput.current?.focus();
   }
 
@@ -144,6 +144,9 @@ export function WorkoutBrowser({ workouts }: { workouts: readonly WorkoutHit[] }
           </div>
           <div id="workout-facets" className="facet-panel">
             <Facet<WorkoutSource> name="source" label="Workout source" options={sourceLabels} selected={source} onChange={(next) => updateFilters({ ...filters, source: next })} />
+            <Facet<FavoriteSort> name="favorites" label="Favorites" options={favoriteSortLabels} selected={favorites} onChange={(next) => updateFilters({ ...filters, favorites: next })}>
+              Puts pre-made workouts with the most favorites first. The number on each pre-made card is how many people favorited it.
+            </Facet>
             <Facet<BodyFocus> name="body" label="Body focus" options={bodyLabels} selected={body} onChange={(next) => updateFilters({ ...filters, body: next })} />
             <Facet<TrainingGoal> name="goal" label="Training goal" options={goalLabels} selected={goal} onChange={(next) => updateFilters({ ...filters, goal: next })} />
             <Facet<SportContext> name="sport" label="Sport context" options={sportLabels} selected={sport} onChange={(next) => updateFilters({ ...filters, sport: next })}>
@@ -185,6 +188,7 @@ export function WorkoutBrowser({ workouts }: { workouts: readonly WorkoutHit[] }
                     authorHref={workout.authorHref}
                     formatLabel={workout.formatLabel}
                     movements={workout.movements}
+                    favoriteLabel={typeof workout.favoriteCount === "number" ? favoriteCountLabel(workout.favoriteCount) : undefined}
                   />
                 ))}
               </div>

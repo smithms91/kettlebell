@@ -27,7 +27,7 @@ const artwork = {
   },
 } satisfies Record<WorkoutSummary["focus"], { className: string; shapes: ReactNode }>;
 
-export function WorkoutCard({ workout, index, href, levelLabel, authorName, authorHref, formatLabel, movements }: {
+export function WorkoutCard({ workout, index, href, levelLabel, authorName, authorHref, formatLabel, movements, favoriteLabel }: {
   workout: WorkoutSummary;
   index: number;
   href?: string;
@@ -36,6 +36,7 @@ export function WorkoutCard({ workout, index, href, levelLabel, authorName, auth
   authorHref?: string;
   formatLabel?: string;
   movements?: readonly { name: string; target: string }[];
+  favoriteLabel?: string;
 }) {
   const art = artwork[workout.focus];
   const level = levelLabel === "" ? undefined : (levelLabel ?? workout.level);
@@ -54,6 +55,7 @@ export function WorkoutCard({ workout, index, href, levelLabel, authorName, auth
         <p className="card-meta">
           <Clock3 size={15} aria-hidden="true" /> {workout.minutes} min
           {level && <><span aria-hidden="true">/</span> {level}</>}
+          {favoriteLabel && <><span aria-hidden="true">/</span> {favoriteLabel}</>}
         </p>
         <h3><Link href={href ?? `/workouts/${workout.slug}`}>{workout.title}<ArrowUpRight size={20} aria-hidden="true" /></Link></h3>
         {capped ? (

@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { sampleWorkouts } from "../src/data/sample-workouts.ts";
-import { filterWorkouts, memberHit, premadeHit, readWorkoutView } from "../src/data/workout-filters.ts";
+import { favoriteCountLabel, filterWorkouts, memberHit, premadeHit, readWorkoutView, workoutHref } from "../src/data/workout-filters.ts";
 import { capCardMovements, cardMovementLimit } from "../src/workout/card-movements.ts";
 import { communityWorkoutFacts, readCommunityWorkout, readProfileWorkouts } from "../src/workout/community-workouts.ts";
 
-const empty = { query: "", source: [], body: [], goal: [], sport: [] };
+const empty = { query: "", source: [], body: [], goal: [], sport: [], favorites: [] };
 const premade = sampleWorkouts.map(premadeHit);
 const titles = (filters) => filterWorkouts(premade, { ...empty, ...filters }).map((workout) => workout.title);
 
@@ -90,11 +90,32 @@ test("pre-made and user-created filters stay separate", () => {
   assert.deepEqual(unnamed.movements, [{ name: "Movement", target: "8 reps" }]);
 });
 
+test("most favorited orders pre-made workouts by how many people favorited them", () => {
+  const hits = premade.map((workout, index) => ({ ...workout, favoriteCount: [0, 4, 4, 1, 0, 12][index] ?? 0 }));
+  const titlesInOrder = hits.map((workout) => workout.title);
+  assert.deepEqual(filterWorkouts(hits, empty).map((workout) => workout.title), titlesInOrder);
+  assert.deepEqual(filterWorkouts(hits, { ...empty, favorites: ["most"] }).map((workout) => workout.title), [
+    hits[5].title,
+    hits[1].title,
+    hits[2].title,
+    hits[3].title,
+    hits[0].title,
+    hits[4].title,
+  ]);
+  assert.equal(favoriteCountLabel(0), "0 favorites");
+  assert.equal(favoriteCountLabel(1), "1 favorite");
+  assert.equal(favoriteCountLabel(5000), "5,000 favorites");
+  const view = readWorkoutView(new URLSearchParams("favorites=most&favorites=nope"));
+  assert.deepEqual(view.favorites, ["most"]);
+  assert.equal(workoutHref({ ...empty, favorites: ["most"] }), "/workouts?favorites=most");
+});
+
 test("workout links keep the search", () => {
   const view = readWorkoutView(new URLSearchParams("q=golf&body=lower-body&source=premade&page=2"));
   assert.equal(view.query, "golf");
   assert.deepEqual(view.body, ["lower-body"]);
   assert.deepEqual(view.source, ["premade"]);
+  assert.deepEqual(view.favorites, []);
   assert.equal(view.page, 2);
   assert.equal(readCommunityWorkout({ workoutId: "not-an-id", publicId: "abc123def456" }), undefined);
   assert.deepEqual(readProfileWorkouts([

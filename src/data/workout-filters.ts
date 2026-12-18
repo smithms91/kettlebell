@@ -16,7 +16,12 @@ export const sourceLabels = {
   member: "User created",
 } as const;
 
+export const favoriteSortLabels = {
+  most: "Most favorited",
+} as const;
+
 export type WorkoutSource = keyof typeof sourceLabels;
+export type FavoriteSort = keyof typeof favoriteSortLabels;
 
 export type WorkoutFilters = {
   query: string;
@@ -24,6 +29,7 @@ export type WorkoutFilters = {
   body: BodyFocus[];
   goal: TrainingGoal[];
   sport: SportContext[];
+  favorites: FavoriteSort[];
 };
 
 export type WorkoutCatalogView = WorkoutFilters & CatalogPaging;
@@ -45,7 +51,13 @@ export type WorkoutHit = {
   authorHref?: string;
   formatLabel?: string;
   movements?: readonly { name: string; target: string }[];
+  favoriteCount?: number;
 };
+
+export function favoriteCountLabel(count: number) {
+  const shown = new Intl.NumberFormat("en-US").format(count);
+  return count === 1 ? "1 favorite" : `${shown} favorites`;
+}
 
 const queryLimit = 100;
 
@@ -84,6 +96,7 @@ export function readWorkoutView(params: Pick<URLSearchParams, "get" | "getAll">)
     body: selectValues(bodyLabels, params.getAll("body")),
     goal: selectValues(goalLabels, params.getAll("goal")),
     sport: selectValues(sportLabels, params.getAll("sport")),
+    favorites: selectValues(favoriteSortLabels, params.getAll("favorites")),
     ...readPaging(params),
   };
 }
@@ -109,6 +122,7 @@ export function workoutHref(filters: WorkoutFilters, paging?: CatalogPaging) {
   const params = new URLSearchParams();
   if (filters.query) params.set("q", filters.query.slice(0, queryLimit));
   for (const value of filters.source) params.append("source", value);
+  for (const value of filters.favorites) params.append("favorites", value);
   for (const facet of ["body", "goal", "sport"] as const) {
     for (const value of filters[facet]) params.append(facet, value);
   }
@@ -120,9 +134,16 @@ export function workoutHref(filters: WorkoutFilters, paging?: CatalogPaging) {
   return query ? `/workouts?${query}` : "/workouts";
 }
 
+function byFavoriteCount(workouts: readonly WorkoutHit[]) {
+  return workouts
+    .map((workout, index) => ({ workout, index }))
+    .sort((a, b) => (b.workout.favoriteCount ?? 0) - (a.workout.favoriteCount ?? 0) || a.index - b.index)
+    .map(({ workout }) => workout);
+}
+
 export function filterWorkouts(workouts: readonly WorkoutHit[], filters: WorkoutFilters) {
   const terms = normalize(filters.query).split(" ").filter(Boolean);
-  return workouts.filter((workout) => {
+  const matched = workouts.filter((workout) => {
     if (
       !matchFacet(filters.source, [workout.source])
       || !matchFacet(filters.body, workout.body)
@@ -132,6 +153,7 @@ export function filterWorkouts(workouts: readonly WorkoutHit[], filters: Workout
     if (!terms.length) return true;
     return terms.every((term) => workout.search.includes(term));
   });
+  return filters.favorites.includes("most") ? byFavoriteCount(matched) : matched;
 }
 
 function cardFocus(body: readonly BodyFocus[], goals: readonly TrainingGoal[], sports: readonly SportContext[]): WorkoutFocus {

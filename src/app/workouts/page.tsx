@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { loadCommunityWorkouts } from "@/auth/load-community-workouts";
+import { loadPremadeFavoriteCounts } from "@/auth/load-favorite-counts";
 import { WorkoutBrowser } from "@/components/workout-browser";
 import { getExerciseSource } from "@/data/exercises";
 import { memberHit, premadeHit, type WorkoutHit } from "@/data/workout-filters";
@@ -9,12 +10,16 @@ import "../exercises/catalog.css";
 
 export const metadata: Metadata = {
   title: "Workouts",
-  description: "Search pre-made kettlebell workouts and public workouts people have shared. Filter by focus, goal, or sport.",
+  description: "Search pre-made kettlebell workouts and public workouts people have shared. Filter by focus, goal, sport, or how many people have favorited a pre-made workout.",
 };
 
 export default async function WorkoutsPage() {
   await connection();
-  const premade = (await listWorkoutRecords()).map(premadeHit);
+  const [records, counts] = await Promise.all([listWorkoutRecords(), loadPremadeFavoriteCounts()]);
+  const premade = records.map((workout) => ({
+    ...premadeHit(workout),
+    favoriteCount: counts.get(workout.slug) ?? 0,
+  }));
   const members: WorkoutHit[] = [];
   try {
     const [community, exercises] = await Promise.all([
@@ -35,7 +40,8 @@ export default async function WorkoutsPage() {
           <h1>Workouts<span className="accent">.</span></h1>
           <p className="catalog-lead">
             Search by name or by what you want to train, such as legs, core, or golf.
-            Pre-made workouts are here, and so are public workouts people have chosen to share.
+            Each pre-made workout shows how many people have favorited it.
+            Public workouts people have chosen to share are here too.
           </p>
         </div>
       </header>
