@@ -79,6 +79,12 @@ const stills = [
   { id: 1013, slug: "z-press", src: "/exercises/z-press.jpg", alt: "Seated Z-press with the legs straight and two kettlebells overhead" },
   { id: 1015, slug: "viking-press", src: "/exercises/viking-press.jpg", alt: "Viking press with both hands holding two kettlebells at one shoulder" },
   { id: 1016, slug: "arm-bar", src: "/exercises/arm-bar.jpg", alt: "Arm bar lying on the side with one kettlebell locked overhead" },
+  { id: 1018, slug: "goblet-march", src: "/exercises/goblet-march.jpg", alt: "Marching in place with one knee up and a kettlebell at the chest" },
+  { id: 1019, slug: "single-arm-front-rack-carry", src: "/exercises/single-arm-front-rack-carry.jpg", alt: "Walking with one kettlebell racked at the shoulder" },
+  { id: 1020, slug: "goblet-carry", src: "/exercises/goblet-carry.jpg", alt: "Walking with a kettlebell held at the chest" },
+  { id: 1024, slug: "double-kettlebell-swing", src: "/exercises/double-kettlebell-swing.jpg", alt: "Double swing with a kettlebell in each hand at chest height" },
+  { id: 1027, slug: "double-snatch", src: "/exercises/double-snatch.jpg", alt: "Double snatch finished with both kettlebells locked overhead" },
+  { id: 1028, slug: "half-snatch", src: "/exercises/half-snatch.jpg", alt: "Half snatch paused with one kettlebell in the rack" },
 ] as const satisfies readonly { id: number; slug: string; src: string; alt: string }[];
 
 const bySlug = new Map<string, ExerciseStill>(stills.map(({ slug, src, alt }) => [slug, { src, alt }]));
