@@ -7,11 +7,11 @@ export function contactEmailInput(config: ContactConfig, message: ContactMessage
     Destination: { ToAddresses: [config.toEmail] },
     ReplyToAddresses: [message.email],
     Message: {
-      Subject: { Charset: "UTF-8", Data: `KettleClub contact from ${message.name}` },
+      Subject: { Charset: "UTF-8", Data: `KettleClub contact: ${message.subject}` },
       Body: {
         Text: {
           Charset: "UTF-8",
-          Data: `Name: ${message.name}\nEmail: ${message.email}\n\n${message.message}\n`,
+          Data: `Subject: ${message.subject}\nName: ${message.name}\nEmail: ${message.email}\n\n${message.message}\n`,
         },
       },
     },

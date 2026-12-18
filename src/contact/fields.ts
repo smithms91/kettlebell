@@ -1,10 +1,21 @@
+export const contactSubjects = [
+  "Feedback",
+  "Found a bug",
+  "Account or billing",
+  "Partnership",
+  "Something else",
+] as const;
+
+export type ContactSubject = (typeof contactSubjects)[number];
+
 export type ContactMessage = {
+  subject: ContactSubject;
   name: string;
   email: string;
   message: string;
 };
 
-export const contactFieldError = "Enter your name, email, and a message.";
+export const contactFieldError = "Choose a subject, and enter your name, email, and a message.";
 export const contactEmailError = "Enter a valid email address.";
 export const contactLengthError = "Keep the message under 2000 characters.";
 
@@ -15,6 +26,7 @@ export function parseContactFields(payload: unknown):
   | { ok: false; error: string } {
   if (!payload || typeof payload !== "object") return { ok: false, error: contactFieldError };
   const record = payload as Record<string, unknown>;
+  const subject = contactSubjects.find((item) => item === record.subject);
   const name = cleanLine(record.name, 80);
   const email = cleanLine(record.email, 254);
   const message = cleanMessage(record.message);
@@ -22,9 +34,9 @@ export function parseContactFields(payload: unknown):
   if (typeof record.message === "string" && record.message.trim().length > 2000) {
     return { ok: false, error: contactLengthError };
   }
-  if (!name || !email || !message) return { ok: false, error: contactFieldError };
+  if (!subject || !name || !email || !message) return { ok: false, error: contactFieldError };
   if (!emailPattern.test(email)) return { ok: false, error: contactEmailError };
-  return { ok: true, message: { name, email, message }, honeypot };
+  return { ok: true, message: { subject, name, email, message }, honeypot };
 }
 
 function honeypotFilled(value: unknown) {

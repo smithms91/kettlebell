@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact-form";
 import { SiteInfoPage } from "@/components/site-info-page";
+import { issueContactPass } from "@/contact/pass";
+import { readTurnstileConfig } from "@/contact/turnstile";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -8,6 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default function ContactPage() {
+  const turnstile = readTurnstileConfig(process.env);
+  const opened = turnstile ? issueContactPass(turnstile.secretKey) : "";
   return (
     <SiteInfoPage
       eyebrow="Company"
@@ -16,8 +22,8 @@ export default function ContactPage() {
     >
       <section>
         <h2>Send a message</h2>
-        <p>Name, email, and a short note are enough.</p>
-        <ContactForm />
+        <p>Choose a subject, then leave your name, email, and a short note.</p>
+        <ContactForm siteKey={turnstile?.siteKey ?? ""} opened={opened} />
       </section>
     </SiteInfoPage>
   );
