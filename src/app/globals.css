@@ -511,6 +511,13 @@ svg { flex-shrink: 0; }
 .button-line { border-color: var(--line); background: transparent; color: var(--text); }
 .button-line:hover, .button-line[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .button:disabled { opacity: .63; cursor: default; }
+.button-line:disabled,
+.button-line:disabled:hover {
+  border-color: var(--line);
+  color: var(--subtle);
+  -webkit-text-fill-color: var(--subtle);
+  opacity: .72;
+}
 .favorite-premade { display: grid; gap: .35rem; }
 .favorite-error { margin: 0; color: #ffbe9f; font-size: .88rem; }
 .secondary-link { min-height: 2.75rem; color: var(--text); text-underline-offset: .3em; }

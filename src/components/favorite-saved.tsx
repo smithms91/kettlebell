@@ -92,7 +92,16 @@ export function FavoriteSaved({ workoutId, title }: { workoutId?: string; title:
     }
   }
 
-  if (!state || state.status === "hidden") return null;
+  if (!state) {
+    return (
+      <div className="favorite-premade">
+        <button type="button" className="button button-line" disabled aria-label={`Favorite ${title}`}>
+          Favorite
+        </button>
+      </div>
+    );
+  }
+  if (state.status === "hidden") return null;
   if (state.status === "guest") {
     return (
       <button
