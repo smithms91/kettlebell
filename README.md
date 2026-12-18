@@ -17,7 +17,7 @@ Open [localhost:3000](http://localhost:3000). With no source configuration, `npm
 
 - `/` — home and a preview of the sample sessions.
 - `/my-workouts` — Google/GitHub sign-in and private saved workouts; guest training stays available without sign-in.
-- `/about`, `/contact`, `/privacy` — short company and policy placeholders linked from the site footer.
+- `/about`, `/contact`, `/privacy` — company, contact, and policy pages linked from the site footer. Contact sends a short note when mail is configured.
 - `/exercises` — the published catalog in Supabase mode, or all 60 review candidates in fixture mode. Search by name, alias, or tag. Select multiple values in a facet to match any; different facets narrow results together. Choose 10, 20, 50, or 100 results per page with bottom pagination. Filters and paging are shareable in the URL.
 - `/exercises/[slug]` — source tags and the existing draft cues where available. The back link restores catalog filters. Sport tags describe training context; they are not medical or performance claims.
 - `/workouts` — all sample sessions.

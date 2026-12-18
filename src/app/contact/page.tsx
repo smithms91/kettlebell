@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { ContactForm } from "@/components/contact-form";
 import { SiteInfoPage } from "@/components/site-info-page";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "How to reach the KettleClub team.",
+  description: "Send a note to the KettleClub team.",
 };
 
 export default function ContactPage() {
@@ -11,11 +12,12 @@ export default function ContactPage() {
     <SiteInfoPage
       eyebrow="Company"
       title="Contact"
-      lead="This is a placeholder contact page for the preview. A public email or form will land here before launch."
+      lead="Questions about the product, an account, or privacy can go here."
     >
       <section>
-        <h2>Feedback</h2>
-        <p>Use this space later for product questions, privacy requests, and partnership notes. For now, keep training in the library and builder.</p>
+        <h2>Send a message</h2>
+        <p>Name, email, and a short note are enough.</p>
+        <ContactForm />
       </section>
     </SiteInfoPage>
   );
