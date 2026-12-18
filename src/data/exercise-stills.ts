@@ -64,6 +64,11 @@ const stills = [
   { id: 58, slug: "glute-bridge", src: "/exercises/glute-bridge.jpg", alt: "Glute bridge with the hips up and a kettlebell resting on the hips" },
   { id: 59, slug: "hip-thrust", src: "/exercises/hip-thrust.jpg", alt: "Hip thrust with the upper back on a bench and a kettlebell on the hips" },
   { id: 60, slug: "single-leg-glute-bridge", src: "/exercises/single-leg-glute-bridge.jpg", alt: "Single-leg glute bridge with one leg up and a kettlebell on the hips" },
+  { id: 1000, slug: "double-front-squat", src: "/exercises/double-front-squat.jpg", alt: "Deep squat with a kettlebell racked at each shoulder" },
+  { id: 1001, slug: "single-arm-front-squat", src: "/exercises/single-arm-front-squat.jpg", alt: "Deep squat with one kettlebell racked at the shoulder" },
+  { id: 1002, slug: "goblet-good-morning", src: "/exercises/goblet-good-morning.jpg", alt: "Hip hinge with a kettlebell held at the chest" },
+  { id: 1003, slug: "suitcase-deadlift", src: "/exercises/suitcase-deadlift.jpg", alt: "Hinge with one kettlebell on the floor beside the foot" },
+  { id: 1004, slug: "sumo-deadlift", src: "/exercises/sumo-deadlift.jpg", alt: "Wide stance with both hands on a kettlebell between the feet" },
 ] as const satisfies readonly { id: number; slug: string; src: string; alt: string }[];
 
 const bySlug = new Map<string, ExerciseStill>(stills.map(({ slug, src, alt }) => [slug, { src, alt }]));
