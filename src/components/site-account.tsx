@@ -13,7 +13,14 @@ type HeaderAccount =
   | { status: "loading" | "guest" | "unavailable" }
   | { status: "signed-in"; label: string; avatarUrl?: string; publicId?: string };
 
-export function SiteAccount({ navOpen = false, onAccountOpen }: {
+function initialAccount(label?: string, photoUrl?: string): HeaderAccount {
+  if (!label && !photoUrl) return { status: "loading" };
+  return { status: "signed-in", label: label || "Account", ...(photoUrl ? { avatarUrl: photoUrl } : {}) };
+}
+
+export function SiteAccount({ label, photoUrl, navOpen = false, onAccountOpen }: {
+  label?: string;
+  photoUrl?: string;
   navOpen?: boolean;
   onAccountOpen?: () => void;
 }) {
@@ -21,7 +28,7 @@ export function SiteAccount({ navOpen = false, onAccountOpen }: {
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
-  const [account, setAccount] = useState<HeaderAccount>({ status: "loading" });
+  const [account, setAccount] = useState<HeaderAccount>(() => initialAccount(label, photoUrl));
   const [nameVersion, setNameVersion] = useState(0);
   const [signInOpen, setSignInOpen] = useState(false);
   const [signInFailed, setSignInFailed] = useState(false);
@@ -48,7 +55,7 @@ export function SiteAccount({ navOpen = false, onAccountOpen }: {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/my-workouts", { cache: "no-store", signal: controller.signal }).then(async (response) => {
+    fetch("/api/account", { cache: "no-store", signal: controller.signal }).then(async (response) => {
       if (!response.ok) throw new Error("unavailable");
       const body = await response.json();
       if (!body.enabled) {
@@ -62,16 +69,20 @@ export function SiteAccount({ navOpen = false, onAccountOpen }: {
       const email = typeof body.account?.email === "string" ? body.account.email : "";
       const name = typeof body.account?.name === "string" ? body.account.name : "";
       const displayName = typeof body.account?.displayName === "string" ? body.account.displayName : "";
-      const avatarUrl = typeof body.account?.avatarUrl === "string" ? body.account.avatarUrl : undefined;
+      const avatarUrl = typeof body.account?.avatarUrl === "string" && body.account.avatarUrl ? body.account.avatarUrl : undefined;
       const publicId = isPublicId(body.account?.publicId) ? body.account.publicId : undefined;
-      setAccount({
-        status: "signed-in",
-        label: displayName || name || email || "Account",
-        ...(avatarUrl ? { avatarUrl } : {}),
-        ...(publicId ? { publicId } : {}),
+      setAccount((current) => {
+        const photo = avatarUrl ?? (current.status === "signed-in" ? current.avatarUrl : undefined);
+        return {
+          status: "signed-in",
+          label: displayName || name || email || (current.status === "signed-in" ? current.label : "Account"),
+          ...(photo ? { avatarUrl: photo } : {}),
+          ...(publicId ? { publicId } : {}),
+        };
       });
     }).catch(() => {
-      if (!controller.signal.aborted) setAccount({ status: "guest" });
+      if (controller.signal.aborted) return;
+      setAccount((current) => current.status === "signed-in" ? current : { status: "guest" });
     });
     return () => controller.abort();
   }, [pathname, nameVersion]);

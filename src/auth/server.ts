@@ -1,14 +1,14 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
+import { accountCookieName } from "./account-cookie";
 import type { AccountConfig } from "./config";
 
-// Account sessions are used only by route handlers (including refresh), so
-// cookie writes always reach a real response. Public/guest pages never refresh
-// or cache a user's authenticated data.
+// Session refresh stays in route handlers so a new cookie is written on the
+// response. The root layout only reads this cookie for the header photo.
 export function accountClient(request: NextRequest, config: AccountConfig) {
   const cookies = new Map<string, { name: string; value: string; options: CookieOptions }>();
   const supabase = createServerClient(config.url, config.key, {
-    cookieOptions: { name: "iron-intent-account", httpOnly: true, secure: config.origin.startsWith("https:"), sameSite: "lax", path: "/" },
+    cookieOptions: { name: accountCookieName, httpOnly: true, secure: config.origin.startsWith("https:"), sameSite: "lax", path: "/" },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (updates) => {

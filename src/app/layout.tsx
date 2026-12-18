@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { cookies } from "next/headers";
+import { headerAccountFromCookies } from "@/auth/account-cookie";
 import { PremiumCta } from "@/components/premium-cta";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -12,12 +14,13 @@ export const metadata: Metadata = {
   description: "Straightforward kettlebell sessions you can browse and follow at your own pace.",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+  const headerAccount = await headerAccountFromCookies((await cookies()).getAll());
   return (
     <html lang="en">
       <body>
         <a className="skip-link" href="#main-content">Skip to content</a>
-        <SiteHeader />
+        <SiteHeader label={headerAccount?.label} photoUrl={headerAccount?.avatarUrl} />
         <main id="main-content" tabIndex={-1}>{children}</main>
         <PremiumCta />
         <SiteFooter />

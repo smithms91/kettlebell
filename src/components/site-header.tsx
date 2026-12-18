@@ -7,7 +7,7 @@ import { MainNav } from "./main-nav";
 import { SiteAccount } from "./site-account";
 import { SiteBrand } from "./site-brand";
 
-export function SiteHeader() {
+export function SiteHeader({ label, photoUrl }: { label?: string; photoUrl?: string }) {
   const pathname = usePathname();
   const menuId = useId();
   const [open, setOpen] = useState(false);
@@ -43,7 +43,7 @@ export function SiteHeader() {
           <MainNav />
         </div>
         <div className="header-tools">
-          <SiteAccount navOpen={open} onAccountOpen={() => setOpen(false)} />
+          <SiteAccount label={label} photoUrl={photoUrl} navOpen={open} onAccountOpen={() => setOpen(false)} />
           <button
             type="button"
             className="header-menu-button"
