@@ -28,7 +28,8 @@ export default function PrivacyPage() {
       </section>
       <section>
         <h2>Contact</h2>
-        <p>Questions about this policy can go to the <Link href="/contact">Contact</Link> page. That form uses <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Cloudflare Turnstile</a> to reject automated submissions. KettleClub is this kettlebell training library.</p>
+        <p>Questions about this policy can go to the <Link href="/contact">Contact</Link> page. KettleClub is this kettlebell training library.</p>
+        <p>The contact form uses Cloudflare Turnstile, covered by the <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Turnstile Privacy Addendum</a>.</p>
       </section>
     </SiteInfoPage>
   );
