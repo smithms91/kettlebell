@@ -84,6 +84,13 @@ const stills = [
   { id: 1020, slug: "goblet-carry", src: "/exercises/goblet-carry.jpg", alt: "Walking with a kettlebell held at the chest" },
   { id: 1027, slug: "double-snatch", src: "/exercises/double-snatch.jpg", alt: "Double snatch finished with both kettlebells locked overhead" },
   { id: 1028, slug: "half-snatch", src: "/exercises/half-snatch.jpg", alt: "Half snatch paused with one kettlebell in the rack" },
+  { id: 1029, slug: "push-jerk", src: "/exercises/push-jerk.jpg", alt: "Push jerk caught with the knees bent and one kettlebell locked overhead" },
+  { id: 1030, slug: "double-clean-and-jerk", src: "/exercises/double-clean-and-jerk.jpg", alt: "Double clean and jerk finished with both kettlebells locked overhead" },
+  { id: 1031, slug: "double-clean-and-press", src: "/exercises/double-clean-and-press.jpg", alt: "Double clean and press finished with both kettlebells locked overhead" },
+  { id: 1034, slug: "lateral-swing", src: "/exercises/lateral-swing.jpg", alt: "Lateral swing with one kettlebell held out to the side" },
+  { id: 1036, slug: "overhead-walking-lunge", src: "/exercises/overhead-walking-lunge.jpg", alt: "Overhead lunge with one kettlebell locked overhead" },
+  { id: 1037, slug: "suitcase-reverse-lunge", src: "/exercises/suitcase-reverse-lunge.jpg", alt: "Reverse lunge with one kettlebell hanging at the side" },
+  { id: 1040, slug: "single-arm-overhead-squat", src: "/exercises/single-arm-overhead-squat.jpg", alt: "Single-arm overhead squat with one kettlebell locked overhead" },
 ] as const satisfies readonly { id: number; slug: string; src: string; alt: string }[];
 
 const bySlug = new Map<string, ExerciseStill>(stills.map(({ slug, src, alt }) => [slug, { src, alt }]));

@@ -90,4 +90,9 @@ test("an unfamiliar slug can still match the reserved source id", () => {
   assert.equal(exerciseStill({ id: 1024, slug: "double-kettlebell-swing" }), undefined);
   assert.equal(exerciseStill({ id: 1026, slug: "kettlebell-hike" }), undefined);
   assert.equal(exerciseStill({ id: 1028, slug: "half-snatch" })?.src, "/exercises/half-snatch.jpg");
+  assert.equal(exerciseStill({ id: 1029, slug: "push-jerk" })?.src, "/exercises/push-jerk.jpg");
+  assert.equal(exerciseStill({ id: 1032, slug: "goblet-thruster" }), undefined);
+  assert.equal(exerciseStill({ id: 1039, slug: "crossover-step-up" }), undefined);
+  assert.equal(exerciseStill({ id: 1040, slug: "single-arm-overhead-squat" })?.src, "/exercises/single-arm-overhead-squat.jpg");
+  assert.equal(exerciseStill({ id: 1041, slug: "rack-and-suitcase-carry" }), undefined);
 });
