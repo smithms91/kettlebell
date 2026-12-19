@@ -49,6 +49,9 @@ const cueTones: Record<TimerCue, number[]> = {
   round: [523, 784],
 };
 
+/** Peak oscillator gain for every timer cue. */
+export const cuePeakGain = 0.7;
+
 export function playTimerCue(cue: TimerCue) {
   if (typeof window === "undefined") return;
   const Context = window.AudioContext;
@@ -64,7 +67,7 @@ export function playTimerCue(cue: TimerCue) {
       oscillator.type = "sine";
       oscillator.frequency.value = frequency;
       gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(0.06, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(cuePeakGain, start + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.16);
       oscillator.connect(gain);
       gain.connect(audio.destination);

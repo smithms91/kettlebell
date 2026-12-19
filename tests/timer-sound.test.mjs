@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { nextCue } from "../src/workout/timer-sound.ts";
+import { cuePeakGain, nextCue, playTimerCue } from "../src/workout/timer-sound.ts";
 
 const intervals = (patch) => ({
   running: true,
@@ -28,6 +28,38 @@ test("a finished session cues once, and emom rounds stay distinct from minutes",
   assert.equal(nextCue(minute, { ...minute, round: 2, slot: 3 }), "round");
   assert.equal(nextCue(minute, { ...minute, running: false, finished: true }), "round");
   assert.equal(nextCue({ ...minute, running: false, finished: true }, { ...minute, running: false, finished: true }), null);
+});
+
+test("every timer cue ramps to a loud peak gain", () => {
+  const peaks = [];
+  class FakeGain {
+    gain = {
+      setValueAtTime() {},
+      exponentialRampToValueAtTime(value) {
+        if (value > 0.001) peaks.push(value);
+      },
+    };
+    connect() {}
+  }
+  class FakeOscillator {
+    frequency = { value: 0 };
+    type = "sine";
+    connect() {}
+    start() {}
+    stop() {}
+  }
+  class FakeAudioContext {
+    state = "running";
+    currentTime = 0;
+    destination = {};
+    createOscillator() { return new FakeOscillator(); }
+    createGain() { return new FakeGain(); }
+    resume() { return Promise.resolve(); }
+  }
+  globalThis.window = { AudioContext: FakeAudioContext };
+  for (const cue of ["work", "rest", "round"]) playTimerCue(cue);
+  assert.equal(cuePeakGain, 0.7);
+  assert.deepEqual(peaks, [0.7, 0.7, 0.7, 0.7]);
 });
 
 test("stopwatch sound marks the start and a completed round, not checklist browsing", () => {
